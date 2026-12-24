@@ -101,3 +101,16 @@
 .announcement-full-content{margin-top:18px;line-height:1.8;color:var(--text-muted);}
 .announcement-full-content p{margin:0 0 12px;}
 @media(max-width:700px){#pengumuman .notification-card{align-items:flex-start;gap:10px;padding:13px 12px;}#pengumuman .notification-icon{flex-basis:34px;width:34px;height:34px;font-size:17px;border-radius:10px;}#pengumuman .notification-card h3{font-size:14px;}#pengumuman .notification-card .notification-summary{font-size:11px;-webkit-line-clamp:2;}#pengumuman .notification-card small{flex-wrap:wrap;gap:4px;}#pengumuman .notification-arrow{font-size:22px;}}
+
+/* Announcement slider navigation controls */
+#pengumuman .announcement-slider{width:100%;}
+#pengumuman .announcement-slider-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px;padding:0 4px;}
+#pengumuman .announcement-slider-controls button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #e3dfd4;background:#fff;color:var(--navy);border-radius:9px;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+#pengumuman .announcement-slider-controls button:disabled{opacity:.35;cursor:not-allowed;}
+#pengumuman .announcement-prev,#pengumuman .announcement-next{width:30px;height:30px;font-size:21px;line-height:1;}
+#pengumuman .announcement-position{font-size:11px;color:#828894;min-width:34px;text-align:center;font-variant-numeric:tabular-nums;}
+#pengumuman .announcement-dots{display:flex;align-items:center;gap:5px;}
+#pengumuman .announcement-dots .announcement-dot{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:#d8d5cc;}
+#pengumuman .announcement-dots .announcement-dot.active{width:18px;border-radius:5px;background:var(--gold);}
+@media(hover:hover){#pengumuman .announcement-slider-controls button:not(:disabled):hover{background:#f7f3e9;border-color:#cdb77f;}}
+@media(max-width:700px){#pengumuman .announcement-slider-controls{gap:8px;margin-top:8px;}#pengumuman .announcement-prev,#pengumuman .announcement-next{width:28px;height:28px;}}
