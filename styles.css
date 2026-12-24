@@ -75,3 +75,11 @@
 #pengumuman .announcement-card small{font-size:10px;}
 @media(hover:hover){#pengumuman .announcement-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(20,40,63,.08);}}
 @media(max-width:700px){#pengumuman .section-head{align-items:flex-start;flex-direction:column;gap:8px;}#pengumuman .section-head>div{gap:11px;}#pengumuman .section-head>div:before{width:36px;height:36px;flex-basis:36px;}#pengumuman .section-head p{padding-left:47px;max-width:none;}#pengumuman .cards{grid-template-columns:1fr;gap:10px;}#pengumuman .announcement-card{padding:15px 16px;}#pengumuman .announcement-card h3{font-size:15px;}}
+
+/* Full-width announcement cards when the feed contains a single item */
+#pengumuman #announcements.cards{grid-template-columns:minmax(0,1fr);width:100%;}
+#pengumuman #announcements .announcement-card{width:100%;max-width:none;}
+/* Ensure profile content uses the available section width cleanly */
+#profil>.section-head,#profil>.profile-grid{width:100%;max-width:none;}
+#profil>.profile-grid{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);}
+@media(max-width:1100px){#profil>.profile-grid{grid-template-columns:1fr;}}
