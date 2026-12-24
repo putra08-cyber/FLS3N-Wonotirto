@@ -59,3 +59,19 @@
 /* Fix contrast: registration headline must remain light on navy banner. */
 .registration-banner .registration-copy h2{color:#ffffff!important;text-shadow:0 1px 0 rgba(0,0,0,.08);}
 .registration-banner .registration-copy .eyebrow{color:var(--gold)!important;}
+
+/* Announcement feed: compact, clear, responsive on desktop and mobile */
+#pengumuman{background:linear-gradient(180deg,#f8f7f2 0%,var(--ivory) 100%);padding-top:clamp(32px,4vw,52px);padding-bottom:clamp(32px,4vw,52px);}
+#pengumuman .section-head{align-items:center;flex-direction:row;gap:22px;margin-bottom:18px;}
+#pengumuman .section-head>div{display:flex;align-items:center;gap:14px;}
+#pengumuman .section-head>div:before{content:"";display:block;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--navy);box-shadow:inset 0 -3px 0 var(--gold);}
+#pengumuman .section-head h2{font-size:clamp(24px,2.5vw,32px);margin:2px 0;}
+#pengumuman .section-head p{max-width:390px;margin:0;font-size:12px;}
+#pengumuman .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+#pengumuman .announcement-card{position:relative;border:1px solid #e3e5e8;border-radius:12px;padding:17px 20px;background:#fff;min-height:0;box-shadow:0 3px 12px rgba(20,40,63,.035);transition:transform .18s ease,box-shadow .18s ease;}
+#pengumuman .announcement-card.pinned{border-top:0;border-left:3px solid var(--gold);}
+#pengumuman .announcement-card h3{font:600 17px 'DM Sans',sans-serif;line-height:1.45;margin:7px 0 5px;}
+#pengumuman .announcement-card p{font-size:12px;line-height:1.65;margin:0 0 7px;}
+#pengumuman .announcement-card small{font-size:10px;}
+@media(hover:hover){#pengumuman .announcement-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(20,40,63,.08);}}
+@media(max-width:700px){#pengumuman .section-head{align-items:flex-start;flex-direction:column;gap:8px;}#pengumuman .section-head>div{gap:11px;}#pengumuman .section-head>div:before{width:36px;height:36px;flex-basis:36px;}#pengumuman .section-head p{padding-left:47px;max-width:none;}#pengumuman .cards{grid-template-columns:1fr;gap:10px;}#pengumuman .announcement-card{padding:15px 16px;}#pengumuman .announcement-card h3{font-size:15px;}}
