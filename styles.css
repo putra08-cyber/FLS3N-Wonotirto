@@ -83,3 +83,21 @@
 #profil>.section-head,#profil>.profile-grid{width:100%;max-width:none;}
 #profil>.profile-grid{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);}
 @media(max-width:1100px){#profil>.profile-grid{grid-template-columns:1fr;}}
+
+/* Compact announcement notification cards with full detail on click */
+#pengumuman #announcements.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+#pengumuman .notification-card{display:flex;align-items:center;gap:14px;width:100%;max-width:none;padding:15px 18px;border:1px solid #e5e2d9;border-radius:13px;background:#fff;cursor:pointer;min-height:0;box-shadow:0 2px 8px rgba(20,40,63,.025);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;}
+#pengumuman .notification-card.pinned{border-left:3px solid var(--gold);}
+#pengumuman .notification-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--navy);font-size:20px;}
+#pengumuman .notification-copy{flex:1;min-width:0;}
+#pengumuman .notification-card .eyebrow{font-size:9px;letter-spacing:.12em;margin:0 0 4px;display:block;}
+#pengumuman .notification-card h3{font:600 16px 'DM Sans',sans-serif;line-height:1.45;margin:0 0 4px;color:var(--navy);}
+#pengumuman .notification-card .notification-summary{font-size:12px;line-height:1.55;margin:0 0 5px;color:#707986;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#pengumuman .notification-card small{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;color:#8a9099;}
+#pengumuman .notification-more{color:#9c7a3e;font-weight:600;white-space:nowrap;}
+#pengumuman .notification-arrow{font-size:27px;color:#ad8c4d;line-height:1;flex:0 0 auto;}
+@media(hover:hover){#pengumuman .notification-card:hover{transform:translateY(-1px);border-color:#cdb77f;box-shadow:0 6px 18px rgba(20,40,63,.07);}}
+#pengumuman .notification-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.announcement-full-content{margin-top:18px;line-height:1.8;color:var(--text-muted);}
+.announcement-full-content p{margin:0 0 12px;}
+@media(max-width:700px){#pengumuman .notification-card{align-items:flex-start;gap:10px;padding:13px 12px;}#pengumuman .notification-icon{flex-basis:34px;width:34px;height:34px;font-size:17px;border-radius:10px;}#pengumuman .notification-card h3{font-size:14px;}#pengumuman .notification-card .notification-summary{font-size:11px;-webkit-line-clamp:2;}#pengumuman .notification-card small{flex-wrap:wrap;gap:4px;}#pengumuman .notification-arrow{font-size:22px;}}
