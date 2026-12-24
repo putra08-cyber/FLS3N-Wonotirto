@@ -28,25 +28,27 @@ function openBranch(x){if(!x)return;$('detail-content').innerHTML=`<span class="
 function formatText(t){
   const inline=(raw)=>{
     let s=esc(raw);
-    s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
-    s=s.replace(/\\*([^*]+)\\*/g,'<strong>$1</strong>');
+    s=s.replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
     s=s.replace(/_([^_]+)_/g,'<em>$1</em>');
     s=s.replace(/~([^~]+)~/g,'<del>$1</del>');
     return s;
   };
-  const lines=String(t||'').split(/\\r?\\n/);
+  const lines=String(t||'').replace(/\r\n?/g,'\n').split('\n');
   let out='',listType=null;
   const closeList=()=>{if(listType){out+=listType==='ul'?'</ul>':'</ol>';listType=null;}};
-  for(const line of lines){
-    const bullet=line.match(/^\\s*[-*]\\s+(.+)$/);
-    const numbered=line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
+  for(const rawLine of lines){
+    const line=rawLine.trim();
+    if(!line){closeList();continue;}
+    if(/^[-_━─═]{4,}$/.test(line)){closeList();out+='<hr>';continue;}
+    const bullet=line.match(/^[-*]\s+(.+)$/);
+    const numbered=line.match(/^\d+[.)]\s+(.+)$/);
     if(bullet||numbered){
       const nextType=bullet?'ul':'ol';
       if(listType!==nextType){closeList();out+=nextType==='ul'?'<ul>':'<ol>';listType=nextType;}
       out+='<li>'+inline((bullet||numbered)[1])+'</li>';
     }else{
       closeList();
-      if(line.trim())out+='<p>'+inline(line)+'</p>';
+      out+='<p>'+inline(line)+'</p>';
     }
   }
   closeList();
