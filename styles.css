@@ -55,3 +55,7 @@
 .registration-copy p{font-size:clamp(.9rem,1.05vw,1.05rem);line-height:1.7;max-width:760px;margin:0;color:#dce3ec;}
 .registration-cta{flex:0 0 auto;white-space:nowrap;}
 @media(max-width:700px){.registration-banner{flex-direction:column;align-items:flex-start}.registration-cta{align-self:flex-start;white-space:normal}}
+
+/* Fix contrast: registration headline must remain light on navy banner. */
+.registration-banner .registration-copy h2{color:#ffffff!important;text-shadow:0 1px 0 rgba(0,0,0,.08);}
+.registration-banner .registration-copy .eyebrow{color:var(--gold)!important;}
