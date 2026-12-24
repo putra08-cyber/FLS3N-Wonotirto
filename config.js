@@ -1,9 +1,9 @@
 // Konfigurasi publik Supabase untuk website FLS3N-Wonotirto
-// Isi dengan URL dan Publishable key dari project Supabase BARU.
-// Publishable key dapat digunakan di frontend selama kebijakan RLS tabel sudah benar.
+// Publishable key merupakan key publik untuk penggunaan frontend.
+// Pastikan tabel database memakai Row Level Security (RLS).
 window.FLS3N_CONFIG = {
-  SUPABASE_URL: "GANTI_DENGAN_SUPABASE_PROJECT_URL",
-  SUPABASE_PUBLISHABLE_KEY: "GANTI_DENGAN_SUPABASE_PUBLISHABLE_KEY",
-  // URL Web App Google Apps Script untuk upload galeri (isi jika fitur ini dipakai).
-  DRIVE_UPLOAD_GAS_URL: "GANTI_DENGAN_URL_WEB_APP_GAS"
+  SUPABASE_URL: "https://cjhohbjmxjuzbykvddsx.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_0X8hHPoouMuzD5s-zCobIw__Y8Y7Xat",
+  // URL Web App Google Apps Script untuk upload galeri (diisi saat integrasi Drive).
+  DRIVE_UPLOAD_GAS_URL: ""
 };
