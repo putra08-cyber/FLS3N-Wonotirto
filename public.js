@@ -26,13 +26,15 @@ function empty(msg='Informasi akan segera diumumkan.'){return `<div class="panel
 async function loadBranches(){const el=$('branches');const {data,error}=await rows('branches','id,name,description,slug,technical_guideline,participant_count,icon_url,sort_order','sort_order',true);if(error){el.innerHTML=empty('Cabang lomba belum dapat dimuat.');return}branchCache=data||[];$('stat-branches').textContent=branchCache.length;el.innerHTML=branchCache.length?branchCache.map((x,i)=>`<article class="branch-card" tabindex="0" role="button" data-branch="${i}"><div class="branch-card-top">${x.icon_url?`<img class="branch-icon" src="${esc(x.icon_url)}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.display='none'">`:`<div class="branch-icon-placeholder">${String(i+1).padStart(2,'0')}</div>`}<span class="branch-count">${x.participant_count!=null?`${esc(x.participant_count)} peserta`:'Peserta'}</span></div><h3>${esc(x.name)}</h3><p>${esc(x.description||'Informasi cabang lomba dan ketentuan pelaksanaan.')}</p><span class="branch-more">Lihat gambaran lomba <b>↗</b></span></article>`).join(''):empty();el.querySelectorAll('[data-branch]').forEach(card=>{const fn=()=>openBranch(branchCache[+card.dataset.branch]);card.addEventListener('click',fn);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})})}
 function openBranch(x){if(!x)return;$('detail-content').innerHTML=`<span class="eyebrow">CABANG LOMBA</span><h2>${esc(x.name)}</h2>${x.icon_url?`<img class="detail-icon" src="${esc(x.icon_url)}" alt="${esc(x.name)}">`:''}<div class="detail-meta">${x.participant_count!=null?`<span>Jumlah peserta: <strong>${esc(x.participant_count)}</strong></span>`:''}${x.slug?`<span>Slug: <code>${esc(x.slug)}</code></span>`:''}</div><h3>Deskripsi</h3><p>${esc(x.description||'Belum ada deskripsi yang diterbitkan.')}</p><h3>Gambaran Umum Lomba</h3><div class="technical-content">${formatText(x.technical_guideline||'Gambaran umum lomba belum tersedia.')}</div>`;$('detail-modal').hidden=false;document.body.classList.add('modal-open')}
 function formatText(t){
-  const inline=(s)=>s
-    .replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>')
-    .replace(/__(.+?)__/g,'<u>$1</u>')
-    .replace(/\\*(.+?)\\*/g,'<em>$1</em>')
-    .replace(/_(.+?)_/g,'<em>$1</em>')
-    .replace(/`(.+?)`/g,'<code>$1</code>');
-  const lines=esc(t||'').split(/\\r?\\n/);
+  const inline=(raw)=>{
+    let s=esc(raw);
+    s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+    s=s.replace(/\\*([^*]+)\\*/g,'<strong>$1</strong>');
+    s=s.replace(/_([^_]+)_/g,'<em>$1</em>');
+    s=s.replace(/~([^~]+)~/g,'<del>$1</del>');
+    return s;
+  };
+  const lines=String(t||'').split(/\\r?\\n/);
   let out='',listType=null;
   const closeList=()=>{if(listType){out+=listType==='ul'?'</ul>':'</ol>';listType=null;}};
   for(const line of lines){
