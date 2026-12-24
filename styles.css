@@ -47,3 +47,11 @@
 #profil .profile-stat strong::after{content:"";display:block;width:28px;height:2px;background:var(--gold);opacity:.75;margin:9px auto 0;border-radius:2px;}
 #profil .profile-stat span{font-size:clamp(.75rem,.95vw,.9rem);line-height:1.4;color:#dce3ec;letter-spacing:.015em;}
 @media(hover:hover){#profil .profile-stat:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(20,40,63,.14);}}
+
+/* Refined registration banner typography and responsive balance. */
+.registration-banner{display:flex;align-items:center;justify-content:space-between;gap:clamp(24px,4vw,56px);padding:clamp(28px,4vw,48px);}
+.registration-copy{max-width:820px;}
+.registration-copy h2{font-size:clamp(1.5rem,2.2vw,2.5rem);line-height:1.2;margin:14px 0 12px;color:#fff;}
+.registration-copy p{font-size:clamp(.9rem,1.05vw,1.05rem);line-height:1.7;max-width:760px;margin:0;color:#dce3ec;}
+.registration-cta{flex:0 0 auto;white-space:nowrap;}
+@media(max-width:700px){.registration-banner{flex-direction:column;align-items:flex-start}.registration-cta{align-self:flex-start;white-space:normal}}
