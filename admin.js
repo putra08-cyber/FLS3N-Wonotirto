@@ -1,0 +1,122 @@
+const sb=window.supabase.createClient(window.FLS3N_CONFIG.SUPABASE_URL,window.FLS3N_CONFIG.SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);let currentUser=null,currentYear=null,currentModule='dashboard',records=[],editing=null;
+const modules={
+event_years:{title:'Tahun Kegiatan',table:'event_years',fields:[['year','Tahun','number',true],['event_name','Nama Kegiatan','text',true],['theme','Tema','text'],['status','Status','select',['draft','active','archived']],['start_date','Tanggal Mulai','date'],['end_date','Tanggal Selesai','date']]},
+pages:{title:'Halaman Website',table:'pages',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['slug','Slug','text',true],['title','Judul','text',true],['content','Isi Halaman','textarea'],['status','Status','select',['draft','scheduled','published','archived']],['publish_at','Waktu Publikasi','datetime-local'],['seo_title','SEO Title','text'],['seo_description','SEO Description','textarea'],['sort_order','Urutan','number']]},
+committees:{title:'Panitia',table:'committees',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['full_name','Nama Lengkap','text',true],['position','Jabatan','text',true],['section','Seksi','text'],['photo_url','URL Foto','url'],['sort_order','Urutan','number'],['visible','Tampilkan','checkbox']]},
+branches:{title:'Cabang Lomba',table:'branches',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['name','Nama Cabang','text',true],['slug','Slug','text',true],['description','Deskripsi','textarea'],['technical_guideline','Petunjuk Teknis','textarea'],['participant_count','Jumlah Peserta','number'],['icon_url','URL Ikon','url'],['status','Status','select',['draft','published','archived']],['sort_order','Urutan','number']]},
+schedules:{title:'Jadwal',table:'schedules',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['branch_id','Cabang Lomba','fk:branches'],['title','Judul Jadwal','text',true],['schedule_date','Tanggal','date'],['start_time','Waktu Mulai','time'],['end_time','Waktu Selesai','time'],['place','Tempat','text',true],['notes','Catatan','textarea'],['status','Status','select',['draft','published','archived']],['sort_order','Urutan','number']]},
+announcements:{title:'Pengumuman',table:'announcements',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['title','Judul','text',true],['content','Isi Pengumuman','textarea',true],['announcement_date','Tanggal Pengumuman','datetime-local'],['pinned','Sematkan','checkbox'],['status','Status','select',['draft','scheduled','published','archived']],['publish_at','Waktu Publikasi','datetime-local']]},
+documents:{title:'Juknis & Dokumen',table:'documents',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['title','Nama Dokumen','text',true],['category','Kategori','select',['Juknis','Presentasi','Dokumen Lainnya'],true],['description','Deskripsi','textarea'],['file_url','URL File','url',true],['file_name','Nama File','text'],['file_size','Ukuran File (byte)','number'],['status','Status','select',['draft','published','archived']],['sort_order','Urutan','number']]},
+schools:{title:'Sekolah',table:'schools',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['school_name','Nama Sekolah','text',true],['school_code','Kode Sekolah','text'],['village','Desa','text'],['principal_name','Nama Kepala Sekolah','text'],['contact_person','Kontak Person','text'],['phone','Telepon','tel'],['email','Email','email']]},
+registrations:{title:'Pendaftaran',table:'registrations',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['school_id','Sekolah','fk:schools'],['branch_id','Cabang Lomba','fk:branches'],['registration_code','Kode Pendaftaran','text'],['submitted_at','Tanggal Kirim','datetime-local'],['status','Status','select',['submitted','verified','revision','accepted','rejected']],['notes','Catatan','textarea'],['attachment_url','URL Lampiran','url']]},
+participants:{title:'Peserta',table:'participants',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['registration_id','Pendaftaran','fk:registrations'],['school_id','Sekolah','fk:schools'],['branch_id','Cabang Lomba','fk:branches'],['full_name','Nama Peserta','text',true],['class_level','Kelas','text',true],['gender','Jenis Kelamin','select',['L','P']],['birth_date','Tanggal Lahir','date'],['student_number','NISN/NIS','text'],['companion_name','Nama Pendamping','text']]},
+winners:{title:'Pemenang',table:'winners',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['branch_id','Cabang Lomba','fk:branches'],['participant_id','Peserta','fk:participants'],['school_id','Sekolah','fk:schools'],['rank','Peringkat','number',true],['rank_label','Label Peringkat','text'],['student_name','Nama Siswa','text',true],['school_name','Nama Sekolah','text',true],['notes','Catatan','textarea'],['status','Status','select',['draft','published','archived']] ]},
+gallery_albums:{title:'Album Galeri',table:'gallery_albums',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['title','Judul Album','text',true],['description','Deskripsi','textarea'],['cover_url','URL Sampul','url'],['status','Status','select',['draft','published','archived']],['sort_order','Urutan','number']]},
+gallery:{title:'Foto Galeri',table:'gallery',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['album_id','Album','fk:gallery_albums'],['branch_id','Cabang Lomba','fk:branches'],['caption','Keterangan Foto','text'],['image_url','URL Foto','url',true],['image_alt','Alt Text','text'],['status','Status','select',['draft','published','archived']],['sort_order','Urutan','number']]},
+site_settings:{title:'Pengaturan Website',table:'site_settings',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['setting_key','Kunci Pengaturan','text',true],['setting_value','Nilai (JSON)','json',true]]},
+user_profiles:{title:'Akun Panitia',table:'user_profiles',fields:[['full_name','Nama Lengkap','text',true],['role','Role','select',['admin','editor']],['active','Akun Aktif','checkbox']]},
+activity_logs:{title:'Log Aktivitas',table:'activity_logs',readonly:true,fields:[]}
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,3200)}
+async function checkSession(){const {data:{session}}=await sb.auth.getSession();if(!session){$('login-panel').hidden=false;$('dashboard-panel').hidden=true;return}
+const {data:profile,error}=await sb.from('user_profiles').select('full_name,role,active').eq('id',session.user.id).single();
+if(error||!profile||profile.role!=='admin'||!profile.active){await sb.auth.signOut();$('login-panel').hidden=false;$('dashboard-panel').hidden=true; $('login-message').textContent='Akun tidak memiliki role Admin aktif.';return}
+currentUser=session.user;$('admin-user').textContent=(profile.full_name||session.user.email)+' · '+profile.role;$('login-panel').hidden=true;$('dashboard-panel').hidden=false;await loadYears();showModule('dashboard');if(sessionStorage.getItem('fls3n_document_form_draft')&&!sessionStorage.getItem('fls3n_document_draft_restored')){sessionStorage.setItem('fls3n_document_draft_restored','1');setTimeout(()=>openForm('documents',null),250)}}
+async function loadYears(){const {data}=await sb.from('event_years').select('id,year,event_name').order('year',{ascending:false});currentYear=data?.find(x=>x.year===2027)?.id||data?.[0]?.id||null}
+function showModule(key){currentModule=key;document.querySelectorAll('.admin-nav').forEach(b=>b.classList.toggle('active',b.dataset.module===key));if(key==='dashboard'){renderDashboard();return}renderModule(key)}
+async function renderDashboard(){const sets=[['Cabang Lomba','branches'],['Jadwal','schedules'],['Pendaftaran','registrations'],['Peserta','participants'],['Pengumuman','announcements'],['Dokumen','documents'],['Pemenang','winners'],['Sekolah','schools']];let html=`<div class="workspace-heading"><div><span class="eyebrow">RINGKASAN</span><h2>Dashboard</h2><p>Ikhtisar basis data kegiatan.</p></div></div><div class="admin-stats">`;for(const [label,table] of sets){const q=await sb.from(table).select('*',{count:'exact',head:true});html+=`<div class="admin-stat"><span>${label}</span><strong>${q.error?'—':q.count??0}</strong></div>`}html+='</div><div class="panel admin-welcome"><h3>Selamat datang di Panel FLS3N</h3><p>Pilih menu di sebelah kiri untuk mengelola data. Perubahan tersimpan langsung ke Supabase.</p></div>';$('admin-content').innerHTML=html}
+async function renderModule(key){const m=modules[key];if(!m)return;let query=sb.from(m.table).select('*');if(m.table!=='event_years'&&m.table!=='user_profiles'&&m.table!=='activity_logs'&&currentYear)query=query.eq('event_year_id',currentYear);query=query.order(m.table==='activity_logs'?'created_at':m.table==='event_years'?'year':'created_at',{ascending:false}).limit(250);const {data,error}=await query;records=data||[];let title=m.title;let html=`<div class="workspace-heading"><div><span class="eyebrow">PENGELOLAAN DATA</span><h2>${esc(title)}</h2><p>${m.readonly?'Data riwayat aktivitas (hanya baca).':'Tambah, ubah, atau hapus data melalui panel ini.'}</p></div>${!m.readonly?'<button class="btn gold" id="add-record">＋ Tambah Data</button>':''}</div>`;
+if(error){html+=`<div class="panel error-box">Tidak dapat memuat data: ${esc(error.message)}<p>Pastikan kebijakan RLS dan izin tabel telah diberikan.</p></div>`;$('admin-content').innerHTML=html;return}
+html+=`<div class="table-tools"><input id="table-search" placeholder="Cari dalam data…" type="search"><span>${records.length} baris ditampilkan (maks. 250)</span></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Ringkasan</th>${m.fields.slice(0,3).map(f=>`<th>${esc(f[1])}</th>`).join('')}<th>Ditambahkan</th>${!m.readonly?'<th>Aksi</th>':''}</tr></thead><tbody id="record-rows">`;
+html+=records.map((r,i)=>rowHtml(m,r,i)).join('')+`</tbody></table></div><div id="form-host"></div>`;$('admin-content').innerHTML=html;
+if(!m.readonly){$('add-record').onclick=()=>openForm(key,null);document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(key,records[+b.dataset.edit]));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecord(key,records[+b.dataset.delete]));}
+$('table-search').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#record-rows tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(q))}}
+function summary(m,r){return r.title||r.name||r.full_name||r.school_name||r.student_name||r.event_name||r.setting_key||r.action||r.registration_code||r.id||'Record'}
+function rowHtml(m,r,i){const fields=m.fields.slice(0,3);return `<tr><td><strong>${esc(summary(m,r))}</strong><small>${esc(r.id||'')}</small></td>${fields.map(f=>`<td>${esc(typeof r[f[0]]==='object'?JSON.stringify(r[f[0]]):r[f[0]]??'—')}</td>`).join('')}<td>${esc(r.created_at?new Date(r.created_at).toLocaleDateString('id-ID'):'—')}</td>${!m.readonly?`<td class="actions"><button class="mini-btn" data-edit="${i}">Edit</button><button class="mini-btn danger" data-delete="${i}">Hapus</button></td>`:''}</tr>`}
+async function fkOptions(table){let cols=table==='event_years'?'id,year,event_name':table==='branches'?'id,name':table==='schools'?'id,school_name':table==='registrations'?'id,registration_code':table==='participants'?'id,full_name':table==='gallery_albums'?'id,title':'id';const {data}=await sb.from(table).select(cols).limit(500);return (data||[]).map(x=>({id:x.id,label:x.year?`${x.year} — ${x.event_name}`:x.name||x.school_name||x.registration_code||x.full_name||x.title||x.id}))}
+async function openForm(key,row){const m=modules[key],isEdit=!!row;editing=row;let html=`<div class="admin-modal-backdrop"><div class="admin-modal"><div class="modal-head"><div><span class="eyebrow">${isEdit?'UBAH DATA':'DATA BARU'}</span><h3>${esc(m.title)}</h3></div><button id="close-form" class="mini-btn">✕</button></div><form id="record-form" class="record-form">`;
+if(key==='documents'){
+html+=`<div class="drive-upload-panel"><div><strong>Unggah file ke Google Drive</strong><p>Pilih PDF, PowerPoint, atau dokumen pendukung. Nama file, ukuran, dan URL akan diisi otomatis.</p></div><label>File<input id="drive-file-picker" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" /></label><button type="button" class="btn gold" id="drive-upload-btn">Unggah ke Drive</button><div class="drive-progress-wrap" id="drive-progress-wrap" hidden><div class="drive-progress-meta"><span id="drive-progress-label">Menyiapkan file…</span><strong id="drive-progress-value">0%</strong></div><div class="drive-progress-track"><div id="drive-progress-bar" class="drive-progress-bar"></div></div></div><div id="drive-upload-status" role="status"></div><iframe name="drive-upload-frame" id="drive-upload-frame" hidden></iframe></div>`;
+}
+for(const f of m.fields){const [name,label,type,options,required]=f;
+let req=type==='select'?required:options;let val=row?.[name]??(name==='event_year_id'?currentYear:name==='status'?(f[3]?.[0]||'draft'):name==='visible'||name==='active'?true:'');if(type==='fk:event_years'||type.startsWith('fk:')){const opts=await fkOptions(type.split(':')[1]);html+=`<label>${esc(label)}<select name="${name}"><option value="">— Pilih —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`}
+else if(type==='select'){html+=`<label>${esc(label)}<select name="${name}" ${req?'required':''}>${f[3].map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
+else if(type==='checkbox'){html+=`<label class="check-label"><input name="${name}" type="checkbox" ${val?'checked':''}> ${esc(label)}</label>`}
+else if(type==='textarea'||type==='json'){html+=`<label>${esc(label)}<textarea name="${name}" rows="${type==='json'?5:3}" ${req?'required':''}>${esc(type==='json'?JSON.stringify(val||{},null,2):val)}</textarea>${type==='json'?'<small>Masukkan JSON yang valid.</small>':''}</label>`}
+else {let vv=val;if(type==='datetime-local'&&vv)vv=String(vv).slice(0,16);html+=`<label>${esc(label)}<input name="${name}" type="${type}" value="${esc(vv)}" ${req?'required':''}></label>`}}
+html+=`<div class="modal-actions"><button type="button" id="cancel-form" class="btn outline">Batal</button><button class="btn gold" type="submit">${isEdit?'Simpan Perubahan':'Simpan Data'}</button></div><div id="form-error" role="status"></div></form></div></div>`;
+$('form-host').innerHTML=html;$('close-form').onclick=$('cancel-form').onclick=()=>{sessionStorage.removeItem('fls3n_document_form_draft');$('form-host').innerHTML=''};
+if(key==='documents'){setupDriveUploader(row);restoreDocumentDraft();$('record-form').addEventListener('input',saveDocumentDraft);$('record-form').addEventListener('change',saveDocumentDraft);}
+$('record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){let [n,,t]=f;let v=fd.get(n);if(t==='checkbox')payload[n]=e.target.elements[n].checked;else if(t==='number')payload[n]=v===''?null:Number(v);else if(t==='json'){try{payload[n]=JSON.parse(v||'{}')}catch{ $('form-error').textContent='Format JSON tidak valid.';return}}else if(t==='datetime-local'&&v)payload[n]=new Date(v).toISOString();else payload[n]=v===''?null:v}
+if(!isEdit){if(!payload.event_year_id&&currentYear&&m.table!=='event_years')payload.event_year_id=currentYear;if(m.table==='user_profiles'){ $('form-error').textContent='Profil akun dibuat melalui Supabase Auth. Form ini hanya dapat mengubah profil yang ada.';return}}
+let result=isEdit?await sb.from(m.table).update(payload).eq('id',row.id):await sb.from(m.table).insert(payload);if(result.error){$('form-error').textContent=result.error.message;return}toast('Data berhasil disimpan.');sessionStorage.removeItem('fls3n_document_form_draft');sessionStorage.removeItem('fls3n_document_draft_restored');$('form-host').innerHTML='';await renderModule(key)}}
+async function deleteRecord(key,row){if(!confirm(`Hapus data “${summary(modules[key],row)}”? Tindakan ini tidak dapat dibatalkan.`))return;const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);if(error){toast('Gagal menghapus: '+error.message);return}toast('Data berhasil dihapus.');await renderModule(key)}
+function saveDocumentDraft(){
+ const form=$('record-form');if(!form)return;const values={};for(const el of form.elements){if(!el.name)continue;values[el.name]=el.type==='checkbox'?el.checked:el.value;}
+ sessionStorage.setItem('fls3n_document_form_draft',JSON.stringify({module:'documents',values,updatedAt:Date.now()}));
+}
+function restoreDocumentDraft(){
+ const raw=sessionStorage.getItem('fls3n_document_form_draft');if(!raw)return;try{const draft=JSON.parse(raw);if(draft.module!=='documents'||!draft.values)return;const form=$('record-form');for(const [name,val] of Object.entries(draft.values)){const el=form.elements[name];if(!el)continue;if(el.type==='checkbox')el.checked=!!val;else if(val!==null&&val!==undefined)el.value=val;}
+ }catch(err){sessionStorage.removeItem('fls3n_document_form_draft');}
+}
+function setupDriveUploader(existingRow){
+const btn=$('drive-upload-btn'),picker=$('drive-file-picker'),status=$('drive-upload-status');
+const wrap=$('drive-progress-wrap'),bar=$('drive-progress-bar'),label=$('drive-progress-label'),value=$('drive-progress-value');
+if(!btn||!picker)return;
+function progress(pct,text,indeterminate=false){
+ wrap.hidden=false;label.textContent=text;value.textContent=indeterminate?'…':`${Math.round(pct)}%`;
+ bar.classList.toggle('indeterminate',indeterminate);
+ if(!indeterminate)bar.style.width=`${Math.max(0,Math.min(100,pct))}%`;
+}
+btn.onclick=async()=>{
+ const file=picker.files?.[0];if(!file){status.textContent='Pilih file terlebih dahulu.';return}
+ const endpoint=window.FLS3N_CONFIG.DRIVE_UPLOAD_GAS_URL;
+ if(!endpoint){status.textContent='URL Web App Google Apps Script belum diatur pada config.js.';return}
+ const yearId=$('record-form').elements.event_year_id?.value||currentYear;
+ const category=$('record-form').elements.category?.value||'Dokumen Lainnya';
+ const yearRecord=(await sb.from('event_years').select('year,event_name').eq('id',yearId).maybeSingle()).data;
+ if(!yearRecord){status.textContent='Pilih Tahun Kegiatan yang valid.';return}
+ btn.disabled=true;picker.disabled=true;status.textContent='';progress(0,'Membaca file…');
+ try{
+  const base64=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onprogress=e=>{if(e.lengthComputable)progress((e.loaded/e.total)*25,`Membaca file (${Math.round(e.loaded/e.total*100)}%)`)};
+   reader.onload=()=>{progress(25,'File siap. Memulai transfer ke Google Drive…');resolve(String(reader.result).split(',')[1])};
+   reader.onerror=()=>reject(reader.error);
+   reader.readAsDataURL(file);
+  });
+  const iframe=$('drive-upload-frame');
+  iframe.name='drive-upload-frame';iframe.style.display='none';
+  if(iframe.parentElement!==document.body)document.body.appendChild(iframe);
+  const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=iframe.name;form.enctype='application/x-www-form-urlencoded';form.style.display='none';
+  const fields={action:'upload',file_name:file.name,mime_type:file.type||'application/octet-stream',file_size:String(file.size),base64,year:String(yearRecord.year),category,folder_root:'FLS3N-Wonotirto'};
+  Object.entries(fields).forEach(([name,v])=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=v;form.appendChild(input)});
+  document.body.appendChild(form);
+  progress(25,'Mengunggah ke Google Drive (progres perkiraan)…',false);
+  let estimated=25;const estimateTimer=setInterval(()=>{estimated=Math.min(90,estimated+Math.max(1,(90-estimated)*0.06));progress(estimated,`Mengunggah ke Google Drive (perkiraan ${Math.round(estimated)}%)…`,false);},1200);
+  const result=await new Promise(resolve=>{
+   const timer=setTimeout(()=>{window.removeEventListener('message',listener);resolve({error:'Waktu tunggu upload habis. File mungkin sudah masuk Drive. Periksa Drive sebelum mengulangi upload.'})},180000);
+   const listener=event=>{
+    if(event.data&&event.data.fls3nDriveUpload){
+     clearTimeout(timer);window.removeEventListener('message',listener);resolve(event.data.fls3nDriveUpload);
+    }
+   };
+   window.addEventListener('message',listener);form.submit();
+  });
+  clearInterval(estimateTimer);
+  form.remove();
+  if(result.error){bar.classList.remove('indeterminate');status.textContent='Upload gagal: '+result.error;label.textContent='Upload gagal';value.textContent='—';return}
+  progress(100,'Upload selesai',false);
+  const rf=$('record-form');rf.elements.file_url.value=result.url;rf.elements.file_name.value=result.file_name;rf.elements.file_size.value=result.file_size;
+  if(!rf.elements.title.value)rf.elements.title.value=result.file_name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+  status.textContent=`Upload berhasil: ${result.file_name} · ${(result.file_size/1024/1024).toFixed(2)} MB. Lengkapi data lalu klik Simpan Data.`;saveDocumentDraft();
+ }catch(err){bar.classList.remove('indeterminate');label.textContent='Upload gagal';value.textContent='—';status.textContent='Upload gagal: '+(err?.message||err)}
+ finally{btn.disabled=false;picker.disabled=false}
+};
+}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-message').textContent='Memproses login…';const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-message').textContent='Login gagal: '+error.message;return}await checkSession()});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();await checkSession()});
+document.querySelectorAll('.admin-nav').forEach(b=>b.addEventListener('click',()=>showModule(b.dataset.module)));
+sb.auth.onAuthStateChange(()=>setTimeout(checkSession,0));checkSession();
