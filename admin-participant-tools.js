@@ -33,7 +33,7 @@
           <label>Cabang Lomba<select id="pt-branch"><option value="">Semua Cabang</option></select></label>
           <div class="participant-actions">
             <button class="btn outline" id="pt-csv">Unduh Excel (.xlsx)</button>
-            <button class="btn outline" id="pt-print">Cetak / PDF</button>
+            <button class="btn outline" id="pt-print">Unduh PDF</button>
             <button class="btn danger" id="pt-reset">Reset Peserta</button>
           </div>
         </div>
@@ -76,15 +76,32 @@
     window.XLSX.writeFile(book,'Peserta-FLS3N-'+year+'.xlsx')
   }
   function printGrouped(){
-    const data=filtered();if(!data.length){alert('Tidak ada data untuk dicetak.');return}
+    const data=filtered();if(!data.length){alert('Tidak ada data untuk diunduh.');return}
+    const JsPDF=window.jspdf?.jsPDF;
+    if(!JsPDF||!JsPDF.API.autoTable){alert('Pustaka PDF belum termuat. Silakan muat ulang halaman.');return}
     const year=yearRows.find(y=>y.id===activeYear)?.year||'';
     const branches=[...new Set(data.map(r=>r._branch))].sort((a,b)=>a.localeCompare(b,'id'));
     const headers=['Nomor Pendaftaran','Nama Peserta','Kelas','Sekolah','Cabang','Jenis Kelamin'];
-    const rowsHtml=(items)=>items.map(r=>'<tr>'+[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
-    const pages=branches.map((branch,i)=>'<section class="branch-page '+(i?'new-page':'')+'"><h2>'+esc(branch)+'</h2><p class="meta">FLS3N SD Kecamatan Wonotirto Tahun '+esc(year)+' · '+itemsCount(data,branch)+' peserta</p><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rowsHtml(data.filter(r=>r._branch===branch))+'</tbody></table></section>').join('');
-    const win=window.open('','_blank');if(!win){alert('Pop-up diblokir. Izinkan pop-up untuk mencetak.');return}
-    win.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Daftar Peserta FLS3N '+esc(year)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:10pt Arial,sans-serif;color:#222}h1{text-align:center;font-size:16pt;margin:0 0 5mm}h2{font-size:13pt;margin:0 0 2mm}p.meta{margin:0 0 4mm;font-size:9pt}.branch-page{page-break-after:always;break-after:page}.branch-page:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #777;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eee;font-weight:bold}tr{break-inside:avoid}thead{display:table-header-group}@media screen{body{padding:12mm}.branch-page{margin-bottom:15mm;border-bottom:1px dashed #aaa}}</style></head><body><h1>DAFTAR PESERTA FLS3N SD KECAMATAN WONOTIRTO TAHUN '+esc(year)+'</h1>'+pages+'</body></html>');
-    win.document.close();win.focus();setTimeout(()=>win.print(),400)
+    const doc=new JsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    branches.forEach((branch,i)=>{
+      if(i>0)doc.addPage('a4','landscape');
+      doc.setFont('helvetica','bold');doc.setFontSize(15);
+      doc.text('DAFTAR PESERTA FLS3N SD KECAMATAN WONOTIRTO TAHUN '+year,148.5,14,{align:'center'});
+      doc.setFontSize(12);doc.text(branch,14,23);
+      doc.setFont('helvetica','normal');doc.setFontSize(9);
+      doc.text('FLS3N SD Kecamatan Wonotirto Tahun '+year+' · '+itemsCount(data,branch)+' peserta',14,28);
+      doc.autoTable({
+        startY:32,
+        head:[headers],
+        body:data.filter(r=>r._branch===branch).map(r=>[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender]),
+        theme:'grid',
+        styles:{font:'helvetica',fontSize:8,cellPadding:2,overflow:'linebreak',valign:'middle'},
+        headStyles:{fillColor:[238,238,238],textColor:[34,34,34],fontStyle:'bold'},
+        margin:{left:14,right:14,bottom:12},
+        rowPageBreak:'avoid'
+      });
+    });
+    doc.save('Peserta-FLS3N-'+year+'.pdf');
   }
   function itemsCount(data,branch){return data.filter(r=>r._branch===branch).length}
   async function resetYear(){const year=yearRows.find(y=>y.id===activeYear)?.year;if(!year)return;const count=rows.length;if(!confirm('Reset seluruh pendaftaran dan peserta tahun '+year+'?\n\nData tahun lain tidak akan terpengaruh. Data yang dihapus tidak dapat dipulihkan.'))return;const phrase='RESET FLS3N '+year;if(prompt('Konfirmasi lanjutan: ketik persis '+phrase)!==phrase){alert('Frasa konfirmasi tidak sesuai. Reset dibatalkan.');return}const {data,error}=await client.rpc('admin_reset_participants_for_year',{p_event_year_id:activeYear});if(error){alert('Reset gagal: '+error.message);return}alert('Reset berhasil untuk tahun '+year+'.\nPendaftaran dihapus: '+data.registrations_deleted+'\nPeserta dihapus: '+data.participants_deleted);await loadRows()}
