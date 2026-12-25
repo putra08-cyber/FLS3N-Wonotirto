@@ -40,7 +40,7 @@ function showSuccessModal(data,payload){
   messageBox.hidden=true;
   const schoolName=schoolChoice.options[schoolChoice.selectedIndex]?.text||'Sekolah';
   const branchName=payload.branch||'—';
-  const registrationNumber=data.registration_number||data.registration_code||'—';
+  const registrationNumber=data.registration_number||'—';
   const overlay=document.createElement('div');
   overlay.className='registration-success-overlay';
   overlay.innerHTML=`<section class="registration-success-dialog" role="dialog" aria-modal="true" aria-labelledby="success-title">
