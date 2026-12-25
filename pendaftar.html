@@ -17,4 +17,10 @@
 </div>
 <div id="filter-result-count" class="filter-result-count" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>No.</th><th>Sekolah</th><th>Cabang Lomba</th><th>Jumlah Peserta</th><th>Tanggal Daftar</th><th>Status</th></tr></thead><tbody id="registrations-table"><tr><td colspan="6" class="loading">Memuat data pendaftar…</td></tr></tbody></table></div>
 <p class="privacy-note">Halaman ini menampilkan ringkasan pendaftaran. Data pribadi peserta didik dan kontak pendamping tidak ditampilkan untuk menjaga privasi.</p><div id="list-message" class="list-message" role="status"></div></section>
-<footer class="registration-footer"><p>Portal FLS3N SD Kecamatan Wonotirto Tahun 2027</p><a href="index.html">Kembali ke beranda</a></footer></main></body></html>
+<div id="detail-modal" class="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+<div class="detail-modal-card"><button type="button" id="detail-close" class="detail-close" aria-label="Tutup">×</button>
+<span class="eyebrow">VERIFIKASI DATA</span><h2 id="detail-modal-title">Detail Pendaftaran</h2>
+<p class="detail-intro">Masukkan Kode Pendaftaran sekolah untuk melihat nama peserta yang dikirim. Kode tidak akan ditampilkan.</p>
+<form id="detail-form"><label for="detail-code">Kode Pendaftaran (8 digit)</label><input id="detail-code" name="registration_code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required placeholder="Masukkan 8 digit kode"><button type="submit" id="detail-submit" class="btn gold">Verifikasi &amp; Lihat Detail</button></form>
+<div id="detail-feedback" class="detail-feedback" role="status"></div><div id="detail-content" class="detail-content" hidden></div>
+</div></div><footer class="registration-footer"><p>Portal FLS3N SD Kecamatan Wonotirto Tahun 2027</p><a href="index.html">Kembali ke beranda</a></footer></main></body></html>
