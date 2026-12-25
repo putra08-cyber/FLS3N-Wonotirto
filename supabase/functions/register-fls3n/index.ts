@@ -73,47 +73,80 @@ Deno.serve(async (req) => {
     const { data: existing, error: duplicateErr } = await db.from("registrations")
       .select("id,status").eq("event_year_id", year.id).eq("school_id", school.id).eq("branch_id", branch.id).limit(1).maybeSingle();
     if (duplicateErr) return json({ success: false, message: "Pemeriksaan pendaftaran ganda mengalami gangguan." }, 500);
-    if (existing) return json({ success: false, message: "Sekolah ini sudah mendaftarkan cabang lomba tersebut. Hubungi panitia jika perlu perubahan." }, 409);
-
-    const submittedAt = new Date().toISOString();
-    const notes = `Guru Pendamping: ${teacherName}\nWhatsApp Pendamping: ${teacherWhatsapp}\nKepala Sekolah: ${school.principal_name ?? "—"}`;
-    const { data: registration, error: regErr } = await db.from("registrations").insert({
-      event_year_id: year.id,
-      school_id: school.id,
-      branch_id: branch.id,
-      registration_code: code,
-      submitted_at: submittedAt,
-      status: "submitted",
-      notes,
-    }).select("id").single();
-
-    if (regErr || !registration) {
-      console.error("Registration insert failed", regErr);
-      return json({ success: false, message: "Pendaftaran gagal disimpan. Silakan coba kembali." }, 500);
+    if (existing && body.confirm_replace !== true) {
+      return json({ success: false, code: "REGISTRATION_EXISTS", message: `Sekolah ini sudah terdaftar pada cabang ${branchName}.` }, 409);
+    }
+    if (existing && String(existing.status ?? "").toLowerCase() !== "submitted") {
+      return json({ success: false, code: "REGISTRATION_LOCKED", message: "Pendaftaran ini sudah diverifikasi atau diproses panitia sehingga tidak dapat diganti melalui formulir. Hubungi panitia." }, 409);
     }
 
-    const participantRows = participants.map((p: Record<string, unknown>) => ({
-      event_year_id: year.id,
-      registration_id: registration.id,
-      school_id: school.id,
-      branch_id: branch.id,
-      full_name: String(p.full_name).trim(),
-      class_level: String(p.class),
-      gender: String(p.gender),
-      birth_date: String(p.date_of_birth),
-      companion_name: teacherName,
-    }));
-    const { error: participantsErr } = await db.from("participants").insert(participantRows);
-    if (participantsErr) {
-      console.error("Participant insert failed", participantsErr);
-      await db.from("registrations").delete().eq("id", registration.id);
-      return json({ success: false, message: "Data peserta gagal disimpan. Pendaftaran dibatalkan; silakan kirim ulang." }, 500);
+    const submittedAt = new Date().toISOString();
+    const notes = `Guru Pendamping: ${teacherName}\\nWhatsApp Pendamping: ${teacherWhatsapp}\\nKepala Sekolah: ${school.principal_name ?? "—"}`;
+    let registration: { id: string };
+
+    if (existing) {
+      const { data: oldParticipants, error: oldFetchErr } = await db.from("participants").select("*").eq("registration_id", existing.id);
+      if (oldFetchErr) {
+        console.error("Existing participants lookup failed", oldFetchErr);
+        return json({ success: false, message: "Data pendaftaran lama gagal dibaca. Tidak ada perubahan yang dilakukan." }, 500);
+      }
+      const { error: deleteErr } = await db.from("participants").delete().eq("registration_id", existing.id);
+      if (deleteErr) {
+        console.error("Existing participants delete failed", deleteErr);
+        return json({ success: false, message: "Data peserta lama gagal diperbarui." }, 500);
+      }
+      const participantRows = participants.map((p: Record<string, unknown>) => ({
+        event_year_id: year.id, registration_id: existing.id, school_id: school.id, branch_id: branch.id,
+        full_name: String(p.full_name).trim(), class_level: String(p.class), gender: String(p.gender),
+        birth_date: String(p.date_of_birth), companion_name: teacherName,
+      }));
+      const { error: insertErr } = await db.from("participants").insert(participantRows);
+      if (insertErr) {
+        console.error("Replacement participants insert failed", insertErr);
+        if (oldParticipants?.length) {
+          const { error: restoreErr } = await db.from("participants").insert(oldParticipants);
+          if (restoreErr) console.error("Old participants restore failed", restoreErr);
+        }
+        return json({ success: false, message: "Data baru gagal disimpan. Sistem berusaha mengembalikan data pendaftaran sebelumnya." }, 500);
+      }
+      const { error: updateErr } = await db.from("registrations").update({
+        registration_code: code, submitted_at: submittedAt, status: "submitted", notes,
+      }).eq("id", existing.id);
+      if (updateErr) {
+        console.error("Registration update failed", updateErr);
+        return json({ success: false, message: "Data peserta telah diperbarui, tetapi metadata pendaftaran gagal diperbarui. Hubungi panitia." }, 500);
+      }
+      registration = { id: existing.id };
+    } else {
+      const { data: created, error: regErr } = await db.from("registrations").insert({
+        event_year_id: year.id, school_id: school.id, branch_id: branch.id,
+        registration_code: code, submitted_at: submittedAt, status: "submitted", notes,
+      }).select("id").single();
+      if (regErr || !created) {
+        console.error("Registration insert failed", regErr);
+        return json({ success: false, message: "Pendaftaran gagal disimpan. Silakan coba kembali." }, 500);
+      }
+      const participantRows = participants.map((p: Record<string, unknown>) => ({
+        event_year_id: year.id, registration_id: created.id, school_id: school.id, branch_id: branch.id,
+        full_name: String(p.full_name).trim(), class_level: String(p.class), gender: String(p.gender),
+        birth_date: String(p.date_of_birth), companion_name: teacherName,
+      }));
+      const { error: participantsErr } = await db.from("participants").insert(participantRows);
+      if (participantsErr) {
+        console.error("Participant insert failed", participantsErr);
+        await db.from("registrations").delete().eq("id", created.id);
+        return json({ success: false, message: "Data peserta gagal disimpan. Pendaftaran dibatalkan; silakan kirim ulang." }, 500);
+      }
+      registration = { id: created.id };
     }
 
     return json({
       success: true,
-      message: `Pendaftaran ${school.school_name} untuk cabang ${branchName} berhasil dikirim dan menunggu verifikasi panitia.`,
+      message: existing
+        ? `Pendaftaran ${school.school_name} untuk cabang ${branchName} berhasil diperbarui. Data terbaru menunggu verifikasi panitia.`
+        : `Pendaftaran ${school.school_name} untuk cabang ${branchName} berhasil dikirim dan menunggu verifikasi panitia.`,
       registration_number: registration.id,
+      replaced: Boolean(existing),
     });
   } catch (error) {
     console.error("Unexpected registration error", error);
