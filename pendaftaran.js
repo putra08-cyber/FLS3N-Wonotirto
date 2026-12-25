@@ -65,7 +65,7 @@ function showSuccessModal(data,payload){
   const close=()=>{overlay.remove();form.reset();updatePrincipal();renderParticipants();window.location.href='index.html'};
   overlay.querySelector('.success-home-btn').addEventListener('click',close);
   overlay.querySelector('.success-close-btn').addEventListener('click',()=>{overlay.remove();form.reset();updatePrincipal();renderParticipants();window.scrollTo({top:0,behavior:'smooth'})});
-  overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove()});
+  overlay.addEventListener('click',event=>{if(event.target===overlay)event.preventDefault()});
   document.body.appendChild(overlay);
   window.scrollTo({top:0,behavior:'smooth'});
   overlay.querySelector('.success-home-btn').focus();
