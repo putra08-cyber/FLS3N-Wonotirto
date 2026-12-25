@@ -72,8 +72,11 @@ else if(key==='winners'&&name==='school_id'){
  const {data:schools}=schoolIds.length?await sb.from('schools').select('id,school_name').in('id',schoolIds).order('school_name'):{data:[]};
  html+=`<label>${esc(label)}<select name="school_id" required><option value="">— Pilih Sekolah/Lembaga —</option>${(schools||[]).map(s=>`<option value="${esc(s.id)}" ${s.id===val?'selected':''}>${esc(s.school_name)}</option>`).join('')}</select></label>`;
 }
-else if(key==='winners'&&name==='participant_id'){
- html+=`<input type="hidden" name="participant_id" value="${esc(val)}">`;
+else if(key==='winners'&&(name==='participant_id'||name==='rank_label'||name==='school_name')){
+ html+=`<input type="hidden" name="${name}" value="${esc(val)}">`;
+}
+else if(key==='winners'&&name==='student_name'){
+ html+=`<label>${esc(label)}<input name="student_name" type="text" value="${esc(val)}" readonly aria-readonly="true"><small class="field-help">Terisi otomatis berdasarkan peserta dari sekolah yang dipilih.</small></label>`;
 }
 else if(type==='fk:event_years'||type.startsWith('fk:')){const opts=await fkOptions(type.split(':')[1]);html+=`<label>${esc(label)}<select name="${name}"><option value="">— Pilih —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`}
 else if(type==='select'){html+=`<label>${esc(label)}<select name="${name}" ${req?'required':''}>${f[3].map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
