@@ -25,6 +25,6 @@ Deno.serve(async(req)=>{
   const participantCounts=new Map<string,number>();
   for(const p of participants||[])participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);
   const sm=new Map((schools||[]).map(s=>[s.id,s.school_name])),bm=new Map((branches||[]).map(b=>[b.id,b.name]));
-  return json({success:true,rows:(regs||[]).map(r=>({school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,submitted_at:r.submitted_at,status:r.status}))});
+  return json({success:true,rows:(regs||[]).map(r=>({id:r.id,school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,submitted_at:r.submitted_at,status:r.status}))});
  }catch(e){console.error(e);return json({success:false,message:"Terjadi gangguan."},500)}
 });
