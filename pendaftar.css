@@ -12,3 +12,5 @@
 
 /* Participant name and class display */
 .participant-class{display:block;margin-top:4px;color:#718096;font-size:.75rem}
+
+.registration-number-public{display:inline-block;color:#14283f;background:#f5f3ed;border:1px solid #e8e0cf;border-radius:7px;padding:5px 8px;font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
