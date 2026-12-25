@@ -136,3 +136,15 @@
 /* Make winner card content and participant separator span the full available card width */
 .winner-card-content{flex:1 1 0%;width:100%;min-width:0;}
 .winner-card-content .winner-participants{width:100%;}
+
+
+/* Distinct, refined grade badges for winner participants */
+.winner-card-content .winner-participant{display:flex;align-items:center;flex-wrap:wrap;gap:7px;}
+.winner-card-content .winner-student-name{font-weight:600;}
+.winner-card-content .winner-grade{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:700;letter-spacing:.045em;line-height:1.45;white-space:nowrap;background:transparent;}
+.winner-card-content .winner-grade.grade-I{color:#64748b;background:#64748b0d;}
+.winner-card-content .winner-grade.grade-II{color:#269b8a;background:#36b8a40d;}
+.winner-card-content .winner-grade.grade-III{color:#3b82f6;background:#3b82f60d;}
+.winner-card-content .winner-grade.grade-IV{color:#a98237;background:#c7a15b12;}
+.winner-card-content .winner-grade.grade-V{color:#8b5cf6;background:#8b5cf60d;}
+.winner-card-content .winner-grade.grade-VI{color:#ea580c;background:#f973160d;}
