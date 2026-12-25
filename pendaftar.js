@@ -23,9 +23,29 @@ const render=()=>{
  });
  resultCount.textContent='Menampilkan '+rows.length+' dari '+allRows.length+' pendaftaran.';
  if(!rows.length){tbody.innerHTML='<tr><td colspan="6">Tidak ada data yang sesuai dengan filter atau pencarian.</td></tr>';return;}
- tbody.innerHTML=rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td><strong>'+esc(r.school_name)+'</strong></td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.participant_count??0)+'</td><td>'+esc(r.submitted_at?new Date(r.submitted_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—')+'</td><td><span class="status-pill">'+esc(statusText(r.status))+'</span></td></tr>').join('');
+ tbody.innerHTML=rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td><strong>'+esc(r.school_name)+'</strong></td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.participant_count??0)+'</td><td>'+esc(r.submitted_at?new Date(r.submitted_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—')+'</td><td><span class="status-pill">'+esc(statusText(r.status))+'</span></td><td><button type="button" class="detail-trigger" data-registration-id="'+esc(r.id)+'">Lihat Detail</button></td></tr>').join('')
 };
 [search,branchFilter,sortSelect].forEach(el=>el.addEventListener('input',render));
+const detailModal=document.getElementById('detail-modal'),detailForm=document.getElementById('detail-form'),detailCode=document.getElementById('detail-code'),detailFeedback=document.getElementById('detail-feedback'),detailContent=document.getElementById('detail-content'),detailSubmit=document.getElementById('detail-submit');
+let activeRegistrationId='';
+const closeDetail=()=>{detailModal.hidden=true;detailCode.value='';detailFeedback.textContent='';detailContent.hidden=true;detailContent.innerHTML='';activeRegistrationId='';};
+tbody.addEventListener('click',e=>{const btn=e.target.closest('.detail-trigger');if(!btn)return;activeRegistrationId=btn.dataset.registrationId;detailModal.hidden=false;detailCode.focus();});
+document.getElementById('detail-close').addEventListener('click',closeDetail);
+detailModal.addEventListener('click',e=>{if(e.target===detailModal)closeDetail();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!detailModal.hidden)closeDetail();});
+detailForm.addEventListener('submit',async e=>{
+ e.preventDefault();const code=detailCode.value.trim();
+ detailFeedback.textContent='Memverifikasi kode dan memuat data…';detailFeedback.className='detail-feedback';detailContent.hidden=true;detailSubmit.disabled=true;
+ try{
+  const {data,error}=await client.functions.invoke('public-registration-detail',{body:{registration_id:activeRegistrationId,registration_code:code}});
+  if(error||!data||data.success!==true)throw new Error(data?.message||'Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar.');
+  const d=data.detail;detailFeedback.textContent=d.school_name+' • '+d.branch_name+' • Status: '+statusText(d.status);detailFeedback.className='detail-feedback detail-success';
+  const people=d.participants||[];
+  detailContent.innerHTML='<h3>Data Peserta ('+people.length+')</h3><div class="detail-table-wrap"><table><thead><tr><th>No.</th><th>Nama Peserta</th><th>Kelas</th><th>Guru Pendamping</th></tr></thead><tbody>'+people.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.full_name)+'</strong></td><td>'+esc(p.class_level)+'</td><td>'+esc(p.companion_name)+'</td></tr>').join('')+'</tbody></table></div>';
+  detailContent.hidden=false;
+ }catch(err){detailFeedback.textContent=err.message||'Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar.';detailFeedback.className='detail-feedback detail-error';}
+ finally{detailSubmit.disabled=false;}
+});
 (async()=>{
 try{
  const {data,error}=await client.functions.invoke('public-registration-list',{method:'GET'});
