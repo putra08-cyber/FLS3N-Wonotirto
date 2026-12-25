@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       console.error("School lookup failed", schoolErr);
       return json({ success: false, message: "Validasi sekolah mengalami gangguan." }, 500);
     }
-    if (!school || school.school_code !== code || !selectedSchoolCode) return json({ success: false, message: "Nama sekolah yang dipilih tidak sesuai dengan Kode Pendaftaran. Periksa kembali keduanya." }, 400);
+    if (!school || school.school_code !== code || !selectedSchoolCode) return json({ success: false, message: "Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar." }, 400);
 
     const { data: branch, error: branchErr } = await db.from("branches")
       .select("id,name,event_year_id").eq("event_year_id", year.id).eq("name", branchName).maybeSingle();
