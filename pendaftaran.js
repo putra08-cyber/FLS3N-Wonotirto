@@ -36,6 +36,40 @@ async function sendRegistration(payload){
   if(!data||data.success!==true){const ex=new Error(data?.message||'Pendaftaran gagal.');ex.status=data?.status||0;ex.code=data?.code||'';throw ex;}
   return data;
 }
+function showSuccessModal(data,payload){
+  messageBox.hidden=true;
+  const schoolName=schoolChoice.options[schoolChoice.selectedIndex]?.text||'Sekolah';
+  const branchName=payload.branch||'—';
+  const registrationNumber=data.registration_number||data.registration_code||'—';
+  const overlay=document.createElement('div');
+  overlay.className='registration-success-overlay';
+  overlay.innerHTML=`<section class="registration-success-dialog" role="dialog" aria-modal="true" aria-labelledby="success-title">
+    <div class="success-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="success-check-wrap"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"></circle><path d="M20 36.5 30.5 47 52 25"></path></svg></div>
+    <span class="success-kicker">FLS3N WONOTIRTO 2027</span>
+    <h2 id="success-title">Pendaftaran Berhasil!</h2>
+    <p class="success-description">Terima kasih telah berpartisipasi. Pendaftaran sekolah Anda berhasil dikirim dan tersimpan dalam sistem.</p>
+    <div class="success-summary">
+      <div class="success-school"></div>
+      <div class="success-detail-row"><span>Cabang Lomba</span><strong class="success-branch"></strong></div>
+      <div class="success-detail-row"><span>Nomor Pendaftaran</span><strong class="success-number"></strong></div>
+      <div class="success-status"><span class="success-status-dot"></span> Menunggu Verifikasi Panitia</div>
+    </div>
+    <p class="success-footnote">Mohon simpan informasi pendaftaran ini untuk keperluan konfirmasi.</p>
+    <button type="button" class="success-home-btn">Kembali ke Portal <span aria-hidden="true">↗</span></button>
+    <button type="button" class="success-close-btn">Tutup</button>
+  </section>`;
+  overlay.querySelector('.success-school').textContent=schoolName;
+  overlay.querySelector('.success-branch').textContent=branchName;
+  overlay.querySelector('.success-number').textContent=registrationNumber;
+  const close=()=>{overlay.remove();form.reset();updatePrincipal();renderParticipants();window.location.href='index.html'};
+  overlay.querySelector('.success-home-btn').addEventListener('click',close);
+  overlay.querySelector('.success-close-btn').addEventListener('click',()=>{overlay.remove();form.reset();updatePrincipal();renderParticipants();window.scrollTo({top:0,behavior:'smooth'})});
+  overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove()});
+  document.body.appendChild(overlay);
+  window.scrollTo({top:0,behavior:'smooth'});
+  overlay.querySelector('.success-home-btn').focus();
+}
 form.addEventListener('submit',async event=>{
   event.preventDefault();messageBox.hidden=true;
   if(!form.reportValidity())return;
@@ -57,7 +91,7 @@ form.addEventListener('submit',async event=>{
         data=await sendRegistration(payload);
       }else{throw err}
     }
-    showMessage('success',data.message||('Pendaftaran berhasil dikirim. Nomor registrasi: '+(data.registration_number||'—')+'. Data telah tercatat otomatis dalam sistem.'));
+    showSuccessModal(data,payload);
     form.reset();updatePrincipal();renderParticipants();
   }catch(err){
     console.error('Registration error:',err);
