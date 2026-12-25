@@ -4,7 +4,7 @@ create sequence if not exists public.fls3n_2027_registration_number_seq start 1;
 alter table public.registrations add column if not exists registration_number text;
 
 with numbered as (
-  select r.id, row_number() over (order by r.submitted_at asc nulls last, r.created_at asc nulls last, r.id asc) as rn
+  select r.id, coalesce((select max(nullif(regexp_replace(existing.registration_number, '^FLS3N-2027-', ''), '')::bigint) from public.registrations existing where existing.registration_number like 'FLS3N-2027-%'), 0) + row_number() over (order by r.submitted_at asc nulls last, r.created_at asc nulls last, r.id asc) as rn
   from public.registrations r join public.event_years y on y.id = r.event_year_id
   where y.year = 2027 and r.registration_number is null
 )
