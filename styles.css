@@ -148,3 +148,9 @@
 .winner-card-content .winner-grade.grade-IV{color:#a98237;background:#c7a15b12;}
 .winner-card-content .winner-grade.grade-V{color:#8b5cf6;background:#8b5cf60d;}
 .winner-card-content .winner-grade.grade-VI{color:#ea580c;background:#f973160d;}
+
+
+/* Keep winner names as the visual focus; align compact grade badges to the right */
+.winner-card-content .winner-participant{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;}
+.winner-card-content .winner-student-name{font-size:14px;font-weight:700;min-width:0;overflow-wrap:anywhere;}
+.winner-card-content .winner-grade{margin-left:auto;flex:0 0 auto;font-size:8px;padding:2px 6px;letter-spacing:.035em;}
