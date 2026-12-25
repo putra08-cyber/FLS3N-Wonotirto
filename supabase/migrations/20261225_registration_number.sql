@@ -16,8 +16,32 @@ select setval('public.fls3n_2027_registration_number_seq',
   greatest(coalesce((select max(nullif(regexp_replace(registration_number, '^FLS3N-2027-', ''), '')::bigint)
     from public.registrations where registration_number like 'FLS3N-2027-%'), 0), 1), true);
 
-alter table public.registrations alter column registration_number
-  set default ('FLS3N-2027-' || lpad(nextval('public.fls3n_2027_registration_number_seq')::text, 4, '0'));
+-- Generate year-aware numbers for newly created registrations (counter is sequence-backed).
+alter table public.registrations alter column registration_number drop default;
+
+create or replace function public.assign_fls3n_registration_number()
+returns trigger
+language plpgsql
+as $
+declare
+  event_year_value integer;
+begin
+  if new.registration_number is null or btrim(new.registration_number) = '' then
+    select year into event_year_value from public.event_years where id = new.event_year_id;
+    if event_year_value is null then
+      raise exception 'Event year not found for registration.';
+    end if;
+    new.registration_number := 'FLS3N-' || event_year_value::text || '-' ||
+      lpad(nextval('public.fls3n_2027_registration_number_seq')::text, 4, '0');
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_assign_fls3n_registration_number on public.registrations;
+create trigger trg_assign_fls3n_registration_number
+before insert on public.registrations
+for each row execute function public.assign_fls3n_registration_number();
 
 create unique index if not exists registrations_registration_number_unique
   on public.registrations (registration_number) where registration_number is not null;
