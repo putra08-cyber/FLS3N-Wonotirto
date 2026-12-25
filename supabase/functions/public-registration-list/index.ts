@@ -1,5 +1,5 @@
 // Supabase Edge Function: public-registration-list
-// Returns a privacy-safe summary only; never exposes student names, phone numbers, notes, or registration codes.
+// Returns registration summary and participant names/classes for school verification; excludes phone numbers, notes, and registration codes.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"GET, OPTIONS"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
@@ -23,7 +23,8 @@ Deno.serve(async(req)=>{
   const {data:participants,error:pe}=registrationIds.length?await db.from("participants").select("registration_id,full_name,class_level,companion_name").in("registration_id",registrationIds):{data:[],error:null};
   if(pe){console.error("Public participant counts lookup failed",pe);return json({success:false,message:"Data ringkasan belum dapat dimuat."},500);}
   const participantCounts=new Map<string,number>();
-  const participantMap=new Map<string,Array<{full_name:string;class_level:string;companion_name:string}>>();\n  for(const p of participants||[]){participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);const arr=participantMap.get(p.registration_id)||[];arr.push({full_name:p.full_name||"",class_level:p.class_level||"",companion_name:p.companion_name||""});participantMap.set(p.registration_id,arr);}
+  const participantMap=new Map<string,Array<{full_name:string;class_level:string;companion_name:string}>>();
+  for(const p of participants||[]){participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);const arr=participantMap.get(p.registration_id)||[];arr.push({full_name:p.full_name||"",class_level:p.class_level||"",companion_name:p.companion_name||""});participantMap.set(p.registration_id,arr);}
   const sm=new Map((schools||[]).map(s=>[s.id,s.school_name])),bm=new Map((branches||[]).map(b=>[b.id,b.name]));
   return json({success:true,rows:(regs||[]).map(r=>({id:r.id,school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,participants:participantMap.get(r.id)||[],submitted_at:r.submitted_at,status:r.status}))});
  }catch(e){console.error(e);return json({success:false,message:"Terjadi gangguan."},500)}
