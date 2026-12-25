@@ -11,7 +11,7 @@ create table if not exists public.fls3n_registration_counters (
 insert into public.fls3n_registration_counters(event_year,last_number)
 select y.year,
        coalesce(max(nullif(regexp_replace(r.registration_number,
-          '^FLSN-' || y.year::text || '-', ''), '')::bigint),0)
+          '^FLS3N-' || y.year::text || '-', ''), '')::bigint),0)
 from public.event_years y
 left join public.registrations r on r.event_year_id=y.id
   and r.registration_number like 'FLS3N-' || y.year::text || '-%'
