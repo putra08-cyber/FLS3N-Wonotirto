@@ -22,7 +22,7 @@ Deno.serve(async(req)=>{
   const [{data:school,error:se},{data:branch,error:be},{data:participants,error:pe}]=await Promise.all([
    db.from("schools").select("school_name").eq("id",reg.school_id).maybeSingle(),
    db.from("branches").select("name").eq("id",reg.branch_id).maybeSingle(),
-   db.from("participants").select("full_name,class_level,companion_name").eq("registration_id",reg.id).order("created_at",{ascending:true})
+   db.from("participants").select("full_name,class_level,companion_name").eq("registration_id",reg.id)
   ]);
   if(se||be||pe){console.error("Registration detail related data lookup failed",{schoolError:se,branchError:be,participantError:pe});return json({success:false,message:"Data detail belum dapat dimuat."},500);}
   return json({success:true,detail:{school_name:school?.school_name||"Sekolah",branch_name:branch?.name||"Cabang",status:reg.status,participants:(participants||[]).map(p=>({full_name:p.full_name,class_level:p.class_level,companion_name:p.companion_name}))}});
