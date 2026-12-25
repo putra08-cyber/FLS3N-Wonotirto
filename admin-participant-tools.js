@@ -64,11 +64,13 @@
   function applyFilters(){const data=filtered();$('pt-rows').innerHTML=data.length?data.map(r=>'<tr><td><strong>'+esc(r._reg)+'</strong></td><td>'+esc(r.full_name)+'</td><td>'+esc(r.class_level)+'</td><td>'+esc(r._school)+'</td><td>'+esc(r._branch)+'</td><td>'+esc(r.gender)+'</td></tr>').join(''):'<tr><td colspan="6">Tidak ada data sesuai filter.</td></tr>';$('pt-stats').innerHTML='<span>Total peserta: <strong>'+rows.length+'</strong></span><span>Ditampilkan: <strong>'+data.length+'</strong></span><span>Sekolah: <strong>'+new Set(data.map(r=>r._school)).size+'</strong></span><span>Cabang: <strong>'+new Set(data.map(r=>r._branch)).size+'</strong></span>'}
   function downloadCsv(){
     if(!window.XLSX){alert('Pustaka Excel belum termuat. Silakan muat ulang halaman.');return}
-    const data=filtered(),headers=['Nomor Pendaftaran','Nama Peserta','Kelas','Sekolah','Cabang','Jenis Kelamin','NISN/NIS'];
+    const data=filtered();
+    const includeStudentNumber=data.some(r=>String(r.student_number||'').trim()!=='');
+    const headers=['Nomor Pendaftaran','Nama Peserta','Kelas','Sekolah','Cabang','Jenis Kelamin',...(includeStudentNumber?['NISN/NIS']:[])];
     const year=yearRows.find(y=>y.id===activeYear)?.year||'';
     const book=window.XLSX.utils.book_new();
-    const widths=[{wch:24},{wch:28},{wch:10},{wch:30},{wch:20},{wch:16},{wch:18}];
-    const makeSheet=(items)=>{const sh=window.XLSX.utils.aoa_to_sheet([headers,...items.map(r=>[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender,r.student_number])]);sh['!cols']=widths;return sh};
+    const widths=[{wch:24},{wch:28},{wch:10},{wch:30},{wch:20},{wch:16},...(includeStudentNumber?[{wch:18}]:[])];
+    const makeSheet=(items)=>{const sh=window.XLSX.utils.aoa_to_sheet([headers,...items.map(r=>[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender,...(includeStudentNumber?[r.student_number]:[])])]);sh['!cols']=widths;return sh};
     window.XLSX.utils.book_append_sheet(book,makeSheet(data),'Semua');
     const branches=[...new Set(data.map(r=>r._branch).filter(v=>v&&v!=='—'))].sort((a,b)=>a.localeCompare(b,'id'));
     branches.forEach(branch=>{let name=branch.replace(/[\\\\/?*:[\\]]/g,' ').trim().slice(0,31)||'Cabang';let base=name,n=2;while(book.SheetNames.includes(name)){name=(base.slice(0,27)+' '+n++).slice(0,31)}window.XLSX.utils.book_append_sheet(book,makeSheet(data.filter(r=>r._branch===branch)),name)});
@@ -78,8 +80,9 @@
     const data=filtered();if(!data.length){alert('Tidak ada data untuk dicetak.');return}
     const year=yearRows.find(y=>y.id===activeYear)?.year||'';
     const branches=[...new Set(data.map(r=>r._branch))].sort((a,b)=>a.localeCompare(b,'id'));
-    const headers=['Nomor Pendaftaran','Nama Peserta','Kelas','Sekolah','Cabang','Jenis Kelamin','NISN/NIS'];
-    const rowsHtml=(items)=>items.map(r=>'<tr>'+[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender,r.student_number].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+    const includeStudentNumber=data.some(r=>String(r.student_number||'').trim()!=='');
+    const headers=['Nomor Pendaftaran','Nama Peserta','Kelas','Sekolah','Cabang','Jenis Kelamin',...(includeStudentNumber?['NISN/NIS']:[])];
+    const rowsHtml=(items)=>items.map(r=>'<tr>'+[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender,...(includeStudentNumber?[r.student_number]:[])].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
     const pages=branches.map((branch,i)=>'<section class="branch-page '+(i?'new-page':'')+'"><h2>'+esc(branch)+'</h2><p class="meta">FLS3N SD Kecamatan Wonotirto Tahun '+esc(year)+' · '+itemsCount(data,branch)+' peserta</p><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rowsHtml(data.filter(r=>r._branch===branch))+'</tbody></table></section>').join('');
     const win=window.open('','_blank');if(!win){alert('Pop-up diblokir. Izinkan pop-up untuk mencetak.');return}
     win.document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Daftar Peserta FLS3N '+esc(year)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:10pt Arial,sans-serif;color:#222}h1{text-align:center;font-size:16pt;margin:0 0 5mm}h2{font-size:13pt;margin:0 0 2mm}p.meta{margin:0 0 4mm;font-size:9pt}.branch-page{page-break-after:always;break-after:page}.branch-page:last-child{page-break-after:auto;break-after:auto}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #777;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eee;font-weight:bold}tr{break-inside:avoid}thead{display:table-header-group}@media screen{body{padding:12mm}.branch-page{margin-bottom:15mm;border-bottom:1px dashed #aaa}}</style></head><body><h1>DAFTAR PESERTA FLS3N SD KECAMATAN WONOTIRTO TAHUN '+esc(year)+'</h1>'+pages+'</body></html>');
