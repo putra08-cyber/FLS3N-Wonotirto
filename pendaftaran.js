@@ -11,4 +11,58 @@ updatePrincipal();
 function renderParticipants(){const branch=branchSelect.value,count=counts[branch];if(!count){participantsBox.innerHTML='<div class="participants-placeholder">Pilih cabang lomba untuk menampilkan isian data peserta.</div>';return}participantsBox.innerHTML=Array.from({length:count},(_,i)=>'<article class="participant-card"><h3>Data Peserta '+(i+1)+'</h3><div class="field-grid"><label class="field"><span class="field-label">Nama Lengkap Peserta<span class="required-mark">*</span></span><input name="p'+i+'_name" required maxlength="150" placeholder="Nama sesuai dokumen resmi"></label><label class="field"><span class="field-label">Kelas<span class="required-mark">*</span></span><select name="p'+i+'_class" required><option value="">Pilih kelas</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option></select></label></div><div class="field-grid"><label class="field"><span class="field-label">Jenis Kelamin<span class="required-mark">*</span></span><select name="p'+i+'_gender" required><option value="">Pilih jenis kelamin</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label><label class="field"><span class="field-label">Tanggal Lahir<span class="required-mark">*</span></span><input name="p'+i+'_dob" type="date" required></label></div></article>').join('')}
 branchSelect.addEventListener('change',renderParticipants);
 function showMessage(type,text){messageBox.className='form-message '+type;messageBox.textContent=text;messageBox.hidden=false;messageBox.scrollIntoView({behavior:'smooth',block:'center'})}
-form.addEventListener('submit',async event=>{event.preventDefault();messageBox.hidden=true;if(!form.reportValidity())return;if(!schoolChoice.value){showMessage('error','Silakan pilih Nama Lembaga / Sekolah terlebih dahulu.');return;}if(schoolChoice.value!==codeInput.value.trim()){showMessage('error','Nama sekolah yang dipilih tidak sesuai dengan Kode Pendaftaran. Periksa kembali keduanya.');return;}const fd=new FormData(form),branch=fd.get('branch'),participants=[];for(let i=0;i<counts[branch];i++)participants.push({full_name:String(fd.get('p'+i+'_name')||'').trim(),class:String(fd.get('p'+i+'_class')||''),gender:String(fd.get('p'+i+'_gender')||''),date_of_birth:String(fd.get('p'+i+'_dob')||'')});const payload={registration_code:String(fd.get('registration_code')||'').trim(),selected_school_code:String(fd.get('school_code')||'').trim(),principal_name:String(fd.get('principal_name')||'').trim(),teacher_name:String(fd.get('teacher_name')||'').trim(),teacher_whatsapp:String(fd.get('teacher_whatsapp')||'').trim(),branch,participants,consent:document.getElementById('consent').checked};submitBtn.disabled=true;submitBtn.textContent='Memproses pendaftaran…';try{const {data,error}=await supabaseClient.functions.invoke('register-fls3n',{body:payload});if(error)throw error;if(!data||data.success!==true){showMessage('error',data?.message||'Pendaftaran gagal. Kode Pendaftaran tidak valid atau tidak sesuai dengan data sekolah. Silakan periksa kembali.');return}showMessage('success',data.message||('Pendaftaran berhasil dikirim. Nomor registrasi: '+(data.registration_number||'—')+'. Data telah tercatat otomatis dalam sistem.'));form.reset();renderParticipants()}catch(err){console.error('Registration error:',err);let detail='';let status=err?.context?.status||err?.status||0;try{if(err?.context){const response=err.context.clone?err.context.clone():err.context;const body=await response.json();detail=String(body?.message||body?.error||'')}}catch(_){ }if(!detail&&err?.message)detail=String(err.message);if(status===409||/sudah mendaftarkan|duplicate|already exists/i.test(detail)){showMessage('error',detail||'Sekolah ini sudah mendaftarkan cabang lomba tersebut. Hubungi panitia jika perlu perubahan.')}else if(status===400){showMessage('error',detail||'Data pendaftaran tidak valid. Periksa kembali isian formulir.')}else if(status===500&&detail){showMessage('error','Terjadi kesalahan pada layanan pendaftaran: '+detail)}else{showMessage('error',detail?'Pendaftaran belum berhasil: '+detail:'Pendaftaran belum dapat diproses karena layanan validasi mengalami gangguan. Silakan coba kembali nanti.')}}finally{submitBtn.disabled=false;submitBtn.textContent='Kirim Pendaftaran ↗'}});
+function showReplaceDialog(branchName){
+  return new Promise(resolve=>{
+    const overlay=document.createElement('div');
+    overlay.className='registration-confirm-overlay';
+    overlay.innerHTML='<div class="registration-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="replace-title"><div class="registration-confirm-icon">!</div><h2 id="replace-title">Pendaftaran sudah ada</h2><p>Sekolah ini sudah terdaftar pada cabang <strong></strong>.</p><p>Apakah Anda ingin mengganti data pendaftaran sebelumnya dengan data yang baru?</p><small>Data peserta dan pendamping lama akan diganti setelah data baru berhasil disimpan. Nomor pendaftaran tetap dipertahankan.</small><div class="registration-confirm-actions"><button type="button" class="registration-confirm-cancel">Batal</button><button type="button" class="registration-confirm-yes">Ya, Ganti Pendaftaran</button></div></div>';
+    overlay.querySelector('strong').textContent=branchName;
+    const close=value=>{overlay.remove();resolve(value)};
+    overlay.addEventListener('click',event=>{if(event.target===overlay)close(false)});
+    overlay.querySelector('.registration-confirm-cancel').addEventListener('click',()=>close(false));
+    overlay.querySelector('.registration-confirm-yes').addEventListener('click',()=>close(true));
+    document.body.appendChild(overlay);
+  });
+}
+async function sendRegistration(payload){
+  const {data,error}=await supabaseClient.functions.invoke('register-fls3n',{body:payload});
+  if(error){
+    let detail='',code='';
+    try{const ctx=error.context;const response=ctx?.clone?ctx.clone():ctx;if(response?.json){const body=await response.json();detail=String(body?.message||'');code=String(body?.code||'')}}catch(_){}
+    const status=error?.context?.status||error?.status||0;
+    const ex=new Error(detail||error.message||'Layanan pendaftaran mengalami gangguan.');
+    ex.status=status;ex.code=code;throw ex;
+  }
+  if(!data||data.success!==true){const ex=new Error(data?.message||'Pendaftaran gagal.');ex.status=data?.status||0;ex.code=data?.code||'';throw ex;}
+  return data;
+}
+form.addEventListener('submit',async event=>{
+  event.preventDefault();messageBox.hidden=true;
+  if(!form.reportValidity())return;
+  if(!schoolChoice.value){showMessage('error','Silakan pilih Nama Lembaga / Sekolah terlebih dahulu.');return;}
+  if(schoolChoice.value!==codeInput.value.trim()){showMessage('error','Nama sekolah yang dipilih tidak sesuai dengan Kode Pendaftaran. Periksa kembali keduanya.');return;}
+  const fd=new FormData(form),branch=fd.get('branch'),participants=[];
+  for(let i=0;i<counts[branch];i++)participants.push({full_name:String(fd.get('p'+i+'_name')||'').trim(),class:String(fd.get('p'+i+'_class')||''),gender:String(fd.get('p'+i+'_gender')||''),date_of_birth:String(fd.get('p'+i+'_dob')||'')});
+  const payload={registration_code:String(fd.get('registration_code')||'').trim(),selected_school_code:String(fd.get('school_code')||'').trim(),principal_name:String(fd.get('principal_name')||'').trim(),teacher_name:String(fd.get('teacher_name')||'').trim(),teacher_whatsapp:String(fd.get('teacher_whatsapp')||'').trim(),branch,participants,consent:document.getElementById('consent').checked};
+  submitBtn.disabled=true;submitBtn.textContent='Memproses pendaftaran…';
+  try{
+    let data;
+    try{data=await sendRegistration(payload)}
+    catch(err){
+      if(err.status===409&&err.code==='REGISTRATION_EXISTS'){
+        const replace=await showReplaceDialog(branch);
+        if(!replace){showMessage('info','Pendaftaran lama tetap dipertahankan. Tidak ada perubahan data.');return}
+        payload.confirm_replace=true;
+        submitBtn.textContent='Mengganti data pendaftaran…';
+        data=await sendRegistration(payload);
+      }else{throw err}
+    }
+    showMessage('success',data.message||('Pendaftaran berhasil dikirim. Nomor registrasi: '+(data.registration_number||'—')+'. Data telah tercatat otomatis dalam sistem.'));
+    form.reset();updatePrincipal();renderParticipants();
+  }catch(err){
+    console.error('Registration error:',err);
+    if(err.status===409){showMessage('error',err.message||'Pendaftaran tidak dapat diganti. Status pendaftaran mungkin sudah diverifikasi panitia.')}
+    else if(err.status===400){showMessage('error',err.message||'Data pendaftaran tidak valid. Periksa kembali isian formulir.')}
+    else{showMessage('error',err.message?'Pendaftaran belum berhasil: '+err.message:'Pendaftaran belum dapat diproses karena layanan validasi mengalami gangguan. Silakan coba kembali nanti.')}
+  }finally{submitBtn.disabled=false;submitBtn.textContent='Kirim Pendaftaran ↗'}
+});
