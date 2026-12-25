@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     if (branchErr || !branch) return json({ success: false, message: "Cabang lomba belum tersedia pada database kegiatan 2027." }, 500);
 
     const { data: existing, error: duplicateErr } = await db.from("registrations")
-      .select("id,status").eq("event_year_id", year.id).eq("school_id", school.id).eq("branch_id", branch.id).limit(1).maybeSingle();
+      .select("*").eq("event_year_id", year.id).eq("school_id", school.id).eq("branch_id", branch.id).limit(1).maybeSingle();
     if (duplicateErr) return json({ success: false, message: "Pemeriksaan pendaftaran ganda mengalami gangguan." }, 500);
     if (existing && body.confirm_replace !== true) {
       return json({ success: false, code: "REGISTRATION_EXISTS", message: `Sekolah ini sudah terdaftar pada cabang ${branchName}.` }, 409);
@@ -114,7 +114,17 @@ Deno.serve(async (req) => {
       }).eq("id", existing.id);
       if (updateErr) {
         console.error("Registration update failed", updateErr);
-        return json({ success: false, message: "Data peserta telah diperbarui, tetapi metadata pendaftaran gagal diperbarui. Hubungi panitia." }, 500);
+        // Restore previous participants and registration metadata as a best-effort rollback.
+        await db.from("participants").delete().eq("registration_id", existing.id);
+        if (oldParticipants?.length) {
+          const { error: restoreErr } = await db.from("participants").insert(oldParticipants);
+          if (restoreErr) console.error("Old participants restore after metadata failure failed", restoreErr);
+        }
+        const { id: _existingId, ...oldRegistrationFields } = existing;
+        const { error: metadataRestoreErr } = await db.from("registrations")
+          .update(oldRegistrationFields).eq("id", existing.id);
+        if (metadataRestoreErr) console.error("Old registration metadata restore failed", metadataRestoreErr);
+        return json({ success: false, message: "Pembaruan gagal. Sistem berusaha mengembalikan data pendaftaran sebelumnya; jika data tidak kembali, segera hubungi panitia." }, 500);
       }
       registration = { id: existing.id };
     } else {
