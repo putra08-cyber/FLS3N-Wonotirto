@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
 
     const submittedAt = new Date().toISOString();
     const notes = `Guru Pendamping: ${teacherName}\\nWhatsApp Pendamping: ${teacherWhatsapp}\\nKepala Sekolah: ${school.principal_name ?? "—"}`;
-    let registration: { id: string };
+    let registration: { id: string; registration_number: string };
 
     if (existing) {
       const { data: oldParticipants, error: oldFetchErr } = await db.from("participants").select("*").eq("registration_id", existing.id);
@@ -126,12 +126,12 @@ Deno.serve(async (req) => {
         if (metadataRestoreErr) console.error("Old registration metadata restore failed", metadataRestoreErr);
         return json({ success: false, message: "Pembaruan gagal. Sistem berusaha mengembalikan data pendaftaran sebelumnya; jika data tidak kembali, segera hubungi panitia." }, 500);
       }
-      registration = { id: existing.id };
+      registration = { id: existing.id, registration_number: existing.registration_number };
     } else {
       const { data: created, error: regErr } = await db.from("registrations").insert({
         event_year_id: year.id, school_id: school.id, branch_id: branch.id,
         registration_code: code, submitted_at: submittedAt, status: "submitted", notes,
-      }).select("id").single();
+      }).select("id,registration_number").single();
       if (regErr || !created) {
         console.error("Registration insert failed", regErr);
         return json({ success: false, message: "Pendaftaran gagal disimpan. Silakan coba kembali." }, 500);
@@ -147,7 +147,7 @@ Deno.serve(async (req) => {
         await db.from("registrations").delete().eq("id", created.id);
         return json({ success: false, message: "Data peserta gagal disimpan. Pendaftaran dibatalkan; silakan kirim ulang." }, 500);
       }
-      registration = { id: created.id };
+      registration = { id: created.id, registration_number: created.registration_number };
     }
 
     return json({
@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
       message: existing
         ? `Pendaftaran ${school.school_name} untuk cabang ${branchName} berhasil diperbarui. Data terbaru menunggu verifikasi panitia.`
         : `Pendaftaran ${school.school_name} untuk cabang ${branchName} berhasil dikirim dan menunggu verifikasi panitia.`,
-      registration_number: registration.id,
+      registration_number: registration.registration_number,
       replaced: Boolean(existing),
     });
   } catch (error) {
