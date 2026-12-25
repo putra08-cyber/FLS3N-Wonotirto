@@ -20,11 +20,11 @@ Deno.serve(async(req)=>{
    branchIds.length?db.from("branches").select("id,name").in("id",branchIds):Promise.resolve({data:[],error:null})
   ]);
   if(se||be){console.error("Public registration reference lookup failed",{schoolError:se,branchError:be});return json({success:false,message:"Data ringkasan belum dapat dimuat."},500);}
-  const {data:participants,error:pe}=registrationIds.length?await db.from("participants").select("registration_id").in("registration_id",registrationIds):{data:[],error:null};
+  const {data:participants,error:pe}=registrationIds.length?await db.from("participants").select("registration_id,full_name,class_level,companion_name").in("registration_id",registrationIds):{data:[],error:null};
   if(pe){console.error("Public participant counts lookup failed",pe);return json({success:false,message:"Data ringkasan belum dapat dimuat."},500);}
   const participantCounts=new Map<string,number>();
-  for(const p of participants||[])participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);
+  const participantMap=new Map<string,Array<{full_name:string;class_level:string;companion_name:string}>>();\n  for(const p of participants||[]){participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);const arr=participantMap.get(p.registration_id)||[];arr.push({full_name:p.full_name||"",class_level:p.class_level||"",companion_name:p.companion_name||""});participantMap.set(p.registration_id,arr);}
   const sm=new Map((schools||[]).map(s=>[s.id,s.school_name])),bm=new Map((branches||[]).map(b=>[b.id,b.name]));
-  return json({success:true,rows:(regs||[]).map(r=>({id:r.id,school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,submitted_at:r.submitted_at,status:r.status}))});
+  return json({success:true,rows:(regs||[]).map(r=>({id:r.id,school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,participants:participantMap.get(r.id)||[],submitted_at:r.submitted_at,status:r.status}))});
  }catch(e){console.error(e);return json({success:false,message:"Terjadi gangguan."},500)}
 });
