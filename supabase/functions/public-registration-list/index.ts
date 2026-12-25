@@ -1,0 +1,26 @@
+// Supabase Edge Function: public-registration-list
+// Returns a privacy-safe summary only; never exposes student names, phone numbers, notes, or registration codes.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const corsHeaders={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"GET, OPTIONS"};
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json"}});
+Deno.serve(async(req)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
+ if(req.method!=="GET")return json({success:false,message:"Metode tidak diizinkan."},405);
+ try{
+  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if(!url||!key)return json({success:false,message:"Layanan belum dikonfigurasi."},500);
+  const db=createClient(url,key,{auth:{persistSession:false}});
+  const {data:year,error:ye}=await db.from("event_years").select("id").eq("year",2027).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(ye||!year)return json({success:false,message:"Tahun kegiatan tidak ditemukan."},500);
+  const {data:regs,error:re}=await db.from("registrations").select("school_id,branch_id,submitted_at,status").eq("event_year_id",year.id).not("status","in","(rejected)").order("submitted_at",{ascending:false});
+  if(re)return json({success:false,message:"Data pendaftar belum dapat dimuat."},500);
+  const schoolIds=[...new Set((regs||[]).map(r=>r.school_id).filter(Boolean))],branchIds=[...new Set((regs||[]).map(r=>r.branch_id).filter(Boolean))];
+  const [{data:schools,error:se},{data:branches,error:be}]=await Promise.all([
+   schoolIds.length?db.from("schools").select("id,school_name").in("id",schoolIds):Promise.resolve({data:[],error:null}),
+   branchIds.length?db.from("branches").select("id,name").in("id",branchIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(se||be)return json({success:false,message:"Referensi sekolah/cabang gagal dimuat."},500);
+  const sm=new Map((schools||[]).map(s=>[s.id,s.school_name])),bm=new Map((branches||[]).map(b=>[b.id,b.name]));
+  return json({success:true,rows:(regs||[]).map(r=>({school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",submitted_at:r.submitted_at,status:r.status}))});
+ }catch(e){console.error(e);return json({success:false,message:"Terjadi gangguan."},500)}
+});
