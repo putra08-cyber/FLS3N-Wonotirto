@@ -9,13 +9,21 @@
   const nav=document.querySelector('[data-module="participants"]');
   if(!nav)return;
 
+  function setParticipantsNavActive(){
+    document.querySelectorAll('.admin-nav').forEach(button=>{
+      button.classList.toggle('active',button.dataset.module==='participants');
+    });
+  }
+
   document.addEventListener('click',async e=>{
     if(!e.target.closest('[data-module="participants"]'))return;
     e.preventDefault();e.stopImmediatePropagation();
+    setParticipantsNavActive();
     await render();
   },true);
 
   async function render(){
+    setParticipantsNavActive();
     const {data:years,error}=await client.from('event_years').select('id,year,event_name').order('year',{ascending:false});
     if(error){$('admin-content').innerHTML='<div class="panel error-box">Gagal memuat tahun kegiatan: '+esc(error.message)+'</div>';return}
     yearRows=years||[];
