@@ -16,11 +16,14 @@ Deno.serve(async(req)=>{
    return json({success:false,message:"Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar."},400);
   }
   const db=createClient(url,key,{auth:{persistSession:false}});
-  const {data:reg,error:re}=await db.from("registrations").select("id,registration_code,event_year_id,school_id,branch_id,status").eq("id",registrationId).eq("registration_code",code).maybeSingle();
+  const {data:reg,error:re}=await db.from("registrations").select("id,event_year_id,school_id,branch_id,status").eq("id",registrationId).maybeSingle();
   if(re){console.error("Registration detail lookup failed",re);return json({success:false,message:"Data detail belum dapat dimuat."},500);}
   if(!reg)return json({success:false,message:"Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar."},400);
-  const [{data:school,error:se},{data:branch,error:be},{data:participants,error:pe}]=await Promise.all([
-   db.from("schools").select("school_name").eq("id",reg.school_id).maybeSingle(),
+  // Verify the supplied code against the school master record, the same source used by registration submission.
+  const {data:school,error:se}=await db.from("schools").select("school_name,school_code").eq("id",reg.school_id).maybeSingle();
+  if(se){console.error("School verification lookup failed",se);return json({success:false,message:"Data detail belum dapat dimuat."},500);}
+  if(!school||String(school.school_code??"").trim()!==code)return json({success:false,message:"Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar."},400);
+  const [{data:branch,error:be},{data:participants,error:pe}]=await Promise.all([
    db.from("branches").select("name").eq("id",reg.branch_id).maybeSingle(),
    db.from("participants").select("full_name,class_level,companion_name").eq("registration_id",reg.id)
   ]);
