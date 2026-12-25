@@ -22,7 +22,7 @@ const render=()=>{
   }
  });
  resultCount.textContent='Menampilkan '+rows.length+' dari '+allRows.length+' pendaftaran.';
- if(!rows.length){tbody.innerHTML='<tr><td colspan="6">Tidak ada data yang sesuai dengan filter atau pencarian.</td></tr>';return;}
+ if(!rows.length){tbody.innerHTML='<tr><td colspan="7">Tidak ada data yang sesuai dengan filter atau pencarian.</td></tr>';return;}
  tbody.innerHTML=rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td><strong>'+esc(r.school_name)+'</strong></td><td>'+esc(r.branch_name)+'</td><td>'+esc(r.participant_count??0)+'</td><td>'+esc(r.submitted_at?new Date(r.submitted_at).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—')+'</td><td><span class="status-pill">'+esc(statusText(r.status))+'</span></td><td><button type="button" class="detail-trigger" data-registration-id="'+esc(r.id)+'">Lihat Detail</button></td></tr>').join('')
 };
 [search,branchFilter,sortSelect].forEach(el=>el.addEventListener('input',render));
@@ -54,7 +54,7 @@ try{
  allRows=data.rows||[];
  document.getElementById('total-registration').textContent=allRows.length;
  document.getElementById('total-schools').textContent=new Set(allRows.map(r=>r.school_name).filter(Boolean)).size;
- if(!allRows.length){tbody.innerHTML='<tr><td colspan="6">Belum ada pendaftaran yang masuk.</td></tr>';resultCount.textContent='Belum ada data pendaftaran.';return;}
+ if(!allRows.length){tbody.innerHTML='<tr><td colspan="7">Belum ada pendaftaran yang masuk.</td></tr>';resultCount.textContent='Belum ada data pendaftaran.';return;}
  render();
-}catch(e){console.error(e);tbody.innerHTML='<tr><td colspan="6">Data pendaftar belum dapat dimuat. Silakan coba kembali nanti.</td></tr>';msg.textContent='Data ringkasan belum dapat dimuat. Admin dapat memeriksa log Edge Function public-registration-list.'}
+}catch(e){console.error(e);tbody.innerHTML='<tr><td colspan="7">Data pendaftar belum dapat dimuat. Silakan coba kembali nanti.</td></tr>';msg.textContent='Data ringkasan belum dapat dimuat. Admin dapat memeriksa log Edge Function public-registration-list.'}
 })();
