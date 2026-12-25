@@ -70,9 +70,15 @@
     const book=window.XLSX.utils.book_new();
     const widths=[{wch:24},{wch:28},{wch:10},{wch:30},{wch:20},{wch:16}];
     const makeSheet=(items)=>{const sh=window.XLSX.utils.aoa_to_sheet([headers,...items.map(r=>[r._reg,r.full_name,r.class_level,r._school,r._branch,r.gender])]);sh['!cols']=widths;return sh};
-    window.XLSX.utils.book_append_sheet(book,makeSheet(data),'Semua');
+    const selectedBranch=$('pt-branch').value;
     const branches=[...new Set(data.map(r=>r._branch).filter(v=>v&&v!=='—'))].sort((a,b)=>a.localeCompare(b,'id'));
-    branches.forEach(branch=>{let name=branch.replace(/[\\\\/?*:[\\]]/g,' ').trim().slice(0,31)||'Cabang';let base=name,n=2;while(book.SheetNames.includes(name)){name=(base.slice(0,27)+' '+n++).slice(0,31)}window.XLSX.utils.book_append_sheet(book,makeSheet(data.filter(r=>r._branch===branch)),name)});
+    if(selectedBranch){
+      let name=selectedBranch.replace(/[\\\\/?*:[\\]]/g,' ').trim().slice(0,31)||'Cabang';
+      window.XLSX.utils.book_append_sheet(book,makeSheet(data),name);
+    }else{
+      window.XLSX.utils.book_append_sheet(book,makeSheet(data),'Semua');
+      branches.forEach(branch=>{let name=branch.replace(/[\\\\/?*:[\\]]/g,' ').trim().slice(0,31)||'Cabang';let base=name,n=2;while(book.SheetNames.includes(name)){name=(base.slice(0,27)+' '+n++).slice(0,31)}window.XLSX.utils.book_append_sheet(book,makeSheet(data.filter(r=>r._branch===branch)),name)});
+    }
     window.XLSX.writeFile(book,'Peserta-FLS3N-'+year+'.xlsx')
   }
   function printGrouped(){
