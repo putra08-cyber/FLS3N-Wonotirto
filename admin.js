@@ -65,11 +65,15 @@ if(key==='winners'&&name==='rank'){
  const ranks=[['1','Juara I'],['2','Juara II'],['3','Juara III'],['4','Juara Harapan I'],['5','Juara Harapan II'],['6','Juara Harapan III']];
  html+=`<label>${esc(label)}<select name="rank" required><option value="">— Pilih Peringkat —</option>${ranks.map(([v,l])=>`<option value="${v}" ${String(val)===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
 }
-else if(key==='winners'&&name==='participant_id'){
+else if(key==='winners'&&name==='school_id'){
  const yearId=row?.event_year_id||currentYear,branchId=row?.branch_id||'';
- const {data:participants}=await sb.from('participants').select('id,full_name,class_level,school_id,event_year_id,branch_id').eq('event_year_id',yearId).eq('branch_id',branchId).order('full_name');
- const opts=(participants||[]).map(p=>({id:p.id,label:p.full_name+(p.class_level?' · Kelas '+p.class_level:'')}));
- html+=`<label>${esc(label)}<select name="participant_id" required><option value="">— Pilih Peserta —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`;
+ const {data:participants}=await sb.from('participants').select('school_id').eq('event_year_id',yearId).eq('branch_id',branchId);
+ const schoolIds=[...new Set((participants||[]).map(p=>p.school_id).filter(Boolean))];
+ const {data:schools}=schoolIds.length?await sb.from('schools').select('id,school_name').in('id',schoolIds).order('school_name'):{data:[]};
+ html+=`<label>${esc(label)}<select name="school_id" required><option value="">— Pilih Sekolah/Lembaga —</option>${(schools||[]).map(s=>`<option value="${esc(s.id)}" ${s.id===val?'selected':''}>${esc(s.school_name)}</option>`).join('')}</select></label>`;
+}
+else if(key==='winners'&&name==='participant_id'){
+ html+=`<input type="hidden" name="participant_id" value="${esc(val)}">`;
 }
 else if(type==='fk:event_years'||type.startsWith('fk:')){const opts=await fkOptions(type.split(':')[1]);html+=`<label>${esc(label)}<select name="${name}"><option value="">— Pilih —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`}
 else if(type==='select'){html+=`<label>${esc(label)}<select name="${name}" ${req?'required':''}>${f[3].map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
@@ -81,34 +85,39 @@ $('form-host').innerHTML=html;$('close-form').onclick=$('cancel-form').onclick=(
 if(key==='documents'){setupDriveUploader(row);restoreDocumentDraft();$('record-form').addEventListener('input',saveDocumentDraft);$('record-form').addEventListener('change',saveDocumentDraft);}
 if(key==='winners'){
  const form=$('record-form');
- const yearField=form.elements.event_year_id,branchField=form.elements.branch_id,participantField=form.elements.participant_id;
- const schoolField=form.elements.school_id,rankField=form.elements.rank,rankLabelField=form.elements.rank_label;
+ const yearField=form.elements.event_year_id,branchField=form.elements.branch_id,schoolField=form.elements.school_id;
+ const participantField=form.elements.participant_id,rankField=form.elements.rank,rankLabelField=form.elements.rank_label;
  const studentNameField=form.elements.student_name,schoolNameField=form.elements.school_name;
  const rankLabels={'1':'Juara I','2':'Juara II','3':'Juara III','4':'Juara Harapan I','5':'Juara Harapan II','6':'Juara Harapan III'};
- async function refreshWinnerParticipants(){
-  const yearId=yearField.value,branchId=branchField.value,previous=participantField.value;
-  participantField.innerHTML='<option value="">Memuat peserta…</option>';
-  if(!yearId||!branchId){participantField.innerHTML='<option value="">Pilih tahun dan cabang lomba dahulu</option>';return}
-  const {data,error}=await sb.from('participants').select('id,full_name,class_level,school_id').eq('event_year_id',yearId).eq('branch_id',branchId).order('full_name');
-  if(error){participantField.innerHTML='<option value="">Gagal memuat peserta</option>';return}
-  participantField.innerHTML='<option value="">— Pilih Peserta —</option>'+(data||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.full_name+(p.class_level?' · Kelas '+p.class_level:''))}</option>`).join('');
-  if((data||[]).some(p=>p.id===previous))participantField.value=previous;
+ async function refreshWinnerSchools(){
+  const yearId=yearField.value,branchId=branchField.value,previous=schoolField.value;
+  schoolField.innerHTML='<option value="">Memuat sekolah…</option>';
+  participantField.value='';
+  studentNameField.value='';schoolNameField.value='';
+  if(!yearId||!branchId){schoolField.innerHTML='<option value="">Pilih tahun dan cabang lomba dahulu</option>';return}
+  const {data:participants,error}=await sb.from('participants').select('school_id').eq('event_year_id',yearId).eq('branch_id',branchId);
+  if(error){schoolField.innerHTML='<option value="">Gagal memuat sekolah</option>';return}
+  const ids=[...new Set((participants||[]).map(p=>p.school_id).filter(Boolean))];
+  const {data:schools}=ids.length?await sb.from('schools').select('id,school_name').in('id',ids).order('school_name'):{data:[]};
+  schoolField.innerHTML='<option value="">— Pilih Sekolah/Lembaga —</option>'+(schools||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.school_name)}</option>`).join('');
+  if(ids.includes(previous)){schoolField.value=previous;await fillWinnerSchool()}
  }
- async function fillWinnerParticipant(){
-  const id=participantField.value;if(!id)return;
-  const {data:p}=await sb.from('participants').select('id,full_name,school_id').eq('id',id).maybeSingle();
-  if(!p)return;
-  studentNameField.value=p.full_name||'';
-  schoolField.value=p.school_id||'';
-  const {data:s}=p.school_id?await sb.from('schools').select('school_name').eq('id',p.school_id).maybeSingle():{data:null};
-  schoolNameField.value=s?.school_name||'';
+ async function fillWinnerSchool(){
+  const yearId=yearField.value,branchId=branchField.value,schoolId=schoolField.value;
+  if(!schoolId){studentNameField.value='';schoolNameField.value='';participantField.value='';return}
+  const {data:people,error}=await sb.from('participants').select('id,full_name,class_level').eq('event_year_id',yearId).eq('branch_id',branchId).eq('school_id',schoolId).order('full_name');
+  if(error){$('form-error').textContent='Gagal memuat peserta sekolah: '+error.message;return}
+  studentNameField.value=(people||[]).map(p=>p.full_name+(p.class_level?' (Kelas '+p.class_level+')':'')).join(', ');
+  participantField.value=people?.[0]?.id||'';
+  const {data:school}=await sb.from('schools').select('school_name').eq('id',schoolId).maybeSingle();
+  schoolNameField.value=school?.school_name||'';
  }
- yearField.addEventListener('change',refreshWinnerParticipants);
- branchField.addEventListener('change',refreshWinnerParticipants);
- participantField.addEventListener('change',fillWinnerParticipant);
+ yearField.addEventListener('change',refreshWinnerSchools);
+ branchField.addEventListener('change',refreshWinnerSchools);
+ schoolField.addEventListener('change',fillWinnerSchool);
  rankField.addEventListener('change',()=>{rankLabelField.value=rankLabels[rankField.value]||''});
  rankField.dispatchEvent(new Event('change'));
- if(!row)refreshWinnerParticipants();
+ if(!row)refreshWinnerSchools();
 }
 $('record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){let [n,,t]=f;let v=fd.get(n);if(t==='checkbox')payload[n]=e.target.elements[n].checked;else if(t==='number')payload[n]=v===''?null:Number(v);else if(t==='json'){try{payload[n]=JSON.parse(v||'{}')}catch{ $('form-error').textContent='Format JSON tidak valid.';return}}else if(t==='datetime-local'&&v)payload[n]=new Date(v).toISOString();else payload[n]=v===''?null:v}
 if(!isEdit){if(!payload.event_year_id&&currentYear&&m.table!=='event_years')payload.event_year_id=currentYear;if(m.table==='user_profiles'){ $('form-error').textContent='Profil akun dibuat melalui Supabase Auth. Form ini hanya dapat mengubah profil yang ada.';return}}
