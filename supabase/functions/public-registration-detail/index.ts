@@ -13,6 +13,7 @@ Deno.serve(async(req)=>{
   const registrationId=String(body.registration_id??"").trim();
   const code=String(body.registration_code??"").trim();
   if(!/^[0-9a-f-]{36}$/i.test(registrationId)||!/^[0-9]{8}$/.test(code)){
+   console.warn("Invalid detail request format",{registrationIdLength:registrationId.length,registrationIdUuidFormat:/^[0-9a-f-]{36}$/i.test(registrationId),codeLength:code.length,codeDigitsOnly:/^[0-9]{8}$/.test(code)});
    return json({success:false,message:"Kode Pendaftaran tidak valid. Pastikan kode yang dimasukkan sudah benar."},400);
   }
   const db=createClient(url,key,{auth:{persistSession:false}});
