@@ -12,7 +12,7 @@ Deno.serve(async(req)=>{
   const db=createClient(url,key,{auth:{persistSession:false}});
   const {data:year,error:ye}=await db.from("event_years").select("id").eq("year",2027).order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(ye||!year)return json({success:false,message:"Tahun kegiatan tidak ditemukan."},500);
-  const {data:regs,error:re}=await db.from("registrations").select("id,school_id,branch_id,submitted_at,status").eq("event_year_id",year.id).not("status","in","(rejected)").order("submitted_at",{ascending:false});
+  const {data:regs,error:re}=await db.from("registrations").select("id,registration_number,school_id,branch_id,submitted_at,status").eq("event_year_id",year.id).not("status","in","(rejected)").order("submitted_at",{ascending:false});
   if(re)return json({success:false,message:"Data pendaftar belum dapat dimuat."},500);
   const schoolIds=[...new Set((regs||[]).map(r=>r.school_id).filter(Boolean))],branchIds=[...new Set((regs||[]).map(r=>r.branch_id).filter(Boolean))],registrationIds=(regs||[]).map(r=>r.id);
   const [{data:schools,error:se},{data:branches,error:be}]=await Promise.all([
@@ -26,6 +26,6 @@ Deno.serve(async(req)=>{
   const participantMap=new Map<string,Array<{full_name:string;class_level:string;companion_name:string}>>();
   for(const p of participants||[]){participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);const arr=participantMap.get(p.registration_id)||[];arr.push({full_name:p.full_name||"",class_level:p.class_level||"",companion_name:p.companion_name||""});participantMap.set(p.registration_id,arr);}
   const sm=new Map((schools||[]).map(s=>[s.id,s.school_name])),bm=new Map((branches||[]).map(b=>[b.id,b.name]));
-  return json({success:true,rows:(regs||[]).map(r=>({id:r.id,school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,participants:participantMap.get(r.id)||[],submitted_at:r.submitted_at,status:r.status}))});
+  return json({success:true,rows:(regs||[]).map(r=>({id:r.id,registration_number:r.registration_number||null,school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,participants:participantMap.get(r.id)||[],submitted_at:r.submitted_at,status:r.status}))});
  }catch(e){console.error(e);return json({success:false,message:"Terjadi gangguan."},500)}
 });
