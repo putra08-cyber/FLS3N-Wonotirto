@@ -60,7 +60,18 @@ if(key==='documents'){
 html+=`<div class="drive-upload-panel"><div><strong>Unggah file ke Google Drive</strong><p>Pilih PDF, PowerPoint, atau dokumen pendukung. Nama file, ukuran, dan URL akan diisi otomatis.</p></div><label>File<input id="drive-file-picker" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" /></label><button type="button" class="btn gold" id="drive-upload-btn">Unggah ke Drive</button><div class="drive-progress-wrap" id="drive-progress-wrap" hidden><div class="drive-progress-meta"><span id="drive-progress-label">Menyiapkan file…</span><strong id="drive-progress-value">0%</strong></div><div class="drive-progress-track"><div id="drive-progress-bar" class="drive-progress-bar"></div></div></div><div id="drive-upload-status" role="status"></div><iframe name="drive-upload-frame" id="drive-upload-frame" hidden></iframe></div>`;
 }
 for(const f of m.fields){const [name,label,type,options,required]=f;
-let req=type==='select'?required:options;let val=row?.[name]??(name==='event_year_id'?currentYear:name==='status'?(f[3]?.[0]||'draft'):name==='visible'||name==='active'?true:'');if(type==='fk:event_years'||type.startsWith('fk:')){const opts=await fkOptions(type.split(':')[1]);html+=`<label>${esc(label)}<select name="${name}"><option value="">— Pilih —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`}
+let req=type==='select'?required:options;let val=row?.[name]??(name==='event_year_id'?currentYear:name==='status'?(f[3]?.[0]||'draft'):name==='visible'||name==='active'?true:'');
+if(key==='winners'&&name==='rank'){
+ const ranks=[['1','Juara I'],['2','Juara II'],['3','Juara III'],['4','Juara Harapan I'],['5','Juara Harapan II'],['6','Juara Harapan III']];
+ html+=`<label>${esc(label)}<select name="rank" required><option value="">— Pilih Peringkat —</option>${ranks.map(([v,l])=>`<option value="${v}" ${String(val)===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+}
+else if(key==='winners'&&name==='participant_id'){
+ const yearId=row?.event_year_id||currentYear,branchId=row?.branch_id||'';
+ const {data:participants}=await sb.from('participants').select('id,full_name,class_level,school_id,event_year_id,branch_id').eq('event_year_id',yearId).eq('branch_id',branchId).order('full_name');
+ const opts=(participants||[]).map(p=>({id:p.id,label:p.full_name+(p.class_level?' · Kelas '+p.class_level:'')}));
+ html+=`<label>${esc(label)}<select name="participant_id" required><option value="">— Pilih Peserta —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`;
+}
+else if(type==='fk:event_years'||type.startsWith('fk:')){const opts=await fkOptions(type.split(':')[1]);html+=`<label>${esc(label)}<select name="${name}"><option value="">— Pilih —</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===val?'selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`}
 else if(type==='select'){html+=`<label>${esc(label)}<select name="${name}" ${req?'required':''}>${f[3].map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
 else if(type==='checkbox'){html+=`<label class="check-label"><input name="${name}" type="checkbox" ${val?'checked':''}> ${esc(label)}</label>`}
 else if(type==='textarea'||type==='json'){html+=`<label>${esc(label)}<textarea name="${name}" rows="${type==='json'?5:3}" ${req?'required':''}>${esc(type==='json'?JSON.stringify(val||{},null,2):val)}</textarea>${type==='json'?'<small>Masukkan JSON yang valid.</small>':key==='branches'&&name==='technical_guideline'?'<small class="field-help">Format WhatsApp: *tebal*, _miring_, ~coret~, `monospace`; bullet gunakan - atau *, numbering gunakan 1. 2. 3. Pisahkan setiap item daftar per baris.</small>':''}</label>`}
@@ -68,6 +79,37 @@ else {let vv=val;if(type==='datetime-local'&&vv)vv=String(vv).slice(0,16);html+=
 html+=`<div class="modal-actions"><button type="button" id="cancel-form" class="btn outline">Batal</button><button class="btn gold" type="submit">${isEdit?'Simpan Perubahan':'Simpan Data'}</button></div><div id="form-error" role="status"></div></form></div></div>`;
 $('form-host').innerHTML=html;$('close-form').onclick=$('cancel-form').onclick=()=>{sessionStorage.removeItem('fls3n_document_form_draft');$('form-host').innerHTML=''};
 if(key==='documents'){setupDriveUploader(row);restoreDocumentDraft();$('record-form').addEventListener('input',saveDocumentDraft);$('record-form').addEventListener('change',saveDocumentDraft);}
+if(key==='winners'){
+ const form=$('record-form');
+ const yearField=form.elements.event_year_id,branchField=form.elements.branch_id,participantField=form.elements.participant_id;
+ const schoolField=form.elements.school_id,rankField=form.elements.rank,rankLabelField=form.elements.rank_label;
+ const studentNameField=form.elements.student_name,schoolNameField=form.elements.school_name;
+ const rankLabels={'1':'Juara I','2':'Juara II','3':'Juara III','4':'Juara Harapan I','5':'Juara Harapan II','6':'Juara Harapan III'};
+ async function refreshWinnerParticipants(){
+  const yearId=yearField.value,branchId=branchField.value,previous=participantField.value;
+  participantField.innerHTML='<option value="">Memuat peserta…</option>';
+  if(!yearId||!branchId){participantField.innerHTML='<option value="">Pilih tahun dan cabang lomba dahulu</option>';return}
+  const {data,error}=await sb.from('participants').select('id,full_name,class_level,school_id').eq('event_year_id',yearId).eq('branch_id',branchId).order('full_name');
+  if(error){participantField.innerHTML='<option value="">Gagal memuat peserta</option>';return}
+  participantField.innerHTML='<option value="">— Pilih Peserta —</option>'+(data||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.full_name+(p.class_level?' · Kelas '+p.class_level:''))}</option>`).join('');
+  if((data||[]).some(p=>p.id===previous))participantField.value=previous;
+ }
+ async function fillWinnerParticipant(){
+  const id=participantField.value;if(!id)return;
+  const {data:p}=await sb.from('participants').select('id,full_name,school_id').eq('id',id).maybeSingle();
+  if(!p)return;
+  studentNameField.value=p.full_name||'';
+  schoolField.value=p.school_id||'';
+  const {data:s}=p.school_id?await sb.from('schools').select('school_name').eq('id',p.school_id).maybeSingle():{data:null};
+  schoolNameField.value=s?.school_name||'';
+ }
+ yearField.addEventListener('change',refreshWinnerParticipants);
+ branchField.addEventListener('change',refreshWinnerParticipants);
+ participantField.addEventListener('change',fillWinnerParticipant);
+ rankField.addEventListener('change',()=>{rankLabelField.value=rankLabels[rankField.value]||''});
+ rankField.dispatchEvent(new Event('change'));
+ if(!row)refreshWinnerParticipants();
+}
 $('record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){let [n,,t]=f;let v=fd.get(n);if(t==='checkbox')payload[n]=e.target.elements[n].checked;else if(t==='number')payload[n]=v===''?null:Number(v);else if(t==='json'){try{payload[n]=JSON.parse(v||'{}')}catch{ $('form-error').textContent='Format JSON tidak valid.';return}}else if(t==='datetime-local'&&v)payload[n]=new Date(v).toISOString();else payload[n]=v===''?null:v}
 if(!isEdit){if(!payload.event_year_id&&currentYear&&m.table!=='event_years')payload.event_year_id=currentYear;if(m.table==='user_profiles'){ $('form-error').textContent='Profil akun dibuat melalui Supabase Auth. Form ini hanya dapat mengubah profil yang ada.';return}}
 let result=isEdit?await sb.from(m.table).update(payload).eq('id',row.id):await sb.from(m.table).insert(payload);if(result.error){$('form-error').textContent=result.error.message;return}toast('Data berhasil disimpan.');sessionStorage.removeItem('fls3n_document_form_draft');sessionStorage.removeItem('fls3n_document_draft_restored');$('form-host').innerHTML='';await renderModule(key)}}
