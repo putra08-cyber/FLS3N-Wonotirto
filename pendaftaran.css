@@ -20,3 +20,67 @@
 .registration-confirm-actions .registration-confirm-yes{background:#c5a15b;border-color:#c5a15b;color:#17283b}
 .registration-confirm-actions button:hover{filter:brightness(.97)}
 @media(max-width:480px){.registration-confirm-dialog{padding:22px}.registration-confirm-actions{flex-direction:column-reverse}.registration-confirm-actions button{width:100%}}
+
+
+/* Refined premium confirmation dialog — FLS3N Wonotirto */
+.registration-confirm-overlay{
+  background:rgba(13,27,43,.66);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+  padding:clamp(14px,4vw,24px);
+  animation:confirm-overlay-in .18s ease-out both;
+}
+.registration-confirm-dialog{
+  width:min(100%,500px);
+  padding:clamp(24px,5vw,34px);
+  border:1px solid rgba(199,161,91,.22);
+  border-radius:22px;
+  box-shadow:0 28px 90px rgba(9,20,34,.32),0 3px 12px rgba(9,20,34,.08);
+  animation:confirm-dialog-in .22s cubic-bezier(.2,.8,.2,1) both;
+}
+.registration-confirm-icon{
+  width:48px;height:48px;border-radius:15px;
+  background:linear-gradient(145deg,#fff7e7,#f9ebc9);
+  border:1px solid rgba(199,161,91,.25);
+  color:#987333;font-size:23px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  margin-bottom:18px;
+}
+.registration-confirm-dialog h2{
+  font:600 clamp(22px,4vw,26px) 'DM Sans',sans-serif;
+  letter-spacing:-.035em;line-height:1.25;
+  margin:0 0 12px;color:#14283f;
+}
+.registration-confirm-dialog p{font-size:14px;line-height:1.7;margin:10px 0;color:#526174}
+.registration-confirm-dialog p strong{color:#14283f;font-weight:700}
+.registration-confirm-dialog small{
+  margin-top:16px;padding:12px 14px;
+  background:#f7f7f3;border:1px solid #eeece5;border-radius:11px;
+  font-size:12px;line-height:1.65;color:#697789;
+}
+.registration-confirm-actions{gap:10px;margin-top:25px}
+.registration-confirm-actions button{
+  min-height:46px;padding:12px 18px;border-radius:11px;
+  font-size:13px;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease;
+}
+.registration-confirm-actions .registration-confirm-cancel{background:#fff;color:#405267;border-color:#dce2e8}
+.registration-confirm-actions .registration-confirm-cancel:hover{background:#f8fafc;border-color:#bfcbd7}
+.registration-confirm-actions .registration-confirm-yes{
+  background:linear-gradient(135deg,#d2b16d,#c19a4f);
+  border-color:#c5a15b;color:#17283b;
+  box-shadow:0 4px 12px rgba(174,132,55,.18);
+}
+.registration-confirm-actions .registration-confirm-yes:hover{filter:none;background:linear-gradient(135deg,#dbbd7d,#c9a45c);box-shadow:0 7px 18px rgba(174,132,55,.25);transform:translateY(-1px)}
+.registration-confirm-actions button:active{transform:translateY(0)}
+.registration-confirm-actions button:focus-visible{outline:3px solid rgba(54,184,164,.55);outline-offset:3px}
+@keyframes confirm-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes confirm-dialog-in{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){
+  .registration-confirm-dialog{padding:22px;border-radius:18px}
+  .registration-confirm-actions{gap:9px}
+  .registration-confirm-actions button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .registration-confirm-overlay,.registration-confirm-dialog{animation:none}
+  .registration-confirm-actions button{transition:none}
+}
