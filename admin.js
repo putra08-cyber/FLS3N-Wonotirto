@@ -71,7 +71,26 @@ if(key==='documents'){setupDriveUploader(row);restoreDocumentDraft();$('record-f
 $('record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){let [n,,t]=f;let v=fd.get(n);if(t==='checkbox')payload[n]=e.target.elements[n].checked;else if(t==='number')payload[n]=v===''?null:Number(v);else if(t==='json'){try{payload[n]=JSON.parse(v||'{}')}catch{ $('form-error').textContent='Format JSON tidak valid.';return}}else if(t==='datetime-local'&&v)payload[n]=new Date(v).toISOString();else payload[n]=v===''?null:v}
 if(!isEdit){if(!payload.event_year_id&&currentYear&&m.table!=='event_years')payload.event_year_id=currentYear;if(m.table==='user_profiles'){ $('form-error').textContent='Profil akun dibuat melalui Supabase Auth. Form ini hanya dapat mengubah profil yang ada.';return}}
 let result=isEdit?await sb.from(m.table).update(payload).eq('id',row.id):await sb.from(m.table).insert(payload);if(result.error){$('form-error').textContent=result.error.message;return}toast('Data berhasil disimpan.');sessionStorage.removeItem('fls3n_document_form_draft');sessionStorage.removeItem('fls3n_document_draft_restored');$('form-host').innerHTML='';await renderModule(key)}}
-async function deleteRecord(key,row){if(!confirm(`Hapus data “${summary(modules[key],row)}”? Tindakan ini tidak dapat dibatalkan.`))return;const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);if(error){toast('Gagal menghapus: '+error.message);return}toast('Data berhasil dihapus.');await renderModule(key)}
+async function deleteRecord(key,row){
+ if(key==='registrations'){
+  const {count,error:countError}=await sb.from('participants').select('id',{count:'exact',head:true}).eq('registration_id',row.id);
+  if(countError){toast('Tidak dapat memeriksa jumlah peserta: '+countError.message);return}
+  const participantCount=count||0;
+  const message=participantCount>0
+   ? `Hapus pendaftaran “${summary(modules[key],row)}”?\\n\\nPendaftaran ini memiliki ${participantCount} peserta. Jika dilanjutkan, data pendaftaran dan seluruh ${participantCount} peserta yang terhubung akan ikut dihapus.\\n\\nTindakan ini tidak dapat dibatalkan.`
+   : `Hapus pendaftaran “${summary(modules[key],row)}”?\\n\\nPendaftaran ini tidak memiliki peserta terkait. Tindakan ini tidak dapat dibatalkan.`;
+  if(!confirm(message))return;
+  const {data,error}=await sb.rpc('admin_delete_registration_and_participants',{p_registration_id:row.id});
+  if(error){toast('Gagal menghapus: '+error.message);return}
+  const removed=data?.participants_deleted??participantCount;
+  toast(`Pendaftaran dihapus beserta ${removed} peserta terkait.`);
+  await renderModule(key);return;
+ }
+ if(!confirm(`Hapus data “${summary(modules[key],row)}”? Tindakan ini tidak dapat dibatalkan.`))return;
+ const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);
+ if(error){toast('Gagal menghapus: '+error.message);return}
+ toast('Data berhasil dihapus.');await renderModule(key)
+}
 function saveDocumentDraft(){
  const form=$('record-form');if(!form)return;const values={};for(const el of form.elements){if(!el.name)continue;values[el.name]=el.type==='checkbox'?el.checked:el.value;}
  sessionStorage.setItem('fls3n_document_form_draft',JSON.stringify({module:'documents',values,updatedAt:Date.now()}));
