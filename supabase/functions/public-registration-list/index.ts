@@ -12,15 +12,19 @@ Deno.serve(async(req)=>{
   const db=createClient(url,key,{auth:{persistSession:false}});
   const {data:year,error:ye}=await db.from("event_years").select("id").eq("year",2027).order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(ye||!year)return json({success:false,message:"Tahun kegiatan tidak ditemukan."},500);
-  const {data:regs,error:re}=await db.from("registrations").select("school_id,branch_id,submitted_at,status").eq("event_year_id",year.id).not("status","in","(rejected)").order("submitted_at",{ascending:false});
+  const {data:regs,error:re}=await db.from("registrations").select("id,school_id,branch_id,submitted_at,status").eq("event_year_id",year.id).not("status","in","(rejected)").order("submitted_at",{ascending:false});
   if(re)return json({success:false,message:"Data pendaftar belum dapat dimuat."},500);
-  const schoolIds=[...new Set((regs||[]).map(r=>r.school_id).filter(Boolean))],branchIds=[...new Set((regs||[]).map(r=>r.branch_id).filter(Boolean))];
+  const schoolIds=[...new Set((regs||[]).map(r=>r.school_id).filter(Boolean))],branchIds=[...new Set((regs||[]).map(r=>r.branch_id).filter(Boolean))],registrationIds=(regs||[]).map(r=>r.id);
   const [{data:schools,error:se},{data:branches,error:be}]=await Promise.all([
    schoolIds.length?db.from("schools").select("id,school_name").in("id",schoolIds):Promise.resolve({data:[],error:null}),
    branchIds.length?db.from("branches").select("id,name").in("id",branchIds):Promise.resolve({data:[],error:null})
   ]);
-  if(se||be)return json({success:false,message:"Referensi sekolah/cabang gagal dimuat."},500);
+  if(se||be){console.error("Public registration reference lookup failed",{schoolError:se,branchError:be});return json({success:false,message:"Data ringkasan belum dapat dimuat."},500);}
+  const {data:participants,error:pe}=registrationIds.length?await db.from("participants").select("registration_id").in("registration_id",registrationIds):{data:[],error:null};
+  if(pe){console.error("Public participant counts lookup failed",pe);return json({success:false,message:"Data ringkasan belum dapat dimuat."},500);}
+  const participantCounts=new Map<string,number>();
+  for(const p of participants||[])participantCounts.set(p.registration_id,(participantCounts.get(p.registration_id)||0)+1);
   const sm=new Map((schools||[]).map(s=>[s.id,s.school_name])),bm=new Map((branches||[]).map(b=>[b.id,b.name]));
-  return json({success:true,rows:(regs||[]).map(r=>({school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",submitted_at:r.submitted_at,status:r.status}))});
+  return json({success:true,rows:(regs||[]).map(r=>({school_name:sm.get(r.school_id)||"Sekolah",branch_name:bm.get(r.branch_id)||"Cabang",participant_count:participantCounts.get(r.id)||0,submitted_at:r.submitted_at,status:r.status}))});
  }catch(e){console.error(e);return json({success:false,message:"Terjadi gangguan."},500)}
 });
