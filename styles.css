@@ -1618,3 +1618,9 @@
    max-width:100%!important;
  }
 }
+
+
+/* MOBILE ONLY: remove decorative hero frame overlay */
+@media(max-width:560px){
+ .fls-parallax-scene img.layer-frame{display:none!important}
+}
