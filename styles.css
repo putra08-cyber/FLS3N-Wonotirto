@@ -2309,3 +2309,12 @@
    grid-column:1/-1!important;
  }
 }
+
+
+/* GALLERY ALBUM MODAL: widen only on full-screen desktop; leave half-screen and mobile layouts unchanged. */
+@media (min-width:1101px){
+  .detail-dialog:has(#detail-content .gallery-photo-grid){
+    width:min(82vw,1100px);
+    max-height:88vh;
+  }
+}
