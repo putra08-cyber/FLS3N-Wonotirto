@@ -77,8 +77,51 @@ async function loadAnnouncements(){const el=$('announcements');const {data,error
 }
 async function loadArchives(){const el=$('archives');const {data,error}=await sb.from('event_years').select('id,year,event_name,theme,status,start_date,end_date').order('year',{ascending:false});if(error){el.innerHTML=empty('Arsip belum dapat dimuat.');return}el.innerHTML=data?.length?data.map(x=>`<article class="archive-card ${x.id===activeYear?'current':''}"><span class="archive-year">${esc(x.year)}</span><h3>${esc(x.event_name||'FLS3N SD Kecamatan Wonotirto')}</h3><p>${esc(x.theme||'Kreasi Seni, Inspirasi Negeri')}</p><span class="archive-state">${x.id===activeYear?'Tahun aktif':esc(x.status||'Arsip')}</span></article>`).join(''):empty('Arsip kegiatan belum tersedia.')}
 async function loadGalleryAlbums(){const el=$('gallery-albums');if(!el)return;let q=sb.from('gallery_albums').select('id,title,description,cover_url,sort_order,status').eq('status','published');if(activeYear)q=q.eq('event_year_id',activeYear);q=q.order('sort_order',{ascending:true});const {data,error}=await q;if(error){console.error('Supabase gallery_albums',error);el.innerHTML=empty('Album galeri belum dapat dimuat.');return}const albums=data||[];if(!albums.length){el.innerHTML=empty('Dokumentasi foto akan segera ditampilkan.');return}const ids=albums.map(a=>a.id);const {data:photos, error:photoError}=await sb.from('gallery').select('id,album_id,image_url,image_alt,caption,sort_order,status').in('album_id',ids).eq('status','published').order('sort_order',{ascending:true});if(photoError){console.error('Supabase gallery',photoError)}const photoRows=photos||[];el.innerHTML=albums.map(a=>{const albumPhotos=photoRows.filter(p=>p.album_id===a.id);const cover=a.cover_url||albumPhotos[0]?.image_url||'';return `<article class="gallery-album-card" tabindex="0" role="button" data-gallery-album="${esc(a.id)}"><div class="gallery-album-cover">${cover?`<img src="${esc(galleryImageUrl(cover))}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'">`:`<div class="gallery-cover-placeholder">FLS3N</div>`}<span class="gallery-photo-count">${albumPhotos.length} foto</span></div><div class="gallery-album-info"><h3>${esc(a.title)}</h3><p>${esc(a.description||'Dokumentasi kegiatan FLS3N.')}</p><span class="branch-more">Buka album <b>↗</b></span></div></article>`}).join('');el.querySelectorAll('[data-gallery-album]').forEach(card=>{const fn=()=>openGalleryAlbum(card.dataset.galleryAlbum,albums,photoRows);card.addEventListener('click',fn);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})})}
-function openGalleryAlbum(albumId,albums,photos){const album=albums.find(a=>a.id===albumId);const items=photos.filter(p=>p.album_id===albumId);$('detail-content').innerHTML=`<span class="eyebrow">ALBUM GALERI · ${items.length} FOTO</span><h2>${esc(album?.title||'Album')}</h2>${album?.description?`<p>${esc(album.description)}</p>`:''}<div class="gallery-photo-grid">${items.length?items.map(p=>`<figure class="gallery-photo-card"><button type="button" class="gallery-photo-open" data-gallery-image="${esc(galleryImageUrl(p.image_url))}" data-gallery-alt="${esc(p.image_alt||p.caption||album.title)}"><img src="${esc(galleryImageUrl(p.image_url))}" alt="${esc(p.image_alt||p.caption||album.title)}" loading="lazy" onerror="this.style.display='none'"><span class="gallery-photo-zoom">Perbesar ↗</span></button>${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:''}</figure>`).join(''):`<div class="empty">Foto pada album ini belum dipublikasikan.</div>`}</div>`;$('detail-modal').hidden=false;document.body.classList.add('modal-open');$('detail-content').querySelectorAll('[data-gallery-image]').forEach(btn=>btn.addEventListener('click',()=>{const lb=$('gallery-lightbox');$('gallery-lightbox-image').src=btn.dataset.galleryImage;$('gallery-lightbox-image').alt=btn.dataset.galleryAlt||'Foto galeri';lb.hidden=false}))}
-document.querySelectorAll('[data-gallery-close]').forEach(el=>el.addEventListener('click',()=>{$('gallery-lightbox').hidden=true;$('gallery-lightbox-image').src=''}));
+let galleryLightboxItems=[],galleryLightboxIndex=0;
+function renderGalleryLightbox(){
+  const item=galleryLightboxItems[galleryLightboxIndex];
+  if(!item)return;
+  const img=$('gallery-lightbox-image');
+  img.src=item.src;
+  img.alt=item.alt||'Foto galeri';
+  const counter=$('gallery-lightbox-counter');
+  if(counter)counter.textContent=`${galleryLightboxIndex+1} / ${galleryLightboxItems.length}`;
+  const caption=$('gallery-lightbox-caption');
+  if(caption)caption.textContent=item.caption||item.alt||'';
+}
+function moveGalleryLightbox(step){
+  if(!galleryLightboxItems.length)return;
+  galleryLightboxIndex=(galleryLightboxIndex+step+galleryLightboxItems.length)%galleryLightboxItems.length;
+  renderGalleryLightbox();
+}
+function openGalleryLightbox(items,index){
+  galleryLightboxItems=items;
+  galleryLightboxIndex=index;
+  const lb=$('gallery-lightbox');
+  const content=lb.querySelector('.gallery-lightbox-content');
+  content.innerHTML=`<button type="button" class="gallery-lightbox-nav gallery-lightbox-prev" aria-label="Foto sebelumnya">‹</button><img id="gallery-lightbox-image" src="" alt="Foto galeri diperbesar"><button type="button" class="gallery-lightbox-nav gallery-lightbox-next" aria-label="Foto berikutnya">›</button><div id="gallery-lightbox-counter" class="gallery-lightbox-counter"></div><div id="gallery-lightbox-caption" class="gallery-lightbox-caption"></div>`;
+  content.querySelector('.gallery-lightbox-prev').addEventListener('click',()=>moveGalleryLightbox(-1));
+  content.querySelector('.gallery-lightbox-next').addEventListener('click',()=>moveGalleryLightbox(1));
+  lb.hidden=false;
+  renderGalleryLightbox();
+}
+function openGalleryAlbum(albumId,albums,photos){
+  const album=albums.find(a=>a.id===albumId);
+  const items=photos.filter(p=>p.album_id===albumId);
+  const lightboxItems=items.map(p=>({src:galleryImageUrl(p.image_url),alt:p.image_alt||p.caption||album?.title||'Foto galeri',caption:p.caption||''}));
+  $('detail-content').innerHTML=`<span class="eyebrow">ALBUM GALERI · ${items.length} FOTO</span><h2>${esc(album?.title||'Album')}</h2>${album?.description?`<p>${esc(album.description)}</p>`:''}<div class="gallery-photo-grid">${items.length?items.map((p,i)=>`<figure class="gallery-photo-card"><button type="button" class="gallery-photo-open" data-gallery-index="${i}"><img src="${esc(galleryImageUrl(p.image_url))}" alt="${esc(p.image_alt||p.caption||album.title)}" loading="lazy" onerror="this.style.display='none'"><span class="gallery-photo-zoom">Perbesar ↗</span></button>${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:''}</figure>`).join(''):`<div class="empty">Foto pada album ini belum dipublikasikan.</div>`}</div>`;
+  $('detail-modal').hidden=false;
+  document.body.classList.add('modal-open');
+  $('detail-content').querySelectorAll('[data-gallery-index]').forEach(btn=>btn.addEventListener('click',()=>openGalleryLightbox(lightboxItems,Number(btn.dataset.galleryIndex))));
+}
+document.querySelectorAll('[data-gallery-close]').forEach(el=>el.addEventListener('click',()=>{$('gallery-lightbox').hidden=true;$('gallery-lightbox-image')?.removeAttribute('src');galleryLightboxItems=[];}));
+document.addEventListener('keydown',e=>{
+  if($('gallery-lightbox')?.hidden===false){
+    if(e.key==='ArrowRight'){e.preventDefault();moveGalleryLightbox(1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();moveGalleryLightbox(-1);}
+    else if(e.key==='Escape'){$('gallery-lightbox').hidden=true;galleryLightboxItems=[];}
+  }
+});
 function closeModal(){ $('detail-modal').hidden=true;document.body.classList.remove('modal-open')}
 document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',closeModal));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 async function init(){try{await getActiveYear();await Promise.all([loadProfilePage(),loadBranches(),loadSchedules(),loadCommittees(),loadDocuments(),loadAnnouncements(),loadWinners(),loadArchives(),loadGalleryAlbums()])}catch(e){console.error(e)}}
