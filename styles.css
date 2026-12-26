@@ -1875,3 +1875,11 @@
    bottom:-15%!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Cloud Two 20% to the left */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-two{
+   left:55.5%!important;right:auto!important;top:5%!important;
+ }
+}
