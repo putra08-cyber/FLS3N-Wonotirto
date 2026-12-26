@@ -215,7 +215,7 @@ async function requestDriveAlbumFolder(action,year,albumTitle,oldTitle=''){
  const endpoint=window.FLS3N_CONFIG.DRIVE_UPLOAD_GAS_URL;
  if(!endpoint)return{success:false,error:'URL Apps Script belum dikonfigurasi.'};
  let iframe=$('gallery-upload-frame');
- if(!iframe){iframe=document.createElement('iframe');iframe.id='gallery-upload-frame';iframe.name='gallery-upload-frame';iframe.hidden=true;document.body.appendChild(iframe;}
+ if(!iframe){iframe=document.createElement('iframe');iframe.id='gallery-upload-frame';iframe.name='gallery-upload-frame';iframe.hidden=true;document.body.appendChild(iframe);}
  iframe.name='gallery-upload-frame';iframe.style.display='none';
  const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=iframe.name;form.enctype='application/x-www-form-urlencoded';form.style.display='none';
  [['action',action],['year',year],['category',albumTitle],['old_title',oldTitle]].forEach(([n,v])=>{const input=document.createElement('input');input.type='hidden';input.name=n;input.value=v;form.appendChild(input)});
