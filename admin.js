@@ -419,13 +419,35 @@ async function renderCertificateSettings(selectedYearId=currentYear){
  }
  certTabButtons.forEach(btn=>btn.onclick=()=>showCertificateTab(btn.dataset.certTab==='preview'?'general':btn.dataset.certTab));
 
+ let certificatePreviewWinners=[];
+ let certificatePreviewWinnerId='';
+ const previewChooser=document.createElement('div');previewChooser.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;color:#405267';
+ previewChooser.innerHTML='<strong>Data Preview</strong><select id="certificate-preview-winner" style="max-width:65%;padding:7px;border:1px solid #d8dee5;border-radius:8px"><option value="">Contoh data</option></select>';
+ certRight.appendChild(previewChooser);
+ const previewWinnerSelect=previewChooser.querySelector('select');
+ async function loadCertificatePreviewWinners(){
+  const {data:rows,error}=await sb.from('winners').select('id,event_year_id,branch_id,school_id,rank,rank_label,student_name,school_name,status').eq('event_year_id',yearRec.id).order('rank');
+  if(error){console.warn('Tidak dapat memuat data pemenang untuk preview:',error.message);certificatePreviewWinners=[];return}
+  const published=(rows||[]).filter(w=>w.status==='published');
+  const source=published.length?published:(rows||[]);
+  const branchIds=[...new Set(source.map(w=>w.branch_id).filter(Boolean))],schoolIds=[...new Set(source.map(w=>w.school_id).filter(Boolean))];
+  const [{data:branches},{data:schools}]=await Promise.all([branchIds.length?sb.from('branches').select('id,name').in('id',branchIds):Promise.resolve({data:[]}),schoolIds.length?sb.from('schools').select('id,school_name').in('id',schoolIds):Promise.resolve({data:[]})]);
+  const bm=Object.fromEntries((branches||[]).map(x=>[x.id,x.name])),sm=Object.fromEntries((schools||[]).map(x=>[x.id,x.school_name]));
+  certificatePreviewWinners=source.map(w=>({...w,branch_display:bm[w.branch_id]||'Cabang Lomba',school_display:w.school_name||sm[w.school_id]||'Nama Sekolah'}));
+  previewWinnerSelect.innerHTML='<option value="">Contoh data</option>'+certificatePreviewWinners.map(w=>'<option value="'+esc(w.id)+'">'+esc(w.student_name+' • '+w.branch_display+' • '+(w.rank_label||('Juara '+w.rank)))+'</option>').join('');
+  if(certificatePreviewWinners.length){previewWinnerSelect.value=certificatePreviewWinners[0].id;certificatePreviewWinnerId=certificatePreviewWinners[0].id}
+ }
+ previewWinnerSelect.onchange=()=>{certificatePreviewWinnerId=previewWinnerSelect.value;renderCertificateDesignerPreview()};
  function renderCertificateDesignerPreview(){
-  const sample=form.elements.redaction.value.replace(/\\{\\{nama_peserta\\}\\}/g,'Nama Peserta Contoh').replace(/\\{\\{nama_sekolah\\}\\}/g,'UPT SD Negeri Wonotirto 01').replace(/\\{\\{cabang_lomba\\}\\}/g,'Mendongeng').replace(/\\{\\{peringkat\\}\\}/g,'Juara I').replace(/\\{\\{nama_kegiatan\\}\\}/g,yearRec.event_name||'FLS3N SD Kecamatan Wonotirto').replace(/\\{\\{tahun\\}\\}/g,String(yearRec.year));
+  const chosen=certificatePreviewWinners.find(w=>w.id===certificatePreviewWinnerId)||null;
+  const values={nama_peserta:chosen?.student_name||'Nama Peserta Contoh',nama_sekolah:chosen?.school_display||'UPT SD Negeri Wonotirto 01',cabang_lomba:chosen?.branch_display||'Mendongeng',peringkat:chosen?.rank_label||(chosen?('Juara '+chosen.rank):'Juara I'),nama_kegiatan:yearRec.event_name||'FLS3N SD Kecamatan Wonotirto',tahun:String(yearRec.year),tema:yearRec.theme||'Kreasi Seni, Inspirasi Negeri',nomor_sertifikat:form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I')};
+  const sample=form.elements.redaction.value.replace(/\\{\\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\\}\\}/g,(_,key)=>values[key]??'');
   const bg=form.elements.background_url.value.trim();
   certPreview.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:420px;padding:40px 28px;text-align:center;background:#fffdf8 '+(bg?'url('+JSON.stringify(bg)+') center/cover no-repeat':'')+';border:8px solid '+form.elements.accent_color.value+';color:'+form.elements.primary_color.value;
-  certPreview.innerHTML='<div style="font-size:11px;letter-spacing:2px;margin-bottom:15px">'+(form.elements.logo_0.value?'<img src="'+esc(form.elements.logo_0.value)+'" style="max-width:70px;max-height:60px;object-fit:contain">':'')+'</div><h2 style="font:700 32px Georgia;margin:10px 0">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2><div style="font-weight:bold;margin-bottom:18px">'+esc(form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I'))+'</div><p>Diberikan kepada</p><h2 style="font:700 26px Georgia;margin:10px 0">Nama Peserta Contoh</h2><p style="white-space:pre-wrap;line-height:1.6">'+esc(sample)+'</p><div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+['left','center','right'].map((slot,i)=>{const id=form.elements['signatory_'+slot].value,p=committees.find(x=>x.id===id);return '<div style="flex:1;font-size:12px">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(p?.full_name||'________________')+'</strong><br>'+esc(p?.position||'')+'</div>'}).join('')+'</div>';
+  certPreview.innerHTML='<div style="font-size:11px;letter-spacing:2px;margin-bottom:15px">'+(form.elements.logo_0.value?'<img src="'+esc(form.elements.logo_0.value)+'" style="max-width:70px;max-height:60px;object-fit:contain">':'')+'</div><h2 style="font:700 32px Georgia;margin:10px 0">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2><div style="font-weight:bold;margin-bottom:18px">'+esc(values.nomor_sertifikat)+'</div><p>Diberikan kepada</p><h2 style="font:700 26px Georgia;margin:10px 0">'+esc(values.nama_peserta)+'</h2><p style="white-space:pre-wrap;line-height:1.6">'+esc(sample)+'</p><div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+['left','center','right'].map((slot,i)=>{const id=form.elements['signatory_'+slot].value,p=committees.find(x=>x.id===id);return '<div style="flex:1;font-size:12px">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(p?.full_name||'________________')+'</strong><br>'+esc(p?.position||'')+'</div>'}).join('')+'</div>';
  }
  showCertificateTab('general');
+ loadCertificatePreviewWinners().then(renderCertificateDesignerPreview);
  form.addEventListener('input',renderCertificateDesignerPreview);
  form.addEventListener('change',renderCertificateDesignerPreview);
  window.addEventListener('resize',()=>{certGrid.style.gridTemplateColumns=window.innerWidth<900?'minmax(0,1fr)':'minmax(320px,0.85fr) minmax(0,1.5fr)'});
