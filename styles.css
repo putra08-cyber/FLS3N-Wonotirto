@@ -1585,3 +1585,14 @@
    left:auto!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: shift Candi 15% left, retain enlarged scale */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-candi{
+   transform:scale(1.75)!important;
+   transform-origin:center bottom!important;
+   right:-4%!important;
+   left:auto!important;
+ }
+}
