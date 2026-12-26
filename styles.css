@@ -1373,3 +1373,26 @@
    object-fit:cover!important;object-position:center center!important;
  }
 }
+
+
+/* HERO MID-SCREEN LANDSCAPE: keep the split composition on half-screen desktop/tablet landscape */
+@media (min-width:900px) and (max-width:1100px){
+ .hero{
+   position:relative!important;isolation:isolate!important;overflow:hidden!important;
+   width:100%!important;height:clamp(460px,58vh,560px)!important;
+   min-height:460px!important;max-height:560px!important;
+   grid-template-columns:minmax(0,48%) minmax(0,52%)!important;
+   align-items:center!important;padding:28px 5.2vw!important;gap:0!important;
+ }
+ .hero-content{position:relative!important;z-index:100!important;width:100%!important;max-width:540px!important;align-self:center!important}
+ .hero-art.fls-parallax{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;z-index:1!important}
+ .fls-parallax-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
+ .fls-parallax-scene .layer-hero-background{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+ .fls-parallax-scene .layer-dancer{left:27%!important;width:29%!important;height:76%!important;bottom:-2%!important;object-fit:contain!important;object-position:center bottom!important}
+ .fls-parallax-scene .layer-pantomime{left:39%!important;width:21%!important;height:52%!important;bottom:0!important;object-fit:contain!important;object-position:center bottom!important}
+ .fls-parallax-scene .layer-storyteller{left:49%!important;width:22%!important;height:57%!important;bottom:0!important;object-fit:contain!important;object-position:center bottom!important}
+ .fls-parallax-scene .layer-craft{left:59%!important;width:25%!important;height:44%!important;bottom:0!important;object-fit:contain!important;object-position:center bottom!important}
+ .fls-parallax-scene .layer-writing{left:68%!important;width:24%!important;height:38%!important;bottom:0!important;right:auto!important;object-fit:contain!important;object-position:center bottom!important}
+ .fls-parallax-scene .layer-candi{right:-4%!important;width:24%!important;height:67%!important;bottom:-5%!important;left:auto!important;object-fit:contain!important;object-position:center bottom!important}
+ .fls-parallax-scene img.layer-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important;z-index:99999!important}
+}
