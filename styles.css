@@ -1883,3 +1883,12 @@
    left:55.5%!important;right:auto!important;top:5%!important;
  }
 }
+
+
+/* MOBILE ONLY: move Kriya and Menulis upward by 10% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-craft,
+ .fls-parallax-scene .layer-writing{
+   bottom:-5%!important;
+ }
+}
