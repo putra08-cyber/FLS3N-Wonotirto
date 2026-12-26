@@ -462,3 +462,19 @@
   #gallery-albums .gallery-album-card{max-width:100%!important;}
   #gallery-albums .gallery-album-cover{max-height:none!important;aspect-ratio:16/9!important;}
 }
+
+/* FLS3N cover-inspired layered parallax hero */
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 78% 48%,#203b58 0%,#172c45 42%,#14283f 72%);min-height:590px}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 52%,rgba(199,161,91,.07) 52.2%,transparent 70%),radial-gradient(circle at 12% 100%,rgba(54,184,164,.08),transparent 28%)}
+.hero-content{position:relative;z-index:2}
+.hero-art.fls-parallax{height:min(39vw,510px);min-height:390px;position:relative;display:block;overflow:visible;perspective:900px;isolation:isolate}
+.hero-art-glow{position:absolute;inset:8% 2% 0;border-radius:50%;background:radial-gradient(ellipse,rgba(199,161,91,.2),rgba(54,184,164,.07) 42%,transparent 70%);filter:blur(12px);transform:translate3d(0,var(--glow-shift,0px),0);transition:transform .12s linear}
+.fls-illustration{position:absolute;width:100%;height:100%;inset:0;overflow:visible;filter:drop-shadow(0 22px 28px rgba(0,0,0,.16))}
+.fls-illustration [data-depth]{transform:translate3d(var(--layer-x,0px),var(--layer-y,0px),0);transition:transform .14s ease-out;transform-box:fill-box;transform-origin:center}
+.hero-art .floating-note{z-index:3;box-shadow:0 12px 28px rgba(0,0,0,.14);animation:fls-note-float 5s ease-in-out infinite}
+.hero-art .note-one{top:18%;right:0;animation-delay:-1.5s}
+.hero-art .note-two{bottom:12%;left:3%;animation-delay:-3s}
+@keyframes fls-note-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@media(max-width:850px){.hero{min-height:0;grid-template-columns:1fr;gap:10px;padding-bottom:42px}.hero-art.fls-parallax{height:clamp(300px,62vw,440px);min-height:300px;width:min(100%,650px);margin:0 auto}}
+@media(max-width:560px){.hero-art.fls-parallax{height:300px;min-height:280px;width:110%;margin-left:-5%}.hero-art .floating-note{font-size:10px;padding:9px 12px}.hero-art .note-one{right:3%;top:12%}.hero-art .note-two{left:6%;bottom:5%}}
+@media(prefers-reduced-motion:reduce){.hero-art .floating-note{animation:none}.fls-illustration [data-depth]{transition:none}}
