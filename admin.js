@@ -425,7 +425,7 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
  const form=$('certificate-settings-form');
  const certPanels=[...form.querySelectorAll(':scope > .panel')];
  const certTabGroups={
-  logos:[1],design:[2],body:[0,4],signatures:[3,5]
+  logos:[1],design:[2,4],body:[0],signatures:[3,5]
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
  const certPreview=$('certificate-preview');
