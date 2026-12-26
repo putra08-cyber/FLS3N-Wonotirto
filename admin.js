@@ -357,6 +357,7 @@ async function renderCertificateSettings(selectedYearId=currentYear){
   <p style="margin:5px 0;color:var(--muted);font-size:12px">Nama kegiatan, tahun, dan tema mengambil data Tahun Kegiatan; penandatangan dipilih dari data Panitia.</p>
  </div>
  <form id="certificate-settings-form">
+  <nav id="certificate-designer-tabs" style="display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px;padding:7px;border:1px solid #d8dee5;border-radius:10px;background:#f5f3ed"><button type="button" data-cert-tab="general" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">⚙ Umum</button><button type="button" data-cert-tab="logos" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">▧ Kop & Logo</button><button type="button" data-cert-tab="design" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">◈ Desain & Latar</button><button type="button" data-cert-tab="redaction" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">A Redaksi & Variabel</button><button type="button" data-cert-tab="signatures" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">♙ Penandatangan</button><button type="button" data-cert-tab="number" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">＃ Nomor Sertifikat</button><button type="button" data-cert-tab="preview" class="btn outline" style="flex:1;min-width:105px;padding:9px 10px;font-size:12px">◉ Pratinjau</button></nav>
   <div class="panel" style="margin-bottom:16px"><span class="eyebrow">REDAKSI</span><h3 style="margin:7px 0 12px;color:var(--navy)">Isi Sertifikat</h3>
    <label style="display:grid;gap:7px;font-size:12px;font-weight:700;color:#405267">Redaksi sertifikat<textarea name="redaction" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:12px;font:13px 'DM Sans';line-height:1.6">${esc(redaction)}</textarea></label>
    <div style="margin:12px 0;padding:14px;border:1px dashed #c7a15b;border-radius:10px;background:#fbf9f3"><strong style="display:block;margin-bottom:8px;color:#14283f">🧩 Puzzle Variabel Sertifikat</strong><p style="margin:0 0 10px;font-size:12px;color:#667085">Seret keping variabel ke kotak redaksi. Keping akan disisipkan pada posisi kursor.</p><div id="certificate-token-puzzle" style="display:flex;flex-wrap:wrap;gap:8px">${[['{{nama_peserta}}','Nama Peserta'],['{{nama_sekolah}}','Nama Sekolah'],['{{cabang_lomba}}','Cabang Lomba'],['{{peringkat}}','Peringkat'],['{{nama_kegiatan}}','Nama Kegiatan'],['{{tahun}}','Tahun']].map(([token,label])=>'<span draggable="true" data-token="'+token+'" title="Seret ke redaksi" style="cursor:grab;user-select:none;border:1px solid #d8dee5;border-radius:18px;background:white;padding:7px 11px;font-size:12px;color:#14283f">'+label+' <span style="color:#c7a15b">⠿</span></span>').join('')}</div></div>
@@ -396,6 +397,26 @@ async function renderCertificateSettings(selectedYearId=currentYear){
   <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
  </form>`;
  const form=$('certificate-settings-form');
+ const certPanels=[...form.querySelectorAll(':scope > .panel')];
+ const certTabGroups={
+  general:[0],logos:[1],design:[1],redaction:[0],signatures:[2],number:[3],preview:[]
+ };
+ const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
+ const certPreview=$('certificate-preview');
+ function showCertificateTab(key){
+  certPanels.forEach((panel,index)=>{panel.style.display=(certTabGroups[key]||[]).includes(index)?'':'none'});
+  certPreview.hidden=key!=='preview';
+  certTabButtons.forEach(btn=>{const active=btn.dataset.certTab===key;btn.style.background=active?'#c7a15b':'transparent';btn.style.color=active?'#14283f':'#405267';btn.style.borderColor=active?'#c7a15b':'#d8dee5'});
+  if(key==='preview')renderCertificateDesignerPreview();
+ }
+ certTabButtons.forEach(btn=>btn.onclick=()=>showCertificateTab(btn.dataset.certTab));
+ function renderCertificateDesignerPreview(){
+  const sample=form.elements.redaction.value.replace(/\\{\\{nama_peserta\\}\\}/g,'Nama Peserta Contoh').replace(/\\{\\{nama_sekolah\\}\\}/g,'UPT SD Negeri Wonotirto 01').replace(/\\{\\{cabang_lomba\\}\\}/g,'Mendongeng').replace(/\\{\\{peringkat\\}\\}/g,'Juara I').replace(/\\{\\{nama_kegiatan\\}\\}/g,yearRec.event_name||'FLS3N SD Kecamatan Wonotirto').replace(/\\{\\{tahun\\}\\}/g,String(yearRec.year));
+  const bg=form.elements.background_url.value.trim();
+  certPreview.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:420px;padding:40px 28px;text-align:center;background:#fffdf8 '+(bg?'url('+JSON.stringify(bg)+') center/cover no-repeat':'')+';border:8px solid '+form.elements.accent_color.value+';color:'+form.elements.primary_color.value;
+  certPreview.innerHTML='<div style="font-size:11px;letter-spacing:2px;margin-bottom:15px">'+(form.elements.logo_0.value?'<img src="'+esc(form.elements.logo_0.value)+'" style="max-width:70px;max-height:60px;object-fit:contain">':'')+'</div><h2 style="font:700 32px Georgia;margin:10px 0">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2><div style="font-weight:bold;margin-bottom:18px">'+esc(form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I'))+'</div><p>Diberikan kepada</p><h2 style="font:700 26px Georgia;margin:10px 0">Nama Peserta Contoh</h2><p style="white-space:pre-wrap;line-height:1.6">'+esc(sample)+'</p><div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+['left','center','right'].map((slot,i)=>{const id=form.elements['signatory_'+slot].value,p=committees.find(x=>x.id===id);return '<div style="flex:1;font-size:12px">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(p?.full_name||'________________')+'</strong><br>'+esc(p?.position||'')+'</div>'}).join('')+'</div>';
+ }
+ showCertificateTab('general');
  $('certificate-year-select').onchange=e=>renderCertificateSettings(e.target.value);
  const redactionField=form.elements.redaction;
  document.querySelectorAll('#certificate-token-puzzle [data-token]').forEach(chip=>{
