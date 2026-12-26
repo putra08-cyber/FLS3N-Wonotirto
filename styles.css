@@ -1350,3 +1350,13 @@
  .hero{height:460px!important;min-height:460px!important;max-height:460px!important;padding-top:24px!important;padding-bottom:24px!important;}
  .hero-content{align-self:center!important;}
 }
+
+
+/* DESKTOP HERO FULL-BLEED: background and decorative frame fill the complete hero canvas */
+@media (min-width:1101px){
+ .hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;}
+ .hero-art.fls-parallax{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;margin:0!important;align-self:stretch!important;z-index:1!important;}
+ .fls-parallax-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;}
+ .hero-content{position:relative!important;z-index:100!important;align-self:center!important;}
+ .fls-parallax-scene img.layer-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important;}
+}
