@@ -576,7 +576,6 @@
 @media(max-width:850px){.hero{background-image:linear-gradient(180deg,#14283f 0%,rgba(20,40,63,.95) 34%,rgba(20,40,63,.58) 58%,rgba(20,40,63,.12) 100%),url("public/images/parallax/00-hero-background.webp")!important;background-position:58% center!important}}
 @media(max-width:560px){.hero{background-image:linear-gradient(180deg,#14283f 0%,rgba(20,40,63,.96) 42%,rgba(20,40,63,.48) 68%,rgba(20,40,63,.10) 100%),url("public/images/parallax/00-hero-background.webp")!important;background-position:62% center!important}}
 
-
 /* FLS3N hero refinement — desktop composition */
 @media (min-width: 1100px){
   .hero{
@@ -639,7 +638,6 @@
   }
 }
 
-
 /* Critical parallax transform override: previous transform:none rule disabled layer movement */
 .fls-parallax-scene .parallax-layer{
   transform: translate3d(var(--layer-x,0px),var(--layer-y,0px),0)!important;
@@ -652,7 +650,6 @@
     transition:none!important;
   }
 }
-
 
 /* Immersive Festival Hero: subtle 3D stage tilt + cursor-following spotlight */
 .hero-art.fls-parallax{
@@ -688,7 +685,6 @@
  .hero-art.fls-parallax,.fls-parallax-scene{transition:none!important;transform:none!important}
  .hero-art.fls-parallax:after{display:none}
 }
-
 
 /* FLS3N HERO — unified full-art parallax composition (assets 00–08) */
 .hero{
@@ -801,7 +797,6 @@
  .hero-art .floating-note{animation:none!important}
 }
 
-
 /* HERO ART — spacing and natural scale correction from visual review */
 @media (min-width:1100px){
   /* dancer: larger focal figure, cropped below waistline by hero edge */
@@ -868,7 +863,6 @@
   .fls-parallax-scene .layer-cloud-two{width:18%!important;height:8%!important;right:0!important;left:auto!important;top:56%!important}
 }
 
-
 /* HERO COMPOSITION — bring the figures into a compact, overlapping festival tableau */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-dancer{
@@ -913,7 +907,6 @@
  .fls-parallax-scene .layer-cloud-two{width:13%!important;height:11%!important;left:78%!important;right:auto!important;top:15%!important}
 }
 
-
 /* FINAL HERO TABLEAU — tighten the foreground figures to match the compact reference composition */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-dancer{width:35%!important;height:91%!important;left:26.5%!important;bottom:-13%!important;object-position:center bottom!important;z-index:3!important}
@@ -931,7 +924,6 @@
  .fls-parallax-scene .layer-writing{width:24%!important;height:40%!important;left:66%!important;right:auto!important;bottom:0!important}
 }
 
-
 /* HERO foreground arrangement correction — order left to right: dancer, mime, craft, storyteller, writing */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-dancer{left:26.5%!important;width:35%!important;height:91%!important;bottom:-13%!important;z-index:3!important}
@@ -948,7 +940,6 @@
  .fls-parallax-scene .layer-writing{left:65%!important;width:24%!important;height:40%!important;right:auto!important;bottom:0!important;z-index:7!important}
 }
 
-
 /* HERO finishing adjustment — move the writing tableau further left into the group */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-writing{left:62%!important;width:27%!important;right:auto!important;bottom:0!important;object-position:center bottom!important;z-index:7!important}
@@ -960,7 +951,6 @@
  .fls-parallax-scene .layer-writing{left:69%!important;right:auto!important}
 }
 
-
 /* HERO user feedback: shift writing students further left, intentionally overlapping craft */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-writing{left:54%!important;width:30%!important;right:auto!important;bottom:0!important;object-fit:contain!important;object-position:center bottom!important;z-index:8!important}
@@ -968,7 +958,6 @@
 @media(min-width:851px) and (max-width:1099px){
  .fls-parallax-scene .layer-writing{left:52%!important;width:27%!important;right:auto!important;bottom:0!important;object-fit:contain!important;object-position:center bottom!important;z-index:8!important}
 }
-
 
 /* HERO: storyteller tucked behind the craft tableau, slightly enlarged */
 @media(min-width:1100px){
@@ -988,7 +977,6 @@
  .fls-parallax-scene .layer-craft{z-index:5!important}
 }
 
-
 /* HERO: nudge the writing tableau slightly to the right */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-writing{left:56%!important;right:auto!important}
@@ -1003,7 +991,6 @@
  .fls-parallax-scene .layer-writing{left:77%!important;right:auto!important}
 }
 
-
 /* HERO: move the writing tableau farther right per latest feedback */
 @media(min-width:1100px){
  .fls-parallax-scene .layer-writing{left:59%!important;right:auto!important}
@@ -1017,7 +1004,6 @@
 @media(max-width:560px){
  .fls-parallax-scene .layer-writing{left:80%!important;right:auto!important}
 }
-
 
 /* HERO: sedikit perkecil figur kriya dan menulis, posisi tetap dipertahankan */
 @media(min-width:1100px){
@@ -1037,14 +1023,12 @@
  .fls-parallax-scene .layer-writing{width:23%!important;height:18%!important;}
 }
 
-
 /* HERO: frame asset as the foremost overlay layer */
 .fls-parallax-scene .layer-frame{
  position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:auto!important;
  width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;
  z-index:20!important;filter:none!important;pointer-events:none!important;
 }
-
 
 /* HERO FRAME: stretch the decorative overlay edge-to-edge across the entire hero scene */
 .fls-parallax-scene .layer-frame{
@@ -1060,7 +1044,6 @@
  filter:none!important;
  pointer-events:none!important;
 }
-
 
 /* HERO FRAME: behave like a cover background, but remain the foremost overlay */
 .fls-parallax-scene .layer-frame{
@@ -1079,7 +1062,6 @@
  pointer-events:none!important;
 }
 
-
 /* HERO FRAME: zoom slightly so decorative border appears slimmer */
 .fls-parallax-scene .layer-frame{
  inset:-5%!important;
@@ -1090,7 +1072,6 @@
  transform:none!important;
  z-index:999!important;
 }
-
 
 /* HERO FRAME: reduce previous zoom; keep border details visible */
 .fls-parallax-scene .layer-frame{
@@ -1103,7 +1084,6 @@
  z-index:999!important;
 }
 
-
 /* HERO FRAME: restore original non-zoomed full-hero fit */
 .fls-parallax-scene .layer-frame{
  inset:0!important;
@@ -1114,7 +1094,6 @@
  transform:none!important;
  z-index:999!important;
 }
-
 
 /* HERO FRAME VISIBILITY FIX — ensure the overlay renders above every tableau */
 .fls-parallax-scene img.layer-frame{
@@ -1136,7 +1115,6 @@
  pointer-events:none!important;
 }
 
-
 /* HERO FRAME: reduce overlay scale slightly while keeping it centered in the hero */
 .fls-parallax-scene img.layer-frame{
  inset:2%!important;
@@ -1149,7 +1127,6 @@
  --layer-y:0px!important;
  z-index:9999!important;
 }
-
 
 /* HERO FRAME: background-like full scene sizing, placed above all hero artwork */
 .fls-parallax-scene img.layer-frame{
@@ -1174,7 +1151,6 @@
  pointer-events:none!important;
 }
 
-
 /* HERO FRAME: compensate for slight transparent margin in the frame asset so it reaches the hero edges */
 .fls-parallax-scene img.layer-frame{
  inset:-2%!important;
@@ -1190,18 +1166,15 @@
  z-index:99999!important;
 }
 
-
 /* HERO tuning: enlarge the temple and anchor it lower so it no longer appears to float */
 @media(min-width:851px){.fls-parallax-scene .layer-candi{width:20%!important;height:64%!important;right:1%!important;bottom:0!important;object-fit:contain!important}}
 @media(max-width:850px){.fls-parallax-scene .layer-candi{width:22%!important;height:42%!important;right:1%!important;bottom:8%!important}}
 @media(max-width:560px){.fls-parallax-scene .layer-candi{width:24%!important;height:32%!important;right:0!important;bottom:13%!important}}
 
-
 /* HERO temple adjustment: larger, lower, and pushed farther right; intentional edge cropping */
 @media(min-width:851px){.fls-parallax-scene .layer-candi{width:29%!important;height:82%!important;right:-6%!important;bottom:-10%!important;left:auto!important;object-fit:contain!important}}
 @media(max-width:850px){.fls-parallax-scene .layer-candi{width:27%!important;height:52%!important;right:-4%!important;bottom:1%!important;left:auto!important;object-fit:contain!important}}
 @media(max-width:560px){.fls-parallax-scene .layer-candi{width:29%!important;height:39%!important;right:-5%!important;bottom:6%!important;left:auto!important;object-fit:contain!important}}
-
 
 /* HERO responsive composition correction: viewport-height desktop and grounded temple */
 @media(min-width:1100px){
@@ -1229,7 +1202,6 @@
  .fls-parallax-scene .layer-candi{width:32%!important;height:48%!important;right:-6%!important;bottom:-3%!important}
 }
 
-
 /* HERO responsive refinement for mobile/tablet viewport (<=1000px): compact text block, balanced artwork, grounded temple */
 @media(max-width:1000px){
  .hero{min-height:0!important;height:auto!important;max-height:none!important;grid-template-columns:1fr!important;align-content:start!important;padding:30px 5vw 12px!important;gap:0!important}
@@ -1249,7 +1221,6 @@
  .fls-parallax-scene .layer-candi{width:29%!important;height:48%!important;right:-3%!important;bottom:0!important}
 }
 
-
 /* HERO MOBILE FIX: keep headline and copy visible above the parallax frame/scene stacking context */
 @media(max-width:1000px){
  .hero-content{position:relative!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:100001!important;color:#fff!important;min-width:0!important}
@@ -1259,7 +1230,6 @@
  .hero-content p{color:#d2dbe5!important}
  .hero-art.fls-parallax{z-index:1!important}
 }
-
 
 /* HERO MOBILE: artwork full-bleed edge-to-edge and scale foreground tableau larger */
 @media(max-width:560px){
@@ -1279,7 +1249,6 @@
  .fls-parallax-scene .layer-candi{width:38%!important;height:61%!important;right:-8%!important;left:auto!important;bottom:-2%!important;object-position:center bottom!important}
  .fls-parallax-scene img.layer-frame{inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important}
 }
-
 
 /* HERO RESPONSIVE SPLIT — clean independent desktop and mobile compositions (phase 1) */
 /* Desktop: wide viewport, text left, artwork and frame layered on right/full scene */
@@ -1322,7 +1291,6 @@
   .fls-parallax-scene img.layer-frame { inset:0!important; width:100%!important; height:100%!important; object-fit:fill!important; object-position:center!important; z-index:99999!important; }
 }
 
-
 /* HERO DESKTOP REBALANCE: artwork height closer to left text block; keep mobile/tablet untouched */
 @media (min-width:1101px){
  .hero{height:clamp(560px,76vh,700px)!important;min-height:560px!important;max-height:700px!important;align-items:center!important;padding-top:36px!important;padding-bottom:36px!important;}
@@ -1337,20 +1305,17 @@
  .fls-parallax-scene img.layer-frame{inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;}
 }
 
-
 /* HERO DESKTOP: reduce overall vertical footprint further */
 @media (min-width:1101px){
  .hero{height:clamp(470px,62vh,540px)!important;min-height:470px!important;max-height:540px!important;padding-top:20px!important;padding-bottom:20px!important;}
  .hero-art.fls-parallax{height:68%!important;max-height:390px!important;}
 }
 
-
 /* HERO DESKTOP: tighten section height itself (artwork is absolute and follows hero bounds) */
 @media (min-width:1101px){
  .hero{height:460px!important;min-height:460px!important;max-height:460px!important;padding-top:24px!important;padding-bottom:24px!important;}
  .hero-content{align-self:center!important;}
 }
-
 
 /* DESKTOP HERO FULL-BLEED: background and decorative frame fill the complete hero canvas */
 @media (min-width:1101px){
@@ -1360,7 +1325,6 @@
  .hero-content{position:relative!important;z-index:100!important;align-self:center!important;}
  .fls-parallax-scene img.layer-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important;}
 }
-
 
 /* HERO DESKTOP: make background artwork and decorative frame reach hero top/bottom edges */
 @media (min-width:1101px){
@@ -1373,7 +1337,6 @@
    object-fit:cover!important;object-position:center center!important;
  }
 }
-
 
 /* HERO MID-SCREEN LANDSCAPE: keep the split composition on half-screen desktop/tablet landscape */
 @media (min-width:900px) and (max-width:1100px){
@@ -1397,13 +1360,11 @@
  .fls-parallax-scene img.layer-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important;z-index:99999!important}
 }
 
-
 /* MID-SCREEN LANDSCAPE: extend the hero artwork to the section's right edge */
 @media (min-width:900px) and (max-width:1100px){
  .hero-art.fls-parallax{left:0!important;right:-5.2vw!important;width:calc(100% + 5.2vw)!important;}
  .fls-parallax-scene{left:0!important;right:0!important;width:100%!important;}
 }
-
 
 /* HERO DESKTOP FULL SCREEN: slightly increase height for a roomier balanced composition */
 @media (min-width:1101px){
@@ -1412,14 +1373,12 @@
  .fls-parallax-scene{height:100%!important;}
 }
 
-
 /* HERO DESKTOP FULL SCREEN: increase height one more step */
 @media (min-width:1101px){
  .hero{height:560px!important;min-height:560px!important;max-height:560px!important;}
  .hero-art.fls-parallax{height:100%!important;max-height:none!important;}
  .fls-parallax-scene{height:100%!important;}
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: enlarge dancing illustration and shift it right */
 @media (min-width:1101px){
@@ -1433,14 +1392,12 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift pantomime illustration 10 percentage points right */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-pantomime{
    left:38.5%!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: bring Kriya artwork in front of Bertutur */
 @media (min-width:1101px){
@@ -1451,7 +1408,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: move writing artwork left close beside Kriya */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-writing{
@@ -1459,7 +1415,6 @@
    right:auto!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: slightly enlarge Bertutur illustration */
 @media (min-width:1101px){
@@ -1473,7 +1428,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: slightly enlarge Pantomim illustration */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-pantomime{
@@ -1485,7 +1439,6 @@
    object-position:center bottom!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: enlarge Bertutur illustration further */
 @media (min-width:1101px){
@@ -1499,12 +1452,10 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: hide decorative frame overlay */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene img.layer-frame{display:none!important;}
 }
-
 
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Dancer illustration by 15% */
 @media (min-width:900px) and (max-width:1100px){
@@ -1518,7 +1469,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: move Kriya 5% left and layer it in front of Menulis */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-craft{
@@ -1531,7 +1481,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Menari illustration by 50% */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-dancer{
@@ -1539,7 +1488,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* HALF-PAGE LANDSCAPE ONLY: reduce Menari illustration by 25% from current scaled size */
 @media (min-width:900px) and (max-width:1100px){
@@ -1549,7 +1497,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Menari illustration by 10% from current size */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-dancer{
@@ -1557,7 +1504,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Bertutur by 10% */
 @media (min-width:900px) and (max-width:1100px){
@@ -1575,7 +1521,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Candi by 75% and shift it 15% right */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-candi{
@@ -1586,7 +1531,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: shift Candi 15% left, retain enlarged scale */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-candi{
@@ -1596,7 +1540,6 @@
    left:auto!important;
  }
 }
-
 
 /* MOBILE ONLY: force hero artwork to span the full viewport width edge-to-edge */
 @media (max-width:560px){
@@ -1618,7 +1561,6 @@
    max-width:100%!important;
  }
 }
-
 
 /* MOBILE ONLY: remove decorative hero frame overlay */
 @media(max-width:560px){
@@ -1669,7 +1611,6 @@
  }
 }
 
-
 /* MOBILE ONLY: shift Kriya illustration 10% left and reduce its size by 15% */
 @media(max-width:560px){
  .fls-parallax-scene .layer-craft{
@@ -1677,7 +1618,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* MOBILE ONLY: shift Kriya another 10% left and reduce another 10% */
 @media(max-width:560px){
@@ -1687,7 +1627,6 @@
  }
 }
 
-
 /* MOBILE ONLY: reduce Menulis artwork by 8% and shift it 12% left */
 @media(max-width:560px){
  .fls-parallax-scene .layer-writing{
@@ -1695,7 +1634,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* MOBILE ONLY: layer Menulis behind Kriya; enlarge Candi 50% and shift right 5% */
 @media(max-width:560px){
@@ -1706,7 +1644,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* MOBILE ONLY: enlarge Candi another 15% and Menari another 10% */
 @media(max-width:560px){
@@ -1720,7 +1657,6 @@
  }
 }
 
-
 /* MOBILE ONLY: shift Bertutur 3% left and Candi another 5% right */
 @media(max-width:560px){
  .fls-parallax-scene .layer-storyteller{
@@ -1732,7 +1668,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* MOBILE ONLY: shift Candi 3% left; enlarge Menari 5% and lower it 5% */
 @media(max-width:560px){
@@ -1747,7 +1682,6 @@
  }
 }
 
-
 /* MOBILE ONLY: shift Candi 2% left; enlarge Menari 10% and lower it another 10% */
 @media(max-width:560px){
  .fls-parallax-scene .layer-candi{
@@ -1761,7 +1695,6 @@
  }
 }
 
-
 /* MOBILE ONLY: reduce Menari artwork by 5% from its current size */
 @media(max-width:560px){
  .fls-parallax-scene .layer-dancer{
@@ -1771,7 +1704,6 @@
  }
 }
 
-
 /* MOBILE ONLY: enlarge Menari artwork by 8% from its current size */
 @media(max-width:560px){
  .fls-parallax-scene .layer-dancer{
@@ -1780,7 +1712,6 @@
    bottom:-15%!important;
  }
 }
-
 
 /* MOBILE ONLY: enhance hero artwork idle animation with visible gentle floating; preserve existing placement and scale */
 @media (max-width:560px) and (prefers-reduced-motion:no-preference){
@@ -1803,7 +1734,6 @@
  .fls-parallax-scene .parallax-layer{animation:none!important;translate:none!important}
 }
 
-
 /* MOBILE ONLY: place both cloud artworks above all other hero illustrations */
 @media(max-width:560px){
  .fls-parallax-scene .layer-cloud-one,
@@ -1812,13 +1742,11 @@
  }
 }
 
-
 /* MOBILE ONLY: shift cloud one upward by 100% of its own height */
 @media(max-width:560px){
  .fls-parallax-scene .layer-cloud-one{
    top:calc(8% - 100%)!important;
  }}
-
 
 /* MOBILE ONLY: reposition cloud one near the upper part of the temple illustration */
 @media(max-width:560px){
@@ -1826,7 +1754,6 @@
    top:5%!important;
  }
 }
-
 
 /* MOBILE ONLY: enlarge Pantomim artwork by 15% from its current scale, preserve horizontal placement */
 @media(max-width:560px){
@@ -1836,7 +1763,6 @@
  }
 }
 
-
 /* MOBILE ONLY: enlarge Pantomim another 10% and lower it by 15% */
 @media(max-width:560px){
  .fls-parallax-scene .layer-pantomime{
@@ -1845,7 +1771,6 @@
    bottom:-15%!important;
  }
 }
-
 
 /* MOBILE ONLY: enlarge Bertutur by 8%; place Cloud Two beside Cloud One */
 @media(max-width:560px){
@@ -1859,14 +1784,12 @@
  }
 }
 
-
 /* MOBILE ONLY: move Cloud One horizontally between Menari and Bertutur */
 @media(max-width:560px){
  .fls-parallax-scene .layer-cloud-one{
    left:27%!important;right:auto!important;top:5%!important;
  }
 }
-
 
 /* MOBILE ONLY: lower Kriya and Menulis artworks by 15% */
 @media(max-width:560px){
@@ -1876,14 +1799,12 @@
  }
 }
 
-
 /* MOBILE ONLY: shift Cloud Two 20% to the left */
 @media(max-width:560px){
  .fls-parallax-scene .layer-cloud-two{
    left:55.5%!important;right:auto!important;top:5%!important;
  }
 }
-
 
 /* MOBILE ONLY: move Kriya and Menulis upward by 10% */
 @media(max-width:560px){
@@ -1892,7 +1813,6 @@
    bottom:-5%!important;
  }
 }
-
 
 /* MOBILE ONLY: shift Cloud Two 20% left and Cloud One 20% right */
 @media(max-width:560px){
@@ -1903,7 +1823,6 @@
    left:47%!important;right:auto!important;top:5%!important;
  }
 }
-
 
 /* MOBILE ONLY: place both clouds behind the Bertutur illustration */
 @media(max-width:560px){
@@ -1916,7 +1835,6 @@
  }
 }
 
-
 /* MOBILE ONLY: shift Cloud One 10% right and Cloud Two 5% left */
 @media(max-width:560px){
  .fls-parallax-scene .layer-cloud-one{
@@ -1927,14 +1845,12 @@
  }
 }
 
-
 /* MOBILE ONLY: shift Cloud Two another 2% left */
 @media(max-width:560px){
  .fls-parallax-scene .layer-cloud-two{
    left:28.5%!important;right:auto!important;top:5%!important;
  }
 }
-
 
 /* MOBILE HALF-SCREEN FOCUS: enlarge Pantomim illustration by 20% */
 @media(max-width:560px){
@@ -1945,7 +1861,6 @@
  }
 }
 
-
 /* MOBILE HALF-SCREEN FOCUS: lower Pantomim illustration another 5% */
 @media(max-width:560px){
  .fls-parallax-scene .layer-pantomime{
@@ -1955,13 +1870,11 @@
  }
 }
 
-
 /* MOBILE HALF-SCREEN FOCUS: layer Bertutur behind Pantomim */
 @media(max-width:560px){
  .fls-parallax-scene .layer-storyteller{z-index:2!important;}
  .fls-parallax-scene .layer-pantomime{z-index:3!important;}
 }
-
 
 /* MOBILE ONLY: reduce Pantomim by 10% and raise it by 5% */
 @media(max-width:560px){
@@ -1972,7 +1885,6 @@
  }
 }
 
-
 /* MOBILE ONLY: reduce Pantomim artwork another 10% from current size */
 @media(max-width:560px){
  .fls-parallax-scene .layer-pantomime{
@@ -1981,7 +1893,6 @@
    bottom:-15%!important;
  }
 }
-
 
 /* MOBILE ONLY: enlarge Pantomim artwork by 5% from current size */
 @media(max-width:560px){
@@ -1992,7 +1903,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Pantomim artwork by 20% and lower it 10% */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-pantomime{
@@ -2001,7 +1911,6 @@
    bottom:-10%!important;
  }
 }
-
 
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Bertutur by 5% and place it behind Pantomim */
 @media (min-width:900px) and (max-width:1100px){
@@ -2015,14 +1924,12 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: shift Pantomim 3% to the right */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-pantomime{
    left:42%!important;
  }
 }
-
 
 /* HALF-PAGE LANDSCAPE ONLY: enlarge Menari illustration by 15% from current size */
 @media (min-width:900px) and (max-width:1100px){
@@ -2032,7 +1939,6 @@
  }
 }
 
-
 /* HALF-PAGE LANDSCAPE ONLY: reduce Menari illustration by 10% from current size */
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene .layer-dancer{
@@ -2040,7 +1946,6 @@
    transform-origin:center bottom!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: enlarge Menari illustration by 15% */
 @media (min-width:1101px){
@@ -2050,7 +1955,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Menulis illustration 10% right */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-writing{
@@ -2058,7 +1962,6 @@
    right:auto!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: reduce Menari by 10% from current size */
 @media (min-width:1101px){
@@ -2088,7 +1991,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Kriya 3 percentage points right */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-craft{
@@ -2096,7 +1998,6 @@
    right:auto!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: lower Pantomim by 5 percentage points */
 @media (min-width:1101px){
@@ -2117,7 +2018,6 @@
    object-position:center bottom!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: enlarge Candi another 10% and shift it 10 percentage points right */
 @media (min-width:1101px){
@@ -2160,7 +2060,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Candi 5 percentage points left */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-candi{
@@ -2201,7 +2100,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Bertutur 10 percentage points left */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-storyteller{
@@ -2227,7 +2125,6 @@
    transform:translateX(-30%)!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: reduce Pantomim by 5% from current size */
 @media (min-width:1101px){
@@ -2256,7 +2153,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Pantomim 2 percentage points left */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-pantomime{
@@ -2280,7 +2176,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: lower Bertutur illustration by 5 percentage points */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-storyteller{
@@ -2288,14 +2183,12 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Cloud Two another 20% to the left */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-cloud-two{
    transform:translateX(-50%)!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: shift Cloud Two 20% right and Cloud One 30% left */
 @media (min-width:1101px){
@@ -2307,14 +2200,12 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Cloud One 50% to the left */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-cloud-one{
    transform:translateX(-50%)!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: shift Cloud One left by 50% of viewport width */
 @media (min-width:1101px){
@@ -2323,7 +2214,6 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: shift Cloud One 15% left from current viewport-based placement */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-cloud-one{
@@ -2331,14 +2221,12 @@
  }
 }
 
-
 /* FULL-SCREEN DESKTOP ONLY: move Cloud One 15vw right to undo the last shift */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-cloud-one{
    transform:translateX(-50vw)!important;
  }
 }
-
 
 /* FULL-SCREEN DESKTOP ONLY: position Cloud One between Menari and Bertutur */
 @media (min-width:1101px){
@@ -2348,7 +2236,6 @@
    transform:none!important;
  }
 }
-
 
 /* WINNER MOBILE PORTRAIT: improve name readability; make third-place card full width */
 @media screen and (max-width:700px) and (orientation:portrait){
