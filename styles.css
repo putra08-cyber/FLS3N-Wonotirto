@@ -1321,3 +1321,18 @@
   .fls-parallax-scene .layer-candi { width:38%!important; height:61%!important; right:-8%!important; left:auto!important; bottom:-2%!important; object-fit:contain!important; object-position:center bottom!important; z-index:8!important; }
   .fls-parallax-scene img.layer-frame { inset:0!important; width:100%!important; height:100%!important; object-fit:fill!important; object-position:center!important; z-index:99999!important; }
 }
+
+
+/* HERO DESKTOP REBALANCE: artwork height closer to left text block; keep mobile/tablet untouched */
+@media (min-width:1101px){
+ .hero{height:clamp(560px,76vh,700px)!important;min-height:560px!important;max-height:700px!important;align-items:center!important;padding-top:36px!important;padding-bottom:36px!important;}
+ .hero-art.fls-parallax{height:78%!important;max-height:550px!important;min-height:0!important;align-self:center!important;}
+ .fls-parallax-scene{height:100%!important;}
+ .fls-parallax-scene .layer-dancer{height:77%!important;width:30%!important;bottom:-2%!important;left:22%!important;}
+ .fls-parallax-scene .layer-pantomime{height:53%!important;width:22%!important;left:34%!important;}
+ .fls-parallax-scene .layer-storyteller{height:57%!important;width:23%!important;left:46%!important;}
+ .fls-parallax-scene .layer-craft{height:44%!important;width:26%!important;left:57%!important;}
+ .fls-parallax-scene .layer-writing{height:38%!important;width:25%!important;left:66%!important;}
+ .fls-parallax-scene .layer-candi{height:65%!important;width:23%!important;right:-3%!important;bottom:-5%!important;}
+ .fls-parallax-scene img.layer-frame{inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;}
+}
