@@ -1892,3 +1892,14 @@
    bottom:-5%!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Cloud Two 20% left and Cloud One 20% right */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-two{
+   left:35.5%!important;right:auto!important;top:5%!important;
+ }
+ .fls-parallax-scene .layer-cloud-one{
+   left:47%!important;right:auto!important;top:5%!important;
+ }
+}
