@@ -174,6 +174,13 @@ if(key==='gallery_albums'){
  }
 }
 if(result.error){$('form-error').textContent=result.error.message;return}if(key==='gallery')pendingGalleryPhotos=[];toast('Data berhasil disimpan.');sessionStorage.removeItem('fls3n_document_form_draft');sessionStorage.removeItem('fls3n_document_draft_restored');$('form-host').innerHTML='';await renderModule(key)}}
+async function requestDriveDeleteAlbumFolder(year,albumTitle){
+ const endpoint=window.FLS3N_CONFIG.DRIVE_UPLOAD_GAS_URL;if(!endpoint)return{success:false,error:'URL Apps Script belum dikonfigurasi.'};
+ let iframe=$('drive-upload-frame');if(!iframe){iframe=document.createElement('iframe');iframe.id='drive-upload-frame';iframe.name='drive-upload-frame';iframe.hidden=true;document.body.appendChild(iframe)}iframe.name='drive-upload-frame';
+ const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=iframe.name;form.enctype='application/x-www-form-urlencoded';form.style.display='none';
+ [['action','delete_album_folder'],['year',String(year)],['category',albumTitle]].forEach(([n,v])=>{const input=document.createElement('input');input.type='hidden';input.name=n;input.value=v;form.appendChild(input)});document.body.appendChild(form);
+ const result=await new Promise(resolve=>{const timer=setTimeout(()=>{window.removeEventListener('message',listener);resolve({success:false,error:'Waktu tunggu penghapusan folder album habis.'})},60000);const listener=e=>{if(e.data&&e.data.fls3nDriveUpload){clearTimeout(timer);window.removeEventListener('message',listener);resolve(e.data.fls3nDriveUpload)}};window.addEventListener('message',listener);form.submit()});form.remove();return result;
+}
 async function deleteRecord(key,row){
  if(key==='registrations'){
   const {count,error:countError}=await sb.from('participants').select('id',{count:'exact',head:true}).eq('registration_id',row.id);
@@ -188,6 +195,19 @@ async function deleteRecord(key,row){
   const removed=data?.participants_deleted??participantCount;
   toast(`Pendaftaran dihapus beserta ${removed} peserta terkait.`);
   await renderModule(key);return;
+ }
+ if(key==='gallery_albums'){
+  const albumTitle=String(row.title||'').trim();
+  const {data:yr,error:yearError}=await sb.from('event_years').select('year').eq('id',row.event_year_id).maybeSingle();
+  if(yearError||!yr){toast('Gagal menghapus album: tahun kegiatan tidak ditemukan.');return}
+  const {count:photoCount,error:photoCountError}=await sb.from('gallery').select('id',{count:'exact',head:true}).eq('album_id',row.id);
+  if(photoCountError){toast('Tidak dapat memeriksa foto album: '+photoCountError.message);return}
+  if(!confirm(`Hapus album “${albumTitle}” beserta ${photoCount||0} foto dan folder Google Drive-nya? Folder beserta isinya akan dipindahkan ke Sampah Drive. Tindakan ini tidak dapat dibatalkan dari website.`))return;
+  const driveResult=await requestDriveDeleteAlbumFolder(String(yr.year),albumTitle);
+  if(!driveResult||driveResult.success!==true){toast('Folder Drive gagal dihapus. Data album tetap dipertahankan. '+(driveResult?.error||''));return}
+  const {error}=await sb.from('gallery_albums').delete().eq('id',row.id);
+  if(error){toast('Folder Drive sudah masuk Sampah, tetapi data album gagal dihapus dari Supabase: '+error.message);return}
+  toast('Album, foto terkait, dan folder Drive berhasil dihapus.');await renderModule(key);return
  }
  if(!confirm(`Hapus data “${summary(modules[key],row)}”? Tindakan ini tidak dapat dibatalkan.`))return;
  const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);
