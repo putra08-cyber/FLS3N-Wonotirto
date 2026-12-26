@@ -1485,3 +1485,16 @@
    object-position:center bottom!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Bertutur illustration further */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-storyteller{
+   left:54%!important;
+   width:25%!important;
+   height:63%!important;
+   bottom:0!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
