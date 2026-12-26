@@ -2255,3 +2255,27 @@
    right:auto!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Pantomim 2 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-pantomime{
+   left:36.5%!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Kriya 2 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-craft{
+   left:45.5%!important;
+   right:auto!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Menulis 4 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-writing{
+   left:56.5%!important;
+   right:auto!important;
+ }
+}
