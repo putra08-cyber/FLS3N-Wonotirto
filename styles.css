@@ -1336,3 +1336,10 @@
  .fls-parallax-scene .layer-candi{height:65%!important;width:23%!important;right:-3%!important;bottom:-5%!important;}
  .fls-parallax-scene img.layer-frame{inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;}
 }
+
+
+/* HERO DESKTOP: reduce overall vertical footprint further */
+@media (min-width:1101px){
+ .hero{height:clamp(470px,62vh,540px)!important;min-height:470px!important;max-height:540px!important;padding-top:20px!important;padding-bottom:20px!important;}
+ .hero-art.fls-parallax{height:68%!important;max-height:390px!important;}
+}
