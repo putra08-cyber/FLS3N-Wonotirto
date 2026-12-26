@@ -947,3 +947,15 @@
  .fls-parallax-scene .layer-storyteller{left:56.5%!important;width:25%!important;height:55%!important;bottom:0!important;z-index:6!important}
  .fls-parallax-scene .layer-writing{left:65%!important;width:24%!important;height:40%!important;right:auto!important;bottom:0!important;z-index:7!important}
 }
+
+
+/* HERO finishing adjustment — move the writing tableau further left into the group */
+@media(min-width:1100px){
+ .fls-parallax-scene .layer-writing{left:62%!important;width:27%!important;right:auto!important;bottom:0!important;object-position:center bottom!important;z-index:7!important}
+}
+@media(min-width:851px) and (max-width:1099px){
+ .fls-parallax-scene .layer-writing{left:60%!important;width:24%!important;right:auto!important;bottom:0!important;object-position:center bottom!important;z-index:7!important}
+}
+@media(max-width:850px){
+ .fls-parallax-scene .layer-writing{left:69%!important;right:auto!important}
+}
