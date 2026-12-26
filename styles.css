@@ -1656,3 +1656,15 @@
    transform-origin:center bottom!important;
  }
 }
+
+/* MOBILE ONLY: enlarge Bertutur by 5% and layer it behind Pantomim */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-storyteller{
+   transform:scale(1.05)!important;
+   transform-origin:center bottom!important;
+   z-index:2!important;
+ }
+ .fls-parallax-scene .layer-pantomime{
+   z-index:3!important;
+ }
+}
