@@ -800,3 +800,70 @@
  .fls-parallax-scene .parallax-layer{transition:none!important;transform:none!important}
  .hero-art .floating-note{animation:none!important}
 }
+
+
+/* HERO ART — spacing and natural scale correction from visual review */
+@media (min-width:1100px){
+  /* dancer: larger focal figure, cropped below waistline by hero edge */
+  .fls-parallax-scene .layer-dancer{
+    width:31%!important;height:88%!important;
+    left:34.5%!important;bottom:-12%!important;
+    object-fit:contain!important;object-position:center bottom!important;
+    z-index:3!important;
+  }
+  /* storyteller: enlarge to a natural human scale relative to the mime */
+  .fls-parallax-scene .layer-storyteller{
+    width:23.5%!important;height:61%!important;
+    left:63.5%!important;bottom:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+    z-index:5!important;
+  }
+  /* Separate craft tableau from storyteller; let each read as its own subject */
+  .fls-parallax-scene .layer-craft{
+    width:25%!important;height:49%!important;
+    left:76%!important;right:auto!important;bottom:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+    z-index:6!important;
+  }
+  .fls-parallax-scene .layer-writing{
+    width:17.5%!important;height:42%!important;
+    left:84%!important;right:auto!important;bottom:0!important;
+    object-fit:contain!important;object-position:center bottom!important;
+    z-index:7!important;
+  }
+  /* Clouds follow the upper mountain skyline, not the floating badge */
+  .fls-parallax-scene .layer-cloud-one{
+    width:16.5%!important;height:15%!important;
+    left:67%!important;top:8%!important;z-index:1!important;
+  }
+  .fls-parallax-scene .layer-cloud-two{
+    width:12.5%!important;height:12%!important;
+    right:5%!important;left:auto!important;top:17%!important;z-index:1!important;
+  }
+  .hero-art .note-one{top:24%!important;right:3%!important}
+}
+@media (min-width:851px) and (max-width:1099px){
+  .fls-parallax-scene .layer-dancer{width:31%!important;height:79%!important;left:32%!important;bottom:-10%!important}
+  .fls-parallax-scene .layer-storyteller{width:23%!important;height:53%!important;left:61%!important;bottom:0!important}
+  .fls-parallax-scene .layer-craft{width:25%!important;height:44%!important;left:75%!important;right:auto!important;bottom:0!important}
+  .fls-parallax-scene .layer-writing{width:18%!important;height:38%!important;left:83%!important;right:auto!important;bottom:0!important}
+  .fls-parallax-scene .layer-cloud-one{width:17%!important;height:14%!important;left:66%!important;top:8%!important}
+  .fls-parallax-scene .layer-cloud-two{width:13%!important;height:11%!important;right:4%!important;left:auto!important;top:17%!important}
+}
+@media(max-width:850px){
+  /* Mobile layout stays compact and does not crop important gestures */
+  .fls-parallax-scene .layer-dancer{width:36%!important;height:37%!important;left:2%!important;bottom:-3%!important}
+  .fls-parallax-scene .layer-storyteller{width:28%!important;height:29%!important;left:40%!important;bottom:0!important}
+  .fls-parallax-scene .layer-craft{width:31%!important;height:26%!important;left:61%!important;right:auto!important;bottom:0!important}
+  .fls-parallax-scene .layer-writing{width:24%!important;height:23%!important;left:76%!important;right:auto!important;bottom:0!important}
+  .fls-parallax-scene .layer-cloud-one{width:22%!important;height:11%!important;left:57%!important;top:48%!important}
+  .fls-parallax-scene .layer-cloud-two{width:17%!important;height:9%!important;right:2%!important;left:auto!important;top:54%!important}
+}
+@media(max-width:560px){
+  .fls-parallax-scene .layer-dancer{width:40%!important;height:31%!important;left:0!important;bottom:-2%!important}
+  .fls-parallax-scene .layer-storyteller{width:30%!important;height:24%!important;left:36%!important;bottom:0!important}
+  .fls-parallax-scene .layer-craft{width:33%!important;height:22%!important;left:57%!important;right:auto!important;bottom:0!important}
+  .fls-parallax-scene .layer-writing{width:25%!important;height:20%!important;left:75%!important;right:auto!important;bottom:0!important}
+  .fls-parallax-scene .layer-cloud-one{width:24%!important;height:9%!important;left:54%!important;top:50%!important}
+  .fls-parallax-scene .layer-cloud-two{width:18%!important;height:8%!important;right:0!important;left:auto!important;top:56%!important}
+}
