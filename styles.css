@@ -1991,3 +1991,13 @@
    bottom:-15%!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: enlarge Pantomim artwork by 20% and lower it 10% */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-pantomime{
+   transform:scale(1.2)!important;
+   transform-origin:center bottom!important;
+   bottom:-10%!important;
+ }
+}
