@@ -1677,3 +1677,12 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Kriya another 10% left and reduce another 10% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-craft{
+   transform:translateX(-20vw) scale(.765)!important;
+   transform-origin:center bottom!important;
+ }
+}
