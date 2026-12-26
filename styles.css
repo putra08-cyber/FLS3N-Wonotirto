@@ -1961,3 +1961,13 @@
  .fls-parallax-scene .layer-storyteller{z-index:2!important;}
  .fls-parallax-scene .layer-pantomime{z-index:3!important;}
 }
+
+
+/* MOBILE ONLY: reduce Pantomim by 10% and raise it by 5% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-pantomime{
+   transform:translateX(-10vw) scale(1.22958)!important;
+   transform-origin:center bottom!important;
+   bottom:-15%!important;
+ }
+}
