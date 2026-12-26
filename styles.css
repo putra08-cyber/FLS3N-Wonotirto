@@ -1248,3 +1248,14 @@
  .hero-art.fls-parallax{height:270px!important;margin-top:6px!important;margin-bottom:-10px!important}
  .fls-parallax-scene .layer-candi{width:29%!important;height:48%!important;right:-3%!important;bottom:0!important}
 }
+
+
+/* HERO MOBILE FIX: keep headline and copy visible above the parallax frame/scene stacking context */
+@media(max-width:1000px){
+ .hero-content{position:relative!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:100001!important;color:#fff!important;min-width:0!important}
+ .hero-content .eyebrow,.hero-content h1,.hero-content p,.hero-content .hero-actions,.hero-content .hero-meta{position:relative!important;z-index:100002!important;visibility:visible!important;opacity:1!important}
+ .hero-content h1{display:block!important;color:#fff!important}
+ .hero-content h1 em{color:var(--gold)!important}
+ .hero-content p{color:#d2dbe5!important}
+ .hero-art.fls-parallax{z-index:1!important}
+}
