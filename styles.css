@@ -1530,3 +1530,12 @@
    z-index:7!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: enlarge Menari illustration by 50% */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-dancer{
+   transform:scale(1.5)!important;
+   transform-origin:center bottom!important;
+ }
+}
