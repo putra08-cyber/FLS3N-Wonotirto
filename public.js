@@ -127,20 +127,28 @@ document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',
 async function init(){try{await getActiveYear();await Promise.all([loadProfilePage(),loadBranches(),loadSchedules(),loadCommittees(),loadDocuments(),loadAnnouncements(),loadWinners(),loadArchives(),loadGalleryAlbums()])}catch(e){console.error(e)}}
 init();
 
-/* Pronounced pointer + scroll parallax for FLS3N hero layers */
+/* Individually profiled pointer + scroll parallax for FLS3N hero layers */
 (function initFlsHeroParallax(){
  const hero=document.querySelector('.fls-parallax');
  if(!hero||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const layers=[...hero.querySelectorAll('[data-depth]')];
+ const profiles={
+  'layer-candi':      {x:-.55,y:.72,scroll:1.15},
+  'layer-dancer':     {x:1.00,y:.62,scroll:.62},
+  'layer-pantomime':  {x:-.42,y:1.00,scroll:1.05},
+  'layer-craft':      {x:.72,y:-.58,scroll:1.38}
+ };
  let pointerX=0,pointerY=0,scrollY=0,raf=0;
  const paint=()=>{
   raf=0;
   layers.forEach(layer=>{
    const depth=Math.max(0,Math.min(1,Number(layer.dataset.depth)||0));
-   layer.style.setProperty('--layer-x',(pointerX*68*depth).toFixed(2)+'px');
-   layer.style.setProperty('--layer-y',((pointerY*46*depth)+(scrollY*depth)).toFixed(2)+'px');
+   const cls=Object.keys(profiles).find(name=>layer.classList.contains(name));
+   const profile=profiles[cls]||{x:.35,y:.55,scroll:.75};
+   layer.style.setProperty('--layer-x',(pointerX*82*depth*profile.x).toFixed(2)+'px');
+   layer.style.setProperty('--layer-y',((pointerY*58*depth*profile.y)+(scrollY*depth*profile.scroll)).toFixed(2)+'px');
   });
-  hero.style.setProperty('--glow-shift',(scrollY*0.5).toFixed(2)+'px');
+  hero.style.setProperty('--glow-shift',(scrollY*.35).toFixed(2)+'px');
  };
  const schedule=()=>{if(!raf)raf=requestAnimationFrame(paint)};
  hero.addEventListener('pointermove',e=>{
@@ -154,7 +162,7 @@ init();
  const onScroll=()=>{
   const rect=hero.getBoundingClientRect();
   const offset=(rect.top+rect.height/2-window.innerHeight/2);
-  scrollY=Math.max(-72,Math.min(72,-offset*.12));
+  scrollY=Math.max(-78,Math.min(78,-offset*.13));
   schedule();
  };
  window.addEventListener('scroll',onScroll,{passive:true});
