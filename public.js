@@ -127,39 +127,32 @@ document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',
 async function init(){try{await getActiveYear();await Promise.all([loadProfilePage(),loadBranches(),loadSchedules(),loadCommittees(),loadDocuments(),loadAnnouncements(),loadWinners(),loadArchives(),loadGalleryAlbums()])}catch(e){console.error(e)}}
 init();
 
-/* Individually profiled pointer + scroll parallax for FLS3N hero layers */
+/* FLS3N hero motion choreography: keep the screenshot composition as the resting pose */
 (function initFlsHeroParallax(){
  const hero=document.querySelector('.fls-parallax');
  if(!hero||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const layers=[...hero.querySelectorAll('[data-depth]')];
+ const layers=[...hero.querySelectorAll('.parallax-layer[data-depth]')];
  const profiles={
-  // Setiap objek memiliki arah gerak berbeda saat pointer dan halaman bergerak.
-  'layer-candi':      {x:-.55,y:.72,scrollX:-.42,scrollY:1.15},
-  'layer-dancer':     {x:1.00,y:.62,scrollX:.68,scrollY:-.62},
-  'layer-pantomime':  {x:-.42,y:1.00,scrollX:-.85,scrollY:1.05},
-  'layer-craft':      {x:.72,y:-.58,scrollX:.95,scrollY:-1.38},
-  'layer-mountains':  {x:-.18,y:.22,scrollX:-.20,scrollY:.18},
-  'layer-ornaments':  {x:.28,y:-.16,scrollX:.32,scrollY:-.24}
+  'layer-candi':     {x:-.35,y:.45},
+  'layer-dancer':    {x:.72,y:.38},
+  'layer-pantomime': {x:-.58,y:.72},
+  'layer-craft':     {x:.48,y:-.32}
  };
- let pointerX=0,pointerY=0,scrollY=0,raf=0;
+ let pointerX=0,pointerY=0,scrollDrift=0,raf=0;
  const paint=()=>{
   raf=0;
   layers.forEach(layer=>{
    const depth=Math.max(0,Math.min(1,Number(layer.dataset.depth)||0));
-   const cls=Object.keys(profiles).find(name=>layer.classList.contains(name));
-   const profile=profiles[cls]||{x:.35,y:.55,scrollX:.18,scrollY:.75};
-   // Scroll menghasilkan perpindahan horizontal sekaligus vertikal, dengan arah
-   // berbeda untuk tiap objek; pointer tetap memberi respons multi-arah.
-   const moveX=(pointerX*82*depth*profile.x)+(scrollY*depth*(profile.scrollX||0));
-   const moveY=(pointerY*58*depth*profile.y)+(scrollY*depth*(profile.scrollY||0));
-   layer.style.setProperty('--layer-x',moveX.toFixed(2)+'px');
-   layer.style.setProperty('--layer-y',moveY.toFixed(2)+'px');
+   const profile=profiles[Object.keys(profiles).find(name=>layer.classList.contains(name))]||{x:.25,y:.25};
+   // Mouse movement is intentionally restrained: the artwork stays composed.
+   layer.style.setProperty('--layer-x',(pointerX*16*depth*profile.x).toFixed(2)+'px');
+   layer.style.setProperty('--layer-y',(pointerY*12*depth*profile.y).toFixed(2)+'px');
   });
-  hero.style.setProperty('--glow-shift',(scrollY*.35).toFixed(2)+'px');
-  hero.style.setProperty('--tilt-x',(-pointerY*5.5).toFixed(2)+'deg');
-  hero.style.setProperty('--tilt-y',(pointerX*7.5).toFixed(2)+'deg');
+  hero.style.setProperty('--tilt-x',(-pointerY*1.6).toFixed(2)+'deg');
+  hero.style.setProperty('--tilt-y',(pointerX*2.2).toFixed(2)+'deg');
   hero.style.setProperty('--spot-x',((pointerX+1)*50).toFixed(1)+'%');
   hero.style.setProperty('--spot-y',((pointerY+1)*50).toFixed(1)+'%');
+  hero.style.setProperty('--scroll-drift',scrollDrift.toFixed(2)+'px');
  };
  const schedule=()=>{if(!raf)raf=requestAnimationFrame(paint)};
  hero.addEventListener('pointermove',e=>{
@@ -172,8 +165,8 @@ init();
  hero.addEventListener('pointerleave',()=>{pointerX=0;pointerY=0;schedule()});
  const onScroll=()=>{
   const rect=hero.getBoundingClientRect();
-  const offset=(rect.top+rect.height/2-window.innerHeight/2);
-  scrollY=Math.max(-78,Math.min(78,-offset*.13));
+  // The whole tableau drifts only a few pixels while entering/leaving viewport.
+  scrollDrift=Math.max(-16,Math.min(16,-rect.top*.025));
   schedule();
  };
  window.addEventListener('scroll',onScroll,{passive:true});
