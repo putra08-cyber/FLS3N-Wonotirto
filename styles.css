@@ -1450,3 +1450,12 @@
    z-index:8!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: move writing artwork left close beside Kriya */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-writing{
+   left:64.5%!important;
+   right:auto!important;
+ }
+}
