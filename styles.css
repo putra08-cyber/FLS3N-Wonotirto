@@ -575,3 +575,66 @@
 .fls-parallax-scene .layer-mountains{opacity:.20!important;mix-blend-mode:screen;filter:drop-shadow(0 5px 10px rgba(0,0,0,.08))!important}
 @media(max-width:850px){.hero{background-image:linear-gradient(180deg,#14283f 0%,rgba(20,40,63,.95) 34%,rgba(20,40,63,.58) 58%,rgba(20,40,63,.12) 100%),url("public/images/parallax/00-hero-background.webp")!important;background-position:58% center!important}}
 @media(max-width:560px){.hero{background-image:linear-gradient(180deg,#14283f 0%,rgba(20,40,63,.96) 42%,rgba(20,40,63,.48) 68%,rgba(20,40,63,.10) 100%),url("public/images/parallax/00-hero-background.webp")!important;background-position:62% center!important}}
+
+
+/* FLS3N hero refinement — desktop composition */
+@media (min-width: 1100px){
+  .hero{
+    min-height: 620px!important;
+    height: clamp(600px, 39vw, 680px)!important;
+    padding: 58px clamp(28px, 5.5vw, 92px)!important;
+    background-position: 62% center!important;
+  }
+  .hero-content{
+    width: min(48%, 690px)!important;
+    max-width: 690px!important;
+  }
+  .hero h1{
+    font-size: clamp(44px, 4.15vw, 62px)!important;
+    line-height: 1.08!important;
+    letter-spacing: -.025em;
+    margin: 18px 0 20px!important;
+  }
+  .hero h1 em{
+    white-space: nowrap;
+  }
+  .hero p{
+    max-width: 470px!important;
+    line-height: 1.7;
+  }
+  .fls-parallax-scene .layer-candi{
+    width: 13%!important;
+    height: 53%!important;
+    right: 3.5%!important;
+    bottom: 9%!important;
+  }
+  .fls-parallax-scene .layer-dancer{
+    width: 26%!important;
+    height: 77%!important;
+    left: 36%!important;
+    bottom: 0!important;
+  }
+  .fls-parallax-scene .layer-pantomime{
+    width: 18.5%!important;
+    height: 51%!important;
+    left: 49%!important;
+    bottom: 0!important;
+  }
+  .fls-parallax-scene .layer-craft{
+    width: 24%!important;
+    height: 50%!important;
+    right: 7.5%!important;
+    bottom: 0!important;
+  }
+  .hero-art .note-one{
+    top: 17%!important;
+    right: 4.5%!important;
+  }
+  .hero-art .note-two{
+    left: 56%!important;
+    bottom: 9%!important;
+  }
+  .fls-parallax-scene .parallax-layer{
+    filter: drop-shadow(0 10px 16px rgba(0,0,0,.16))!important;
+  }
+}
