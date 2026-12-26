@@ -2314,3 +2314,11 @@
    transform:translateX(-50%)!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Cloud One left by 50% of viewport width */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-cloud-one{
+   transform:translateX(-50vw)!important;
+ }
+}
