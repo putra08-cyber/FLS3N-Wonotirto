@@ -1517,3 +1517,16 @@
    object-position:center bottom!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: move Kriya 5% left and layer it in front of Menulis */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-craft{
+   left:54%!important;
+   right:auto!important;
+   z-index:9!important;
+ }
+ .fls-parallax-scene .layer-writing{
+   z-index:7!important;
+ }
+}
