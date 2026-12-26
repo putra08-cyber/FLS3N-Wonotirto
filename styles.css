@@ -1036,3 +1036,11 @@
  .fls-parallax-scene .layer-craft{width:31%!important;height:20%!important;}
  .fls-parallax-scene .layer-writing{width:23%!important;height:18%!important;}
 }
+
+
+/* HERO: frame asset as the foremost overlay layer */
+.fls-parallax-scene .layer-frame{
+ position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:auto!important;
+ width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;
+ z-index:20!important;filter:none!important;pointer-events:none!important;
+}
