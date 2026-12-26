@@ -399,7 +399,7 @@ async function renderCertificateSettings(selectedYearId=currentYear){
  const form=$('certificate-settings-form');
  const certPanels=[...form.querySelectorAll(':scope > .panel')];
  const certTabGroups={
-  general:[0],logos:[1],design:[1],redaction:[0],signatures:[2],number:[3],preview:[]
+  general:[3],logos:[1],design:[1],redaction:[0],signatures:[2,4],number:[3],preview:[]
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
  const certPreview=$('certificate-preview');
