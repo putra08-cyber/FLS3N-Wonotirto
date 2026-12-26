@@ -1114,3 +1114,24 @@
  transform:none!important;
  z-index:999!important;
 }
+
+
+/* HERO FRAME VISIBILITY FIX — ensure the overlay renders above every tableau */
+.fls-parallax-scene img.layer-frame{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ object-fit:fill!important;
+ object-position:center center!important;
+ transform:translate3d(0,0,0)!important;
+ --layer-x:0px!important;
+ --layer-y:0px!important;
+ z-index:9999!important;
+ filter:none!important;
+ pointer-events:none!important;
+}
