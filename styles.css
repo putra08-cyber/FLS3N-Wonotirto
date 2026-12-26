@@ -1954,3 +1954,10 @@
    bottom:-20%!important;
  }
 }
+
+
+/* MOBILE HALF-SCREEN FOCUS: layer Bertutur behind Pantomim */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-storyteller{z-index:2!important;}
+ .fls-parallax-scene .layer-pantomime{z-index:3!important;}
+}
