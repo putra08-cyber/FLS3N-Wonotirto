@@ -2031,3 +2031,12 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: reduce Menari illustration by 10% from current size */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-dancer{
+   transform:scale(1.2808125)!important;
+   transform-origin:center bottom!important;
+ }
+}
