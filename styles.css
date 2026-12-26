@@ -414,3 +414,51 @@
 @media(max-width:600px){
   #gallery-albums .gallery-album-cover{aspect-ratio:4/3;}
 }
+
+
+/* FLS3N Gallery album cards: constrain oversized cover images and normalize thumbnails */
+#gallery-albums{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),340px))!important;
+  justify-content:start!important;
+  align-items:stretch!important;
+  gap:24px!important;
+}
+#gallery-albums .gallery-album-card{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:340px!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  border:1px solid #e7e3d8!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  box-shadow:0 8px 24px rgba(20,40,63,.07)!important;
+}
+#gallery-albums .gallery-album-cover{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+  min-height:0!important;
+  max-height:192px!important;
+  overflow:hidden!important;
+  border-radius:0!important;
+  background:#f5f3ed!important;
+}
+#gallery-albums .gallery-album-cover img{
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+#gallery-albums .gallery-album-info{padding:18px 20px 20px!important;}
+#gallery-albums .gallery-album-info h3{margin:0 0 9px!important;line-height:1.45!important;}
+#gallery-albums .gallery-album-info p{margin:0 0 14px!important;line-height:1.7!important;}
+@media(max-width:700px){
+  #gallery-albums{grid-template-columns:minmax(0,1fr)!important;gap:16px!important;}
+  #gallery-albums .gallery-album-card{max-width:100%!important;}
+  #gallery-albums .gallery-album-cover{max-height:none!important;aspect-ratio:16/9!important;}
+}
