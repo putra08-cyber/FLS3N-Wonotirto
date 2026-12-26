@@ -1641,3 +1641,10 @@
    margin-right:calc(50% - 50vw)!important;
  }
 }
+
+/* MOBILE ONLY: shift Menari illustration 10% of viewport to the left */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-dancer{
+   transform:translateX(-10vw)!important;
+ }
+}
