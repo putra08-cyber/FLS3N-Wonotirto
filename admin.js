@@ -399,17 +399,26 @@ async function renderCertificateSettings(selectedYearId=currentYear){
  const form=$('certificate-settings-form');
  const certPanels=[...form.querySelectorAll(':scope > .panel')];
  const certTabGroups={
-  general:[3],logos:[1],design:[1],redaction:[0],signatures:[2,4],number:[3],preview:[]
+  general:[3],logos:[1],design:[1],redaction:[0],signatures:[2,4],number:[3]
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
  const certPreview=$('certificate-preview');
+ const certGrid=document.createElement('div');certGrid.style.cssText='display:grid;grid-template-columns:minmax(320px,0.85fr) minmax(0,1.5fr);gap:16px;align-items:start';
+ const certLeft=document.createElement('div');certLeft.style.cssText='min-width:0';
+ const certRight=document.createElement('div');certRight.style.cssText='min-width:0;position:sticky;top:12px';
+ const certActions=form.querySelector('.modal-actions');
+ const certMessage=$('certificate-settings-message');
+ certPanels.forEach(panel=>certLeft.appendChild(panel));certLeft.appendChild(certActions);certLeft.appendChild(certMessage);
+ certPreview.hidden=false;certPreview.style.cssText='display:block;position:relative;box-sizing:border-box;width:100%;min-height:570px;margin:0;padding:22px;text-align:center;background:#fffdf8;border:8px solid #c7a15b;color:#14283f;overflow:hidden';
+ certPreview.querySelector('.eyebrow').textContent='PRATINJAU SERTIFIKAT • LANGSUNG';
+ certGrid.append(certLeft,certRight);certRight.appendChild(certPreview);$('certificate-designer-tabs').after(certGrid);
  function showCertificateTab(key){
   certPanels.forEach((panel,index)=>{panel.style.display=(certTabGroups[key]||[]).includes(index)?'':'none'});
-  certPreview.hidden=key!=='preview';
   certTabButtons.forEach(btn=>{const active=btn.dataset.certTab===key;btn.style.background=active?'#c7a15b':'transparent';btn.style.color=active?'#14283f':'#405267';btn.style.borderColor=active?'#c7a15b':'#d8dee5'});
-  if(key==='preview')renderCertificateDesignerPreview();
+  renderCertificateDesignerPreview();
  }
- certTabButtons.forEach(btn=>btn.onclick=()=>showCertificateTab(btn.dataset.certTab));
+ certTabButtons.forEach(btn=>btn.onclick=()=>showCertificateTab(btn.dataset.certTab==='preview'?'general':btn.dataset.certTab));
+
  function renderCertificateDesignerPreview(){
   const sample=form.elements.redaction.value.replace(/\\{\\{nama_peserta\\}\\}/g,'Nama Peserta Contoh').replace(/\\{\\{nama_sekolah\\}\\}/g,'UPT SD Negeri Wonotirto 01').replace(/\\{\\{cabang_lomba\\}\\}/g,'Mendongeng').replace(/\\{\\{peringkat\\}\\}/g,'Juara I').replace(/\\{\\{nama_kegiatan\\}\\}/g,yearRec.event_name||'FLS3N SD Kecamatan Wonotirto').replace(/\\{\\{tahun\\}\\}/g,String(yearRec.year));
   const bg=form.elements.background_url.value.trim();
@@ -417,6 +426,11 @@ async function renderCertificateSettings(selectedYearId=currentYear){
   certPreview.innerHTML='<div style="font-size:11px;letter-spacing:2px;margin-bottom:15px">'+(form.elements.logo_0.value?'<img src="'+esc(form.elements.logo_0.value)+'" style="max-width:70px;max-height:60px;object-fit:contain">':'')+'</div><h2 style="font:700 32px Georgia;margin:10px 0">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2><div style="font-weight:bold;margin-bottom:18px">'+esc(form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I'))+'</div><p>Diberikan kepada</p><h2 style="font:700 26px Georgia;margin:10px 0">Nama Peserta Contoh</h2><p style="white-space:pre-wrap;line-height:1.6">'+esc(sample)+'</p><div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+['left','center','right'].map((slot,i)=>{const id=form.elements['signatory_'+slot].value,p=committees.find(x=>x.id===id);return '<div style="flex:1;font-size:12px">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(p?.full_name||'________________')+'</strong><br>'+esc(p?.position||'')+'</div>'}).join('')+'</div>';
  }
  showCertificateTab('general');
+ form.addEventListener('input',renderCertificateDesignerPreview);
+ form.addEventListener('change',renderCertificateDesignerPreview);
+ window.addEventListener('resize',()=>{certGrid.style.gridTemplateColumns=window.innerWidth<900?'minmax(0,1fr)':'minmax(320px,0.85fr) minmax(0,1.5fr)'});
+ certGrid.style.gridTemplateColumns=window.innerWidth<900?'minmax(0,1fr)':'minmax(320px,0.85fr) minmax(0,1.5fr)';
+
  $('certificate-year-select').onchange=e=>renderCertificateSettings(e.target.value);
  const redactionField=form.elements.redaction;
  document.querySelectorAll('#certificate-token-puzzle [data-token]').forEach(chip=>{
