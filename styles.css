@@ -1719,3 +1719,16 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Bertutur 3% left and Candi another 5% right */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-storyteller{
+   transform:translateX(-3vw) scale(1.05)!important;
+   transform-origin:center bottom!important;
+ }
+ .fls-parallax-scene .layer-candi{
+   transform:translateX(10vw) scale(1.725)!important;
+   transform-origin:center bottom!important;
+ }
+}
