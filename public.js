@@ -127,49 +127,53 @@ document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',
 async function init(){try{await getActiveYear();await Promise.all([loadProfilePage(),loadBranches(),loadSchedules(),loadCommittees(),loadDocuments(),loadAnnouncements(),loadWinners(),loadArchives(),loadGalleryAlbums()])}catch(e){console.error(e)}}
 init();
 
-/* FLS3N hero motion choreography: keep the screenshot composition as the resting pose */
+/* FLS3N hero choreography: autonomous subtle idle motion + pointer response */
 (function initFlsHeroParallax(){
- const hero=document.querySelector('.fls-parallax');
- if(!hero||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const layers=[...hero.querySelectorAll('.parallax-layer[data-depth]')];
+ const art=document.querySelector('.fls-parallax');
+ const section=art?.closest('.hero');
+ if(!art||!section||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layers=[...art.querySelectorAll('.parallax-layer[data-depth]')];
  const profiles={
-  'layer-candi':     {x:-.35,y:.45},
-  'layer-dancer':    {x:.72,y:.38},
-  'layer-pantomime': {x:-.58,y:.72},
-  'layer-craft':     {x:.48,y:-.32}
+  'layer-candi':     {px:-.25,py:.30,ix:1.5,iy:2.2,speed:.55,phase:1.8},
+  'layer-dancer':    {px:.62,py:.40,ix:6.0,iy:4.5,speed:.72,phase:0},
+  'layer-pantomime': {px:-.48,py:.65,ix:2.0,iy:7.0,speed:.95,phase:1.2},
+  'layer-craft':     {px:.40,py:-.28,ix:4.2,iy:3.2,speed:.62,phase:2.4}
  };
- let pointerX=0,pointerY=0,scrollDrift=0,raf=0;
- const paint=()=>{
-  raf=0;
+ let pointerX=0,pointerY=0,scrollDrift=0,raf=0,startTime=performance.now();
+ const paint=now=>{
+  const t=(now-startTime)/1000;
   layers.forEach(layer=>{
    const depth=Math.max(0,Math.min(1,Number(layer.dataset.depth)||0));
-   const profile=profiles[Object.keys(profiles).find(name=>layer.classList.contains(name))]||{x:.25,y:.25};
-   // Mouse movement is intentionally restrained: the artwork stays composed.
-   layer.style.setProperty('--layer-x',(pointerX*16*depth*profile.x).toFixed(2)+'px');
-   layer.style.setProperty('--layer-y',(pointerY*12*depth*profile.y).toFixed(2)+'px');
+   const name=Object.keys(profiles).find(k=>layer.classList.contains(k));
+   const p=profiles[name]||{px:.25,py:.25,ix:2,iy:2,speed:.6,phase:0};
+   // Idle movement is gentle, organic and individualized; pointer adds a restrained nudge.
+   const idleX=Math.sin(t*p.speed+p.phase)*p.ix;
+   const idleY=Math.cos(t*p.speed*.82+p.phase)*p.iy;
+   const x=idleX+(pointerX*14*depth*p.px);
+   const y=idleY+(pointerY*11*depth*p.py);
+   layer.style.setProperty('--layer-x',x.toFixed(2)+'px');
+   layer.style.setProperty('--layer-y',y.toFixed(2)+'px');
   });
-  hero.style.setProperty('--tilt-x',(-pointerY*1.6).toFixed(2)+'deg');
-  hero.style.setProperty('--tilt-y',(pointerX*2.2).toFixed(2)+'deg');
-  hero.style.setProperty('--spot-x',((pointerX+1)*50).toFixed(1)+'%');
-  hero.style.setProperty('--spot-y',((pointerY+1)*50).toFixed(1)+'%');
-  hero.style.setProperty('--scroll-drift',scrollDrift.toFixed(2)+'px');
+  art.style.setProperty('--tilt-x',(-pointerY*1.2).toFixed(2)+'deg');
+  art.style.setProperty('--tilt-y',(pointerX*1.7).toFixed(2)+'deg');
+  art.style.setProperty('--spot-x',((pointerX+1)*50).toFixed(1)+'%');
+  art.style.setProperty('--spot-y',((pointerY+1)*50).toFixed(1)+'%');
+  art.style.setProperty('--scroll-drift',scrollDrift.toFixed(2)+'px');
+  raf=requestAnimationFrame(paint);
  };
- const schedule=()=>{if(!raf)raf=requestAnimationFrame(paint)};
- hero.addEventListener('pointermove',e=>{
-  const rect=hero.getBoundingClientRect();
+ section.addEventListener('pointermove',e=>{
+  const rect=section.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   pointerX=Math.max(-1,Math.min(1,((e.clientX-rect.left)/rect.width-.5)*2));
   pointerY=Math.max(-1,Math.min(1,((e.clientY-rect.top)/rect.height-.5)*2));
-  schedule();
  });
- hero.addEventListener('pointerleave',()=>{pointerX=0;pointerY=0;schedule()});
+ section.addEventListener('pointerleave',()=>{pointerX=0;pointerY=0});
  const onScroll=()=>{
-  const rect=hero.getBoundingClientRect();
-  // The whole tableau drifts only a few pixels while entering/leaving viewport.
-  scrollDrift=Math.max(-16,Math.min(16,-rect.top*.025));
-  schedule();
+  const rect=section.getBoundingClientRect();
+  scrollDrift=Math.max(-9,Math.min(9,-rect.top*.015));
  };
  window.addEventListener('scroll',onScroll,{passive:true});
  window.addEventListener('resize',onScroll,{passive:true});
  onScroll();
+ raf=requestAnimationFrame(paint);
 })();
