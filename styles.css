@@ -1926,3 +1926,11 @@
    left:30.5%!important;right:auto!important;top:5%!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Cloud Two another 2% left */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-two{
+   left:28.5%!important;right:auto!important;top:5%!important;
+ }
+}
