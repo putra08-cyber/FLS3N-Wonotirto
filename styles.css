@@ -2159,3 +2159,44 @@
    right:auto!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Candi 5 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-candi{
+   right:-8%!important;
+   left:auto!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Bertutur another 10% */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-storyteller{
+   left:54%!important;
+   width:30.25%!important;
+   height:76.23%!important;
+   bottom:0!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Menulis by 5% */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-writing{
+   left:62.5%!important;
+   width:26.25%!important;
+   height:39.9%!important;
+   right:auto!important;
+   bottom:0!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Cloud Two 15% to the left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-cloud-two{
+   transform:translateX(-15%)!important;
+ }
+}
