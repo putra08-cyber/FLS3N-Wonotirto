@@ -1078,3 +1078,15 @@
  filter:none!important;
  pointer-events:none!important;
 }
+
+
+/* HERO FRAME: zoom slightly so decorative border appears slimmer */
+.fls-parallax-scene .layer-frame{
+ inset:-5%!important;
+ width:110%!important;
+ height:110%!important;
+ object-fit:cover!important;
+ object-position:center center!important;
+ transform:none!important;
+ z-index:999!important;
+}
