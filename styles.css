@@ -1472,3 +1472,16 @@
    object-position:center bottom!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: slightly enlarge Pantomim illustration */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-pantomime{
+   left:38.5%!important;
+   width:23%!important;
+   height:56%!important;
+   bottom:0!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
