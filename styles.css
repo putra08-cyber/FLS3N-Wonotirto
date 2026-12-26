@@ -1135,3 +1135,17 @@
  filter:none!important;
  pointer-events:none!important;
 }
+
+
+/* HERO FRAME: reduce overlay scale slightly while keeping it centered in the hero */
+.fls-parallax-scene img.layer-frame{
+ inset:2%!important;
+ width:96%!important;
+ height:96%!important;
+ object-fit:fill!important;
+ object-position:center center!important;
+ transform:none!important;
+ --layer-x:0px!important;
+ --layer-y:0px!important;
+ z-index:9999!important;
+}
