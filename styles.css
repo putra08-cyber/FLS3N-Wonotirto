@@ -1149,3 +1149,27 @@
  --layer-y:0px!important;
  z-index:9999!important;
 }
+
+
+/* HERO FRAME: background-like full scene sizing, placed above all hero artwork */
+.fls-parallax-scene img.layer-frame{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ max-height:none!important;
+ object-fit:fill!important;
+ object-position:center center!important;
+ margin:0!important;
+ padding:0!important;
+ transform:none!important;
+ --layer-x:0px!important;
+ --layer-y:0px!important;
+ z-index:99999!important;
+ opacity:1!important;
+ visibility:visible!important;
+ display:block!important;
+ filter:none!important;
+ pointer-events:none!important;
+}
