@@ -1360,3 +1360,16 @@
  .hero-content{position:relative!important;z-index:100!important;align-self:center!important;}
  .fls-parallax-scene img.layer-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important;}
 }
+
+
+/* HERO DESKTOP: make background artwork and decorative frame reach hero top/bottom edges */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-hero-background{
+   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+   object-fit:cover!important;object-position:center center!important;
+ }
+ .fls-parallax-scene img.layer-frame{
+   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+   object-fit:cover!important;object-position:center center!important;
+ }
+}
