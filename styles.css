@@ -1173,3 +1173,19 @@
  filter:none!important;
  pointer-events:none!important;
 }
+
+
+/* HERO FRAME: compensate for slight transparent margin in the frame asset so it reaches the hero edges */
+.fls-parallax-scene img.layer-frame{
+ inset:-2%!important;
+ width:104%!important;
+ height:104%!important;
+ max-width:none!important;
+ max-height:none!important;
+ object-fit:fill!important;
+ object-position:center!important;
+ transform:none!important;
+ --layer-x:0px!important;
+ --layer-y:0px!important;
+ z-index:99999!important;
+}
