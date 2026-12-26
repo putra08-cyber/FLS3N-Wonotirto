@@ -1189,3 +1189,9 @@
  --layer-y:0px!important;
  z-index:99999!important;
 }
+
+
+/* HERO tuning: enlarge the temple and anchor it lower so it no longer appears to float */
+@media(min-width:851px){.fls-parallax-scene .layer-candi{width:20%!important;height:64%!important;right:1%!important;bottom:0!important;object-fit:contain!important}}
+@media(max-width:850px){.fls-parallax-scene .layer-candi{width:22%!important;height:42%!important;right:1%!important;bottom:8%!important}}
+@media(max-width:560px){.fls-parallax-scene .layer-candi{width:24%!important;height:32%!important;right:0!important;bottom:13%!important}}
