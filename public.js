@@ -134,10 +134,15 @@ init();
  if(!art||!section||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const layers=[...art.querySelectorAll('.parallax-layer[data-depth]')];
  const profiles={
-  'layer-candi':     {px:-.25,py:.30,ix:1.5,iy:2.2,speed:.55,phase:1.8},
-  'layer-dancer':    {px:.62,py:.40,ix:6.0,iy:4.5,speed:.72,phase:0},
-  'layer-pantomime': {px:-.48,py:.65,ix:2.0,iy:7.0,speed:.95,phase:1.2},
-  'layer-craft':     {px:.40,py:-.28,ix:4.2,iy:3.2,speed:.62,phase:2.4}
+  'layer-hero-background':{px:.10,py:.08,ix:1.0,iy:.7,speed:.16,phase:.4},
+  'layer-cloud-one':      {px:.42,py:-.18,ix:3.8,iy:1.4,speed:.28,phase:1.2},
+  'layer-cloud-two':      {px:-.34,py:.22,ix:3.2,iy:1.6,speed:.24,phase:2.1},
+  'layer-candi':          {px:-.30,py:.34,ix:1.8,iy:2.4,speed:.48,phase:1.8},
+  'layer-dancer':         {px:.62,py:.42,ix:4.4,iy:3.2,speed:.36,phase:0},
+  'layer-pantomime':      {px:-.48,py:.62,ix:2.6,iy:3.8,speed:.52,phase:1.2},
+  'layer-storyteller':    {px:.34,py:-.44,ix:2.8,iy:2.6,speed:.42,phase:2.4},
+  'layer-craft':          {px:.44,py:-.28,ix:3.4,iy:2.8,speed:.32,phase:2.8},
+  'layer-writing':        {px:-.40,py:.26,ix:2.3,iy:2.1,speed:.44,phase:3.3}
  };
  let pointerX=0,pointerY=0,scrollDrift=0,raf=0,startTime=performance.now();
  const paint=now=>{
