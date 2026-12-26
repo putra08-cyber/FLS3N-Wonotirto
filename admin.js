@@ -30,7 +30,7 @@ const {data:profile,error}=await sb.from('user_profiles').select('full_name,role
 if(error||!profile||profile.role!=='admin'||!profile.active){await sb.auth.signOut();$('login-panel').hidden=false;$('dashboard-panel').hidden=true; $('login-message').textContent='Akun tidak memiliki role Admin aktif.';return}
 currentUser=session.user;$('admin-user').textContent=(profile.full_name||session.user.email)+' · '+profile.role;$('login-panel').hidden=true;$('dashboard-panel').hidden=false;await loadYears();showModule('dashboard');if(sessionStorage.getItem('fls3n_document_form_draft')&&!sessionStorage.getItem('fls3n_document_draft_restored')){sessionStorage.setItem('fls3n_document_draft_restored','1');setTimeout(()=>openForm('documents',null),250)}}
 async function loadYears(){const {data}=await sb.from('event_years').select('id,year,event_name').order('year',{ascending:false});currentYear=data?.find(x=>x.year===2027)?.id||data?.[0]?.id||null}
-function showModule(key){currentModule=key;document.querySelectorAll('.admin-nav').forEach(b=>b.classList.toggle('active',b.dataset.module===key));if(key==='dashboard'){renderDashboard();return}renderModule(key)}
+function showModule(key){currentModule=key;document.querySelectorAll('.admin-nav').forEach(b=>b.classList.toggle('active',b.dataset.module===key));if(key==='dashboard'){renderDashboard();return}if(key==='certificate_settings'){renderCertificateSettings();return}renderModule(key)}
 async function renderDashboard(){const sets=[['Cabang Lomba','branches'],['Jadwal','schedules'],['Pendaftaran','registrations'],['Peserta','participants'],['Pengumuman','announcements'],['Dokumen','documents'],['Pemenang','winners'],['Sekolah','schools']];let html=`<div class="workspace-heading"><div><span class="eyebrow">RINGKASAN</span><h2>Dashboard</h2><p>Ikhtisar basis data kegiatan.</p></div></div><div class="admin-stats">`;for(const [label,table] of sets){const q=await sb.from(table).select('*',{count:'exact',head:true});html+=`<div class="admin-stat"><span>${label}</span><strong>${q.error?'—':q.count??0}</strong></div>`}html+='</div><div class="panel admin-welcome"><h3>Selamat datang di Panel FLS3N</h3><p>Pilih menu di sebelah kiri untuk mengelola data. Perubahan tersimpan langsung ke Supabase.</p></div>';$('admin-content').innerHTML=html}
 async function renderModule(key){const m=modules[key];if(!m)return;if(m.fields.some(f=>f[0]==='event_year_id')){const {data:years}=await sb.from('event_years').select('id,year,event_name');eventYearLabels=Object.fromEntries((years||[]).map(y=>[y.id,`${y.year} — ${y.event_name}`]));}let query=sb.from(m.table).select('*');if(m.table!=='event_years'&&m.table!=='user_profiles'&&m.table!=='activity_logs'&&currentYear)query=query.eq('event_year_id',currentYear);query=query.order(m.table==='activity_logs'?'created_at':m.table==='event_years'?'year':'created_at',{ascending:false}).limit(250);const {data,error}=await query;records=data||[];displayLabels={};
 if(key==='registrations'){
@@ -330,3 +330,76 @@ $('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();await checkSession()});
 document.querySelectorAll('.admin-nav').forEach(b=>b.addEventListener('click',()=>showModule(b.dataset.module)));
 sb.auth.onAuthStateChange(()=>setTimeout(checkSession,0));checkSession();
+
+
+/* FLS3N certificate settings: event identity and participant/winner data are sourced automatically. */
+async function renderCertificateSettings(){
+ const yearId=currentYear;
+ const {data:yearRec,error:yearError}=await sb.from('event_years').select('id,year,event_name,theme').eq('id',yearId).maybeSingle();
+ if(yearError||!yearRec){$('admin-content').innerHTML='<div class="panel error-box">Data tahun kegiatan belum tersedia.</div>';return}
+ const [{data:committeeRows,error:committeeError},{data:settingRows,error:settingError}]=await Promise.all([
+  sb.from('committees').select('id,full_name,position,section,photo_url,visible').eq('event_year_id',yearId).order('sort_order',{ascending:true}),
+  sb.from('site_settings').select('id,setting_value').eq('event_year_id',yearId).eq('setting_key','certificate_settings').limit(1)
+ ]);
+ if(committeeError||settingError){$('admin-content').innerHTML='<div class="panel error-box">Pengaturan sertifikat gagal dimuat: '+esc(committeeError?.message||settingError?.message||'Periksa izin database.')+'</div>';return}
+ const saved=settingRows?.[0]?.setting_value||{};
+ const logos=Array.isArray(saved.logos)?saved.logos:[];
+ const committees=(committeeRows||[]).filter(p=>p.visible!==false);
+ const chosen=committees.find(p=>p.id===saved.signatory_id);
+ const redaction=saved.redaction||'Diberikan kepada {{nama_peserta}} dari {{nama_sekolah}} atas prestasinya sebagai {{peringkat}} pada cabang lomba {{cabang_lomba}} dalam kegiatan {{nama_kegiatan}} Tahun {{tahun}}.';
+ const logoFields=[0,1,2,3].map(i=>'<label>Logo '+(i+1)+' — URL gambar<input name="logo_'+i+'" type="url" placeholder="https://…" value="'+esc(logos[i]||'')+'"><small class="field-help">Kosongkan jika logo ini tidak digunakan.</small></label>').join('');
+ $('admin-content').innerHTML=`
+ <div class="workspace-heading"><div><span class="eyebrow">DOKUMEN & SERTIFIKAT</span><h2>Pengaturan Sertifikat</h2><p>Identitas kegiatan dan data panitia terisi otomatis. Atur hanya redaksi serta aset visual yang diperlukan.</p></div></div>
+ <div class="panel" style="margin-bottom:16px">
+  <span class="eyebrow">IDENTITAS OTOMATIS</span><h3 style="margin:8px 0;color:var(--navy);font:600 21px 'Playfair Display'">${esc(yearRec.event_name||'FLS3N SD Kecamatan Wonotirto')}</h3>
+  <p style="margin:5px 0;color:var(--muted);font-size:13px">Tahun: <strong>${esc(yearRec.year)}</strong> · Tema: <strong>${esc(yearRec.theme||'Tema belum diisi pada data Tahun Kegiatan')}</strong></p>
+  <p style="margin:5px 0;color:var(--muted);font-size:12px">Nama kegiatan, tahun, dan tema mengambil data Tahun Kegiatan; penandatangan dipilih dari data Panitia.</p>
+ </div>
+ <form id="certificate-settings-form">
+  <div class="panel" style="margin-bottom:16px"><span class="eyebrow">REDAKSI</span><h3 style="margin:7px 0 12px;color:var(--navy)">Isi Sertifikat</h3>
+   <label style="display:grid;gap:7px;font-size:12px;font-weight:700;color:#405267">Redaksi sertifikat<textarea name="redaction" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:12px;font:13px 'DM Sans';line-height:1.6">${esc(redaction)}</textarea></label>
+   <small class="field-help">Variabel yang tersedia: {{nama_peserta}}, {{nama_sekolah}}, {{cabang_lomba}}, {{peringkat}}, {{nama_kegiatan}}, {{tahun}}. Nilai peserta dan pemenang akan diisi otomatis saat sertifikat dibuat.</small>
+  </div>
+  <div class="panel" style="margin-bottom:16px"><span class="eyebrow">ASET VISUAL</span><h3 style="margin:7px 0 12px;color:var(--navy)">Background & Logo</h3>
+   <label style="display:grid;gap:7px;margin-bottom:14px;font-size:12px;font-weight:700;color:#405267">URL Background sertifikat<input name="background_url" type="url" placeholder="https://…" value="${esc(saved.background_url||'')}" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"></label>
+   <div class="record-form">${logoFields}</div>
+   <small class="field-help">Logo dapat berjumlah 0–4. Masukkan URL gambar yang dapat diakses publik; logo kosong tidak akan digunakan.</small>
+  </div>
+  <div class="panel" style="margin-bottom:16px"><span class="eyebrow">PENANDATANGAN</span><h3 style="margin:7px 0 12px;color:var(--navy)">Data dari Panitia</h3>
+   <label style="display:grid;gap:7px;font-size:12px;font-weight:700;color:#405267">Pilih penandatangan<select name="signatory_id" style="width:100%;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"><option value="">— Pilih dari data Panitia —</option>${committees.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===saved.signatory_id?'selected':'')+'>'+esc(p.full_name)+' — '+esc(p.position)+(p.section?' ('+esc(p.section)+')':'')+'</option>').join('')}</select></label>
+   <div id="certificate-signatory-summary" style="margin-top:10px;padding:12px;border-radius:9px;background:#f5f3ed;color:#405267;font-size:12px">${chosen?'<strong>'+esc(chosen.full_name)+'</strong><br>'+esc(chosen.position)+(chosen.section?'<br>'+esc(chosen.section):''):'Pilih penandatangan untuk menampilkan nama dan jabatan otomatis.'}</div>
+   <label style="display:grid;gap:7px;margin-top:14px;font-size:12px;font-weight:700;color:#405267">URL gambar tanda tangan (opsional)<input name="signature_url" type="url" placeholder="https://…" value="${esc(saved.signature_url||'')}" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"></label>
+   <label style="display:grid;gap:7px;margin-top:14px;font-size:12px;font-weight:700;color:#405267">URL gambar stempel (opsional)<input name="stamp_url" type="url" placeholder="https://…" value="${esc(saved.stamp_url||'')}" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"></label>
+   <small class="field-help">Nama dan jabatan ditarik otomatis dari menu Panitia. URL gambar tanda tangan/stempel hanya diisi jika aset gambarnya tersedia.</small>
+  </div>
+  <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="btn outline" id="certificate-preview-btn">Preview Redaksi</button><button type="submit" class="btn gold">Simpan Pengaturan</button></div>
+  <div id="certificate-settings-message" role="status" style="margin-top:12px;color:var(--muted);font-size:12px"></div>
+  <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
+ </form>`;
+ const form=$('certificate-settings-form');
+ form.elements.signatory_id.addEventListener('change',()=>{
+  const person=committees.find(p=>p.id===form.elements.signatory_id.value);
+  $('certificate-signatory-summary').innerHTML=person?'<strong>'+esc(person.full_name)+'</strong><br>'+esc(person.position)+(person.section?'<br>'+esc(person.section):''):'Pilih penandatangan untuk menampilkan nama dan jabatan otomatis.';
+ });
+ $('certificate-preview-btn').onclick=()=>{
+  const sample=form.elements.redaction.value.replace(/\{\{nama_peserta\}\}/g,'Nama Peserta Contoh').replace(/\{\{nama_sekolah\}\}/g,'UPT SD Negeri Wonotirto 01').replace(/\{\{cabang_lomba\}\}/g,'Mendongeng').replace(/\{\{peringkat\}\}/g,'Juara I').replace(/\{\{nama_kegiatan\}\}/g,yearRec.event_name||'FLS3N SD Kecamatan Wonotirto').replace(/\{\{tahun\}\}/g,String(yearRec.year));
+  const person=committees.find(p=>p.id===form.elements.signatory_id.value);
+  $('certificate-preview-text').textContent=sample;
+  $('certificate-preview-signature').innerHTML=person?esc(person.position)+'<br><br><strong>'+esc(person.full_name)+'</strong>':'Penandatangan belum dipilih';
+  $('certificate-preview').hidden=false;
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const person=committees.find(p=>p.id===form.elements.signatory_id.value);
+  const payload={background_url:form.elements.background_url.value.trim()||null,logos:[0,1,2,3].map(i=>form.elements['logo_'+i].value.trim()).filter(Boolean),redaction:form.elements.redaction.value.trim(),signatory_id:person?.id||null,signatory_name:person?.full_name||null,signatory_position:person?.position||null,signatory_section:person?.section||null,signatory_photo_url:person?.photo_url||null,signature_url:form.elements.signature_url.value.trim()||null,stamp_url:form.elements.stamp_url.value.trim()||null};
+  showAdminLoading('Menyimpan pengaturan sertifikat…');
+  try{
+   let result;
+   if(settingRows?.[0]?.id)result=await sb.from('site_settings').update({setting_value:payload}).eq('id',settingRows[0].id);
+   else result=await sb.from('site_settings').insert({event_year_id:yearId,setting_key:'certificate_settings',setting_value:payload});
+   if(result.error){$('certificate-settings-message').textContent='Gagal menyimpan: '+result.error.message;return}
+   $('certificate-settings-message').textContent='Pengaturan sertifikat berhasil disimpan.';
+   toast('Pengaturan sertifikat tersimpan.');
+  }finally{hideAdminLoading()}
+ };
+}
