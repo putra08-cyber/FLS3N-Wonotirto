@@ -2096,3 +2096,24 @@
    right:auto!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: lower Pantomim by 5 percentage points */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-pantomime{
+   bottom:-5%!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Candi illustration by 20% */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-candi{
+   width:27.6%!important;
+   height:78%!important;
+   right:-3%!important;
+   left:auto!important;
+   bottom:-5%!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
