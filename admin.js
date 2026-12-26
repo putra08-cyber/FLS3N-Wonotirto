@@ -368,7 +368,7 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
   </div>
   <div class="panel" style="margin-bottom:16px"><span class="eyebrow">KOP SERTIFIKAT</span><h3 style="margin:7px 0 12px;color:var(--navy)">Pengaturan Kop Sertifikat</h3>
 <section style="margin:10px 0 14px;padding:14px;border:1px solid #d8dee5;border-radius:12px;background:#fff">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><strong style="color:#14283f;font-size:14px">Pengaturan Kop Sertifikat</strong><span style="font-size:10px;color:#667085;background:#f5f3ed;padding:4px 8px;border-radius:12px">5 BARIS</span></div>
+<div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:6px"><span style="font-size:10px;color:#667085;background:#f5f3ed;padding:4px 8px;border-radius:12px">5 BARIS</span></div>
 <p style="font-size:12px;color:#667085;margin:0 0 12px">Atur teks, ukuran font, Bold, dan Italic. Baris kosong otomatis tidak ditampilkan.</p>
 <div style="display:grid;gap:0">${kopLineFields}</div>
 <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e6e8ec"><strong style="font-size:13px;color:#14283f">Pengaturan Garis Kop</strong>
