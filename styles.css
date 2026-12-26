@@ -2279,3 +2279,11 @@
    right:auto!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: lower Bertutur illustration by 5 percentage points */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-storyteller{
+   bottom:-5%!important;
+ }
+}
