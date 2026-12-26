@@ -182,3 +182,15 @@ init();
  onScroll();
  raf=requestAnimationFrame(paint);
 })();
+
+/* MOBILE HERO: randomize each artwork's floating rhythm independently on every page load */
+(function randomizeMobileHeroFloat(){
+ if(!window.matchMedia('(max-width:560px) and (prefers-reduced-motion:no-preference)').matches)return;
+ const layers=[...document.querySelectorAll('.fls-parallax-scene .parallax-layer:not(.layer-hero-background):not(.layer-frame)')];
+ layers.forEach(layer=>{
+  const duration=(3.1+Math.random()*4.2).toFixed(2);
+  const delay=(-Math.random()*Number(duration)).toFixed(2);
+  layer.style.setProperty('animation-duration',duration+'s','important');
+  layer.style.setProperty('animation-delay',delay+'s','important');
+ });
+})();
