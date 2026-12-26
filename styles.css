@@ -1044,3 +1044,19 @@
  width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;
  z-index:20!important;filter:none!important;pointer-events:none!important;
 }
+
+
+/* HERO FRAME: stretch the decorative overlay edge-to-edge across the entire hero scene */
+.fls-parallax-scene .layer-frame{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ margin:0!important;
+ object-fit:fill!important;
+ object-position:center center!important;
+ transform:none!important;
+ z-index:99!important;
+ filter:none!important;
+ pointer-events:none!important;
+}
