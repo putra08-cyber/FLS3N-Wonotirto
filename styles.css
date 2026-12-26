@@ -1668,3 +1668,12 @@
    z-index:3!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Kriya illustration 10% left and reduce its size by 15% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-craft{
+   transform:translateX(-10vw) scale(.85)!important;
+   transform-origin:center bottom!important;
+ }
+}
