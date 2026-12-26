@@ -1498,3 +1498,9 @@
    object-position:center bottom!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: hide decorative frame overlay */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene img.layer-frame{display:none!important;}
+}
