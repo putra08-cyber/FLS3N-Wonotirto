@@ -930,3 +930,20 @@
  .fls-parallax-scene .layer-craft{width:29%!important;height:45%!important;left:57%!important;right:auto!important;bottom:0!important}
  .fls-parallax-scene .layer-writing{width:24%!important;height:40%!important;left:66%!important;right:auto!important;bottom:0!important}
 }
+
+
+/* HERO foreground arrangement correction — order left to right: dancer, mime, craft, storyteller, writing */
+@media(min-width:1100px){
+ .fls-parallax-scene .layer-dancer{left:26.5%!important;width:35%!important;height:91%!important;bottom:-13%!important;z-index:3!important}
+ .fls-parallax-scene .layer-pantomime{left:39.5%!important;width:25%!important;height:58%!important;bottom:0!important;z-index:4!important}
+ .fls-parallax-scene .layer-craft{left:48.5%!important;width:31%!important;height:51%!important;right:auto!important;bottom:0!important;z-index:5!important}
+ .fls-parallax-scene .layer-storyteller{left:58.5%!important;width:26%!important;height:62%!important;bottom:0!important;z-index:6!important}
+ .fls-parallax-scene .layer-writing{left:67%!important;width:27%!important;height:45%!important;right:auto!important;bottom:0!important;z-index:7!important}
+}
+@media(min-width:851px) and (max-width:1099px){
+ .fls-parallax-scene .layer-dancer{left:24.5%!important;width:34%!important;height:84%!important;bottom:-12%!important;z-index:3!important}
+ .fls-parallax-scene .layer-pantomime{left:37.5%!important;width:24%!important;height:53%!important;bottom:0!important;z-index:4!important}
+ .fls-parallax-scene .layer-craft{left:46.5%!important;width:29%!important;height:45%!important;right:auto!important;bottom:0!important;z-index:5!important}
+ .fls-parallax-scene .layer-storyteller{left:56.5%!important;width:25%!important;height:55%!important;bottom:0!important;z-index:6!important}
+ .fls-parallax-scene .layer-writing{left:65%!important;width:24%!important;height:40%!important;right:auto!important;bottom:0!important;z-index:7!important}
+}
