@@ -507,3 +507,47 @@
  .fls-parallax-scene .layer-craft{width:50%;height:50%;right:-3%}
 }
 @media(prefers-reduced-motion:reduce){.fls-parallax-scene .parallax-layer{transition:none;transform:none}}
+
+/* Hero artwork expanded to full-bleed cover composition */
+.hero{position:relative;min-height:610px;grid-template-columns:1fr;isolation:isolate;padding:70px clamp(20px,8vw,110px);overflow:hidden}
+.hero-content{position:relative;z-index:4;width:min(52%,650px);max-width:650px}
+.hero-art.fls-parallax{position:absolute;inset:0;width:100%;height:100%;min-height:0;z-index:1;pointer-events:none;perspective:1000px}
+.hero-art-glow{display:none}
+.fls-parallax-scene{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.fls-parallax-scene .parallax-layer{filter:drop-shadow(0 8px 14px rgba(0,0,0,.12))}
+.fls-parallax-scene .layer-mountains{width:100%;height:100%;inset:0;object-fit:cover;object-position:center center;z-index:1;opacity:1}
+.fls-parallax-scene .layer-candi{width:20%;height:62%;object-fit:contain;right:3%;bottom:3%;z-index:2}
+.fls-parallax-scene .layer-dancer{width:34%;height:88%;object-fit:contain;left:28%;bottom:0;z-index:3}
+.fls-parallax-scene .layer-pantomime{width:23%;height:62%;object-fit:contain;left:43%;bottom:0;z-index:4}
+.fls-parallax-scene .layer-storyteller{width:27%;height:66%;object-fit:contain;left:55%;bottom:0;z-index:5}
+.fls-parallax-scene .layer-craft{width:31%;height:58%;object-fit:contain;right:9%;bottom:0;z-index:6}
+.hero-art .floating-note{pointer-events:auto}
+.hero-art .note-one{top:22%;right:5%;z-index:7}
+.hero-art .note-two{bottom:12%;left:58%;z-index:7}
+@media(max-width:850px){
+ .hero{min-height:620px;padding:54px 28px 32px;display:block}
+ .hero-content{width:min(76%,600px);z-index:5}
+ .hero-art.fls-parallax{height:100%;min-height:0}
+ .fls-parallax-scene .layer-mountains{object-position:58% center}
+ .fls-parallax-scene .layer-dancer{width:45%;height:68%;left:18%;bottom:0}
+ .fls-parallax-scene .layer-pantomime{width:30%;height:48%;left:35%;bottom:0}
+ .fls-parallax-scene .layer-storyteller{width:34%;height:50%;left:49%;bottom:0}
+ .fls-parallax-scene .layer-craft{width:38%;height:44%;right:3%;bottom:0}
+ .fls-parallax-scene .layer-candi{width:24%;height:48%;right:0;bottom:8%}
+ .hero-art .note-one{top:15%;right:3%}
+ .hero-art .note-two{left:52%;bottom:7%}
+}
+@media(max-width:560px){
+ .hero{min-height:650px;padding:38px 20px 26px}
+ .hero-content{width:100%;max-width:100%}
+ .hero h1{font-size:clamp(36px,10vw,48px);text-shadow:0 2px 12px rgba(20,40,63,.28)}
+ .hero p{max-width:90%}
+ .fls-parallax-scene .layer-mountains{object-position:62% center;opacity:.62}
+ .fls-parallax-scene .layer-dancer{width:58%;height:46%;left:3%;bottom:0}
+ .fls-parallax-scene .layer-pantomime{width:39%;height:34%;left:23%;bottom:0}
+ .fls-parallax-scene .layer-storyteller{width:42%;height:36%;left:42%;bottom:0}
+ .fls-parallax-scene .layer-craft{width:46%;height:32%;right:0;bottom:0}
+ .fls-parallax-scene .layer-candi{width:28%;height:34%;right:0;bottom:20%}
+ .hero-art .note-one{top:10%;right:2%;font-size:9px}
+ .hero-art .note-two{left:4%;bottom:3%;font-size:9px}
+}
