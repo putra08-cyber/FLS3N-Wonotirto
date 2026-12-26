@@ -688,3 +688,115 @@
  .hero-art.fls-parallax,.fls-parallax-scene{transition:none!important;transform:none!important}
  .hero-art.fls-parallax:after{display:none}
 }
+
+
+/* FLS3N HERO — unified full-art parallax composition (assets 00–08) */
+.hero{
+  position:relative!important;
+  min-height:clamp(560px,43vw,690px)!important;
+  height:clamp(560px,43vw,690px)!important;
+  padding:64px clamp(24px,7vw,100px)!important;
+  display:block!important;
+  overflow:hidden!important;
+  isolation:isolate;
+  background:var(--navy)!important;
+}
+.hero-content{
+  position:relative!important;
+  z-index:10!important;
+  width:min(43%,590px)!important;
+  max-width:590px!important;
+  align-self:center;
+}
+.hero-art.fls-parallax{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  z-index:1!important;display:block!important;
+  overflow:hidden!important;pointer-events:none!important;perspective:1000px!important;
+}
+.hero-art-glow{display:none!important}
+.fls-parallax-scene{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;transform:none!important;
+}
+.fls-parallax-scene .parallax-layer{
+  position:absolute!important;display:block!important;
+  object-fit:contain!important;object-position:center!important;
+  max-width:none!important;height:auto!important;
+  pointer-events:none!important;user-select:none!important;
+  transform:translate3d(var(--layer-x,0px),var(--layer-y,0px),0)!important;
+  will-change:transform;transition:transform .12s linear!important;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.12))!important;
+}
+/* Scenic base: full panorama kept within hero canvas */
+.fls-parallax-scene .layer-hero-background{
+  inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center center!important;
+  z-index:0!important;filter:none!important;opacity:1!important;
+}
+/* Foreground performers and cultural elements, arranged as one visual stage */
+.fls-parallax-scene .layer-candi{
+  width:14%!important;height:48%!important;right:1.5%!important;bottom:7%!important;z-index:2!important;
+}
+.fls-parallax-scene .layer-dancer{
+  width:29%!important;height:74%!important;left:32%!important;bottom:-1%!important;z-index:3!important;
+}
+.fls-parallax-scene .layer-pantomime{
+  width:18%!important;height:51%!important;left:48%!important;bottom:0!important;z-index:4!important;
+}
+.fls-parallax-scene .layer-storyteller{
+  width:20%!important;height:49%!important;left:61%!important;bottom:0!important;z-index:5!important;
+}
+.fls-parallax-scene .layer-craft{
+  width:25%!important;height:45%!important;left:70%!important;bottom:0!important;z-index:6!important;
+}
+.fls-parallax-scene .layer-writing{
+  width:19%!important;height:43%!important;right:0!important;bottom:0!important;z-index:7!important;
+}
+/* Gold cloud ornaments sit above the panorama, not over the headline */
+.fls-parallax-scene .layer-cloud-one{
+  width:19%!important;height:18%!important;left:66%!important;top:3%!important;z-index:1!important;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.08))!important;
+}
+.fls-parallax-scene .layer-cloud-two{
+  width:15%!important;height:15%!important;right:2%!important;top:11%!important;z-index:1!important;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.08))!important;
+}
+.hero-art .floating-note{z-index:9!important;pointer-events:auto!important}
+.hero-art .note-one{top:18%!important;right:3%!important}
+.hero-art .note-two{left:55%!important;bottom:7%!important}
+.hero:after{z-index:2!important;pointer-events:none!important;background:linear-gradient(90deg,#14283f 0%,rgba(20,40,63,.98) 29%,rgba(20,40,63,.55) 48%,rgba(20,40,63,.04) 74%,rgba(20,40,63,.02) 100%)!important}
+.hero-content{z-index:10!important}
+@media(max-width:850px){
+ .hero{height:auto!important;min-height:790px!important;padding:44px 28px 30px!important}
+ .hero:after{background:linear-gradient(180deg,#14283f 0%,rgba(20,40,63,.98) 39%,rgba(20,40,63,.64) 60%,rgba(20,40,63,.10) 100%)!important}
+ .hero-content{width:100%!important;max-width:640px!important;align-self:start!important}
+ .fls-parallax-scene .layer-hero-background{object-position:center!important;opacity:.9!important}
+ .fls-parallax-scene .layer-dancer{width:36%!important;height:34%!important;left:3%!important;bottom:0!important}
+ .fls-parallax-scene .layer-pantomime{width:25%!important;height:28%!important;left:22%!important;bottom:0!important}
+ .fls-parallax-scene .layer-storyteller{width:28%!important;height:27%!important;left:39%!important;bottom:0!important}
+ .fls-parallax-scene .layer-craft{width:34%!important;height:26%!important;left:58%!important;bottom:0!important}
+ .fls-parallax-scene .layer-writing{width:27%!important;height:25%!important;right:0!important;bottom:0!important}
+ .fls-parallax-scene .layer-candi{width:19%!important;height:29%!important;right:0!important;bottom:18%!important}
+ .fls-parallax-scene .layer-cloud-one{width:25%!important;height:12%!important;left:58%!important;top:47%!important}
+ .fls-parallax-scene .layer-cloud-two{width:20%!important;height:10%!important;right:1%!important;top:53%!important}
+ .hero-art .note-one{top:53%!important;right:3%!important}
+ .hero-art .note-two{left:7%!important;bottom:3%!important}
+}
+@media(max-width:560px){
+ .hero{min-height:760px!important;padding:36px 20px 24px!important}
+ .hero h1{font-size:clamp(37px,9vw,48px)!important}
+ .fls-parallax-scene .layer-dancer{width:39%!important;height:29%!important;left:0!important}
+ .fls-parallax-scene .layer-pantomime{width:28%!important;height:24%!important;left:18%!important}
+ .fls-parallax-scene .layer-storyteller{width:30%!important;height:23%!important;left:35%!important}
+ .fls-parallax-scene .layer-craft{width:36%!important;height:22%!important;left:53%!important}
+ .fls-parallax-scene .layer-writing{width:29%!important;height:21%!important;right:0!important}
+ .fls-parallax-scene .layer-candi{width:20%!important;height:24%!important;right:0!important;bottom:18%!important}
+ .fls-parallax-scene .layer-cloud-one{width:28%!important;height:10%!important;left:55%!important;top:50%!important}
+ .fls-parallax-scene .layer-cloud-two{width:22%!important;height:9%!important;right:0!important;top:56%!important}
+ .hero-art .floating-note{font-size:9px!important;padding:8px 10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .fls-parallax-scene .parallax-layer{transition:none!important;transform:none!important}
+ .hero-art .floating-note{animation:none!important}
+}
