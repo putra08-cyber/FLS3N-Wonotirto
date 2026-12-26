@@ -333,8 +333,9 @@ sb.auth.onAuthStateChange(()=>setTimeout(checkSession,0));checkSession();
 
 
 /* FLS3N certificate settings: event identity and participant/winner data are sourced automatically. */
-async function renderCertificateSettings(){
- const yearId=currentYear;
+async function renderCertificateSettings(selectedYearId=currentYear){
+ const {data:allYears}=await sb.from('event_years').select('id,year,event_name').order('year',{ascending:false});
+ const yearId=selectedYearId;
  const {data:yearRec,error:yearError}=await sb.from('event_years').select('id,year,event_name,theme').eq('id',yearId).maybeSingle();
  if(yearError||!yearRec){$('admin-content').innerHTML='<div class="panel error-box">Data tahun kegiatan belum tersedia.</div>';return}
  const [{data:committeeRows,error:committeeError},{data:settingRows,error:settingError}]=await Promise.all([
@@ -351,13 +352,14 @@ async function renderCertificateSettings(){
  $('admin-content').innerHTML=`
  <div class="workspace-heading"><div><span class="eyebrow">DOKUMEN & SERTIFIKAT</span><h2>Pengaturan Sertifikat</h2><p>Identitas kegiatan dan data panitia terisi otomatis. Atur hanya redaksi serta aset visual yang diperlukan.</p></div></div>
  <div class="panel" style="margin-bottom:16px">
-  <span class="eyebrow">IDENTITAS OTOMATIS</span><h3 style="margin:8px 0;color:var(--navy);font:600 21px 'Playfair Display'">${esc(yearRec.event_name||'FLS3N SD Kecamatan Wonotirto')}</h3>
+  <span class="eyebrow">IDENTITAS OTOMATIS</span><label style="display:grid;gap:7px;margin:10px 0;font-size:12px;font-weight:700;color:#405267">Pilih Tahun Kegiatan<select id="certificate-year-select" style="width:100%;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:13px 'DM Sans'">${(allYears||[]).map(y=>'<option value="'+esc(y.id)+'" '+(y.id===yearId?'selected':'')+'>'+esc(y.year+' — '+y.event_name)+'</option>').join('')}</select></label><h3 style="margin:8px 0;color:var(--navy);font:600 21px 'Playfair Display'">${esc(yearRec.event_name||'FLS3N SD Kecamatan Wonotirto')}</h3>
   <p style="margin:5px 0;color:var(--muted);font-size:13px">Tahun: <strong>${esc(yearRec.year)}</strong> · Tema: <strong>${esc(yearRec.theme||'Tema belum diisi pada data Tahun Kegiatan')}</strong></p>
   <p style="margin:5px 0;color:var(--muted);font-size:12px">Nama kegiatan, tahun, dan tema mengambil data Tahun Kegiatan; penandatangan dipilih dari data Panitia.</p>
  </div>
  <form id="certificate-settings-form">
   <div class="panel" style="margin-bottom:16px"><span class="eyebrow">REDAKSI</span><h3 style="margin:7px 0 12px;color:var(--navy)">Isi Sertifikat</h3>
    <label style="display:grid;gap:7px;font-size:12px;font-weight:700;color:#405267">Redaksi sertifikat<textarea name="redaction" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:12px;font:13px 'DM Sans';line-height:1.6">${esc(redaction)}</textarea></label>
+   <div style="margin:12px 0;padding:14px;border:1px dashed #c7a15b;border-radius:10px;background:#fbf9f3"><strong style="display:block;margin-bottom:8px;color:#14283f">🧩 Puzzle Variabel Sertifikat</strong><p style="margin:0 0 10px;font-size:12px;color:#667085">Seret keping variabel ke kotak redaksi. Keping akan disisipkan pada posisi kursor.</p><div id="certificate-token-puzzle" style="display:flex;flex-wrap:wrap;gap:8px">${[['{{nama_peserta}}','Nama Peserta'],['{{nama_sekolah}}','Nama Sekolah'],['{{cabang_lomba}}','Cabang Lomba'],['{{peringkat}}','Peringkat'],['{{nama_kegiatan}}','Nama Kegiatan'],['{{tahun}}','Tahun']].map(([token,label])=>'<span draggable="true" data-token="'+token+'" title="Seret ke redaksi" style="cursor:grab;user-select:none;border:1px solid #d8dee5;border-radius:18px;background:white;padding:7px 11px;font-size:12px;color:#14283f">'+label+' <span style="color:#c7a15b">⠿</span></span>').join('')}</div></div>
    <small class="field-help">Variabel yang tersedia: {{nama_peserta}}, {{nama_sekolah}}, {{cabang_lomba}}, {{peringkat}}, {{nama_kegiatan}}, {{tahun}}. Nilai peserta dan pemenang akan diisi otomatis saat sertifikat dibuat.</small>
   </div>
   <div class="panel" style="margin-bottom:16px"><span class="eyebrow">ASET VISUAL</span><h3 style="margin:7px 0 12px;color:var(--navy)">Background & Logo</h3>
@@ -377,6 +379,14 @@ async function renderCertificateSettings(){
   <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
  </form>`;
  const form=$('certificate-settings-form');
+ $('certificate-year-select').onchange=e=>renderCertificateSettings(e.target.value);
+ const redactionField=form.elements.redaction;
+ document.querySelectorAll('#certificate-token-puzzle [data-token]').forEach(chip=>{
+  chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',chip.dataset.token);e.dataTransfer.effectAllowed='copy'});
+  chip.addEventListener('click',()=>{const token=chip.dataset.token,start=redactionField.selectionStart??redactionField.value.length,end=redactionField.selectionEnd??start;redactionField.setRangeText(token,start,end,'end');redactionField.focus()});
+ });
+ redactionField.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
+ redactionField.addEventListener('drop',e=>{e.preventDefault();const token=e.dataTransfer.getData('text/plain');if(!token)return;const rect=redactionField.getBoundingClientRect();const pos=redactionField.selectionStart??redactionField.value.length;redactionField.setRangeText(token,pos,redactionField.selectionEnd??pos,'end');redactionField.focus()});
  form.elements.signatory_id.addEventListener('change',()=>{
   const person=committees.find(p=>p.id===form.elements.signatory_id.value);
   $('certificate-signatory-summary').innerHTML=person?'<strong>'+esc(person.full_name)+'</strong><br>'+esc(person.position)+(person.section?'<br>'+esc(person.section):''):'Pilih penandatangan untuk menampilkan nama dan jabatan otomatis.';
