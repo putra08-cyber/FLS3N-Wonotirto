@@ -133,10 +133,13 @@ init();
  if(!hero||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const layers=[...hero.querySelectorAll('[data-depth]')];
  const profiles={
-  'layer-candi':      {x:-.55,y:.72,scroll:1.15},
-  'layer-dancer':     {x:1.00,y:.62,scroll:.62},
-  'layer-pantomime':  {x:-.42,y:1.00,scroll:1.05},
-  'layer-craft':      {x:.72,y:-.58,scroll:1.38}
+  // Setiap objek memiliki arah gerak berbeda saat pointer dan halaman bergerak.
+  'layer-candi':      {x:-.55,y:.72,scrollX:-.42,scrollY:1.15},
+  'layer-dancer':     {x:1.00,y:.62,scrollX:.68,scrollY:-.62},
+  'layer-pantomime':  {x:-.42,y:1.00,scrollX:-.85,scrollY:1.05},
+  'layer-craft':      {x:.72,y:-.58,scrollX:.95,scrollY:-1.38},
+  'layer-mountains':  {x:-.18,y:.22,scrollX:-.20,scrollY:.18},
+  'layer-ornaments':  {x:.28,y:-.16,scrollX:.32,scrollY:-.24}
  };
  let pointerX=0,pointerY=0,scrollY=0,raf=0;
  const paint=()=>{
@@ -144,9 +147,13 @@ init();
   layers.forEach(layer=>{
    const depth=Math.max(0,Math.min(1,Number(layer.dataset.depth)||0));
    const cls=Object.keys(profiles).find(name=>layer.classList.contains(name));
-   const profile=profiles[cls]||{x:.35,y:.55,scroll:.75};
-   layer.style.setProperty('--layer-x',(pointerX*82*depth*profile.x).toFixed(2)+'px');
-   layer.style.setProperty('--layer-y',((pointerY*58*depth*profile.y)+(scrollY*depth*profile.scroll)).toFixed(2)+'px');
+   const profile=profiles[cls]||{x:.35,y:.55,scrollX:.18,scrollY:.75};
+   // Scroll menghasilkan perpindahan horizontal sekaligus vertikal, dengan arah
+   // berbeda untuk tiap objek; pointer tetap memberi respons multi-arah.
+   const moveX=(pointerX*82*depth*profile.x)+(scrollY*depth*(profile.scrollX||0));
+   const moveY=(pointerY*58*depth*profile.y)+(scrollY*depth*(profile.scrollY||0));
+   layer.style.setProperty('--layer-x',moveX.toFixed(2)+'px');
+   layer.style.setProperty('--layer-y',moveY.toFixed(2)+'px');
   });
   hero.style.setProperty('--glow-shift',(scrollY*.35).toFixed(2)+'px');
   hero.style.setProperty('--tilt-x',(-pointerY*5.5).toFixed(2)+'deg');
