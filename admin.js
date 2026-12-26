@@ -363,7 +363,11 @@ async function renderCertificateSettings(selectedYearId=currentYear){
    <small class="field-help">Variabel yang tersedia: {{nama_peserta}}, {{nama_sekolah}}, {{cabang_lomba}}, {{peringkat}}, {{nama_kegiatan}}, {{tahun}}. Nilai peserta dan pemenang akan diisi otomatis saat sertifikat dibuat.</small>
   </div>
   <div class="panel" style="margin-bottom:16px"><span class="eyebrow">ASET VISUAL</span><h3 style="margin:7px 0 12px;color:var(--navy)">Background & Logo</h3>
-   <label style="display:grid;gap:7px;margin-bottom:14px;font-size:12px;font-weight:700;color:#405267">URL Background sertifikat<input name="background_url" type="url" placeholder="https://…" value="${esc(saved.background_url||'')}" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"></label>
+   <div style="display:grid;gap:10px;margin-bottom:14px">
+    <label style="display:grid;gap:7px;font-size:12px;font-weight:700;color:#405267">Pilih background sertifikat yang pernah diunggah<select id="certificate-background-library" style="width:100%;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"><option value="">— Gunakan background terpilih / tanpa background —</option>${(Array.isArray(saved.backgrounds)?saved.backgrounds:[]).map((bg,i)=>'<option value="'+esc(bg.url)+'" '+(bg.url===saved.background_url?'selected':'')+'>'+esc(bg.file_name||('Background '+(i+1)))+'</option>').join('')}</select></label>
+    <label style="display:grid;gap:7px;font-size:12px;font-weight:700;color:#405267">Background aktif (URL)<input name="background_url" type="url" placeholder="Terisi setelah memilih atau upload" value="${esc(saved.background_url||'')}" style="width:100%;box-sizing:border-box;border:1px solid #d8dee5;border-radius:8px;padding:10px;font:12px 'DM Sans'"></label>
+    <div style="padding:12px;border:1px dashed #c7a15b;border-radius:9px;background:#fbf9f3"><strong style="color:#14283f">Upload background ke Google Drive / SERTIFIKAT</strong><p style="margin:6px 0 10px;font-size:12px;color:#667085">File akan disimpan pada folder SERTIFIKAT. Setelah upload, background dapat dipilih kembali dari daftar.</p><input id="certificate-background-file" type="file" accept="image/png,image/jpeg,image/webp" style="max-width:100%"><button type="button" class="btn gold" id="certificate-background-upload" style="margin-top:8px">Unggah Background</button><div id="certificate-background-upload-status" role="status" style="font-size:12px;margin-top:8px"></div></div>
+   </div>
    <div class="record-form">${logoFields}</div>
    <small class="field-help">Logo dapat berjumlah 0–4. Masukkan URL gambar yang dapat diakses publik; logo kosong tidak akan digunakan.</small>
   </div>
@@ -387,6 +391,31 @@ async function renderCertificateSettings(selectedYearId=currentYear){
  });
  redactionField.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
  redactionField.addEventListener('drop',e=>{e.preventDefault();const token=e.dataTransfer.getData('text/plain');if(!token)return;const rect=redactionField.getBoundingClientRect();const pos=redactionField.selectionStart??redactionField.value.length;redactionField.setRangeText(token,pos,redactionField.selectionEnd??pos,'end');redactionField.focus()});
+ const backgroundLibrary=Array.isArray(saved.backgrounds)?saved.backgrounds.slice():[];
+ $('certificate-background-library').onchange=e=>{form.elements.background_url.value=e.target.value||'';};
+ $('certificate-background-upload').onclick=async()=>{
+  const picker=$('certificate-background-file'),status=$('certificate-background-upload-status'),btn=$('certificate-background-upload'),file=picker.files?.[0];
+  if(!file){status.textContent='Pilih file background terlebih dahulu.';return}
+  if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){status.textContent='Format yang diperbolehkan: PNG, JPG, atau WEBP.';return}
+  const endpoint=window.FLS3N_CONFIG.DRIVE_UPLOAD_GAS_URL;if(!endpoint){status.textContent='URL Apps Script belum dikonfigurasi.';return}
+  if(file.size>15*1024*1024){status.textContent='Ukuran file maksimal 15 MB.';return}
+  btn.disabled=picker.disabled=true;btn.textContent='⏳ Mengunggah…';status.textContent='Mengunggah background ke Google Drive folder SERTIFIKAT…';
+  try{
+   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)});
+   let iframe=$('drive-upload-frame');if(!iframe){iframe=document.createElement('iframe');iframe.id='drive-upload-frame';iframe.name='drive-upload-frame';iframe.hidden=true;document.body.appendChild(iframe)}iframe.name='drive-upload-frame';iframe.style.display='none';
+   const post=document.createElement('form');post.method='POST';post.action=endpoint;post.target=iframe.name;post.enctype='application/x-www-form-urlencoded';post.style.display='none';
+   const fields={action:'upload',file_name:file.name,mime_type:file.type,file_size:String(file.size),base64,year:String(yearRec.year),category:'SERTIFIKAT',folder_root:'FLS3N-Wonotirto'};
+   Object.entries(fields).forEach(([n,v])=>{const input=document.createElement('input');input.type='hidden';input.name=n;input.value=v;post.appendChild(input)});document.body.appendChild(post);
+   const res=await new Promise(resolve=>{const timer=setTimeout(()=>{window.removeEventListener('message',listener);resolve({error:'Waktu tunggu upload habis.'})},180000);const listener=e=>{if(e.data&&e.data.fls3nDriveUpload){clearTimeout(timer);window.removeEventListener('message',listener);resolve(e.data.fls3nDriveUpload)}};window.addEventListener('message',listener);post.submit()});post.remove();
+   if(res.error||res.success===false)throw Error(res.error||'Upload gagal.');
+   const item={file_name:res.file_name||file.name,url:res.url};
+   const found=backgroundLibrary.findIndex(bg=>bg.url===item.url);if(found>=0)backgroundLibrary[found]=item;else backgroundLibrary.push(item);
+   form.elements.background_url.value=item.url;
+   $('certificate-background-library').innerHTML='<option value="">— Pilih background —</option>'+backgroundLibrary.map((bg,i)=>'<option value="'+esc(bg.url)+'" '+(bg.url===item.url?'selected':'')+'>'+esc(bg.file_name||('Background '+(i+1)))+'</option>').join('');
+   status.textContent='Upload berhasil. Background dipilih. Klik Simpan Pengaturan agar masuk daftar pilihan.';
+  }catch(err){status.textContent='Gagal upload: '+(err.message||String(err))}
+  finally{btn.disabled=picker.disabled=false;btn.textContent='Unggah Background'}
+ };
  form.elements.signatory_id.addEventListener('change',()=>{
   const person=committees.find(p=>p.id===form.elements.signatory_id.value);
   $('certificate-signatory-summary').innerHTML=person?'<strong>'+esc(person.full_name)+'</strong><br>'+esc(person.position)+(person.section?'<br>'+esc(person.section):''):'Pilih penandatangan untuk menampilkan nama dan jabatan otomatis.';
@@ -401,7 +430,7 @@ async function renderCertificateSettings(selectedYearId=currentYear){
  form.onsubmit=async e=>{
   e.preventDefault();
   const person=committees.find(p=>p.id===form.elements.signatory_id.value);
-  const payload={background_url:form.elements.background_url.value.trim()||null,logos:[0,1,2,3].map(i=>form.elements['logo_'+i].value.trim()).filter(Boolean),redaction:form.elements.redaction.value.trim(),signatory_id:person?.id||null,signatory_name:person?.full_name||null,signatory_position:person?.position||null,signatory_section:person?.section||null,signatory_photo_url:person?.photo_url||null,signature_url:form.elements.signature_url.value.trim()||null,stamp_url:form.elements.stamp_url.value.trim()||null};
+  const payload={background_url:form.elements.background_url.value.trim()||null,backgrounds:backgroundLibrary,logos:[0,1,2,3].map(i=>form.elements['logo_'+i].value.trim()).filter(Boolean),redaction:form.elements.redaction.value.trim(),signatory_id:person?.id||null,signatory_name:person?.full_name||null,signatory_position:person?.position||null,signatory_section:person?.section||null,signatory_photo_url:person?.photo_url||null,signature_url:form.elements.signature_url.value.trim()||null,stamp_url:form.elements.stamp_url.value.trim()||null};
   showAdminLoading('Menyimpan pengaturan sertifikat…');
   try{
    let result;
