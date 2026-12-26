@@ -1279,3 +1279,45 @@
  .fls-parallax-scene .layer-candi{width:38%!important;height:61%!important;right:-8%!important;left:auto!important;bottom:-2%!important;object-position:center bottom!important}
  .fls-parallax-scene img.layer-frame{inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important}
 }
+
+
+/* HERO RESPONSIVE SPLIT — clean independent desktop and mobile compositions (phase 1) */
+/* Desktop: wide viewport, text left, artwork and frame layered on right/full scene */
+@media (min-width: 1101px) {
+  .hero { width:100%!important; height:calc(100svh - 72px)!important; min-height:650px!important; max-height:900px!important; padding:48px 5.2vw!important; grid-template-columns:minmax(420px,.78fr) minmax(0,1.22fr)!important; gap:0!important; align-items:center!important; }
+  .hero-content { max-width:620px!important; z-index:100!important; }
+  .hero-art.fls-parallax { width:100%!important; height:100%!important; min-height:0!important; margin:0!important; }
+  .fls-parallax-scene { inset:0!important; width:100%!important; height:100%!important; overflow:hidden!important; }
+  .fls-parallax-scene .layer-dancer { left:23%!important; width:33%!important; height:86%!important; bottom:-5%!important; z-index:3!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene .layer-pantomime { left:36%!important; width:24%!important; height:59%!important; bottom:0!important; z-index:4!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene .layer-storyteller { left:48%!important; width:25%!important; height:65%!important; bottom:0!important; z-index:5!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene .layer-craft { left:58%!important; width:28%!important; height:49%!important; bottom:0!important; z-index:6!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene .layer-writing { left:67%!important; width:27%!important; height:42%!important; bottom:0!important; right:auto!important; z-index:7!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene .layer-candi { left:auto!important; right:-5%!important; width:27%!important; height:78%!important; bottom:-9%!important; z-index:8!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene img.layer-frame { inset:0!important; width:100%!important; height:100%!important; object-fit:fill!important; object-position:center!important; z-index:99999!important; }
+}
+/* Tablet: its own balanced stacked composition */
+@media (min-width:701px) and (max-width:1100px) {
+  .hero { height:auto!important; min-height:0!important; max-height:none!important; grid-template-columns:1fr!important; align-content:start!important; padding:38px 5vw 14px!important; gap:0!important; }
+  .hero-content { width:100%!important; max-width:100%!important; position:relative!important; z-index:100!important; }
+  .hero-art.fls-parallax { width:100%!important; height:clamp(320px,48vw,440px)!important; margin:8px 0 -8px!important; }
+  .fls-parallax-scene { inset:0!important; width:100%!important; height:100%!important; overflow:hidden!important; }
+  .fls-parallax-scene .layer-candi { width:27%!important; height:72%!important; right:-4%!important; bottom:-4%!important; left:auto!important; object-fit:contain!important; object-position:center bottom!important; }
+  .fls-parallax-scene img.layer-frame { inset:0!important; width:100%!important; height:100%!important; object-fit:fill!important; }
+}
+/* Mobile: full-bleed artwork below readable text, with larger foreground figures */
+@media (max-width:700px) {
+  .hero { width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; grid-template-columns:1fr!important; align-content:start!important; padding:26px 18px 10px!important; gap:0!important; }
+  .hero-content { display:block!important; width:100%!important; max-width:100%!important; position:relative!important; z-index:100!important; }
+  .hero h1 { font-size:clamp(34px,8.5vw,43px)!important; line-height:1.08!important; margin:14px 0!important; }
+  .hero p { max-width:100%!important; font-size:14px!important; line-height:1.5!important; }
+  .hero-art.fls-parallax { position:relative!important; width:calc(100% + 36px)!important; height:clamp(300px,78vw,390px)!important; margin:8px -18px -8px!important; overflow:hidden!important; }
+  .fls-parallax-scene { inset:0!important; width:100%!important; height:100%!important; overflow:hidden!important; }
+  .fls-parallax-scene .layer-dancer { left:-7%!important; width:66%!important; height:94%!important; bottom:-1%!important; object-fit:contain!important; object-position:center bottom!important; z-index:3!important; }
+  .fls-parallax-scene .layer-pantomime { left:13%!important; width:57%!important; height:76%!important; bottom:0!important; object-fit:contain!important; object-position:center bottom!important; z-index:4!important; }
+  .fls-parallax-scene .layer-storyteller { left:29%!important; width:59%!important; height:80%!important; bottom:0!important; object-fit:contain!important; object-position:center bottom!important; z-index:5!important; }
+  .fls-parallax-scene .layer-craft { left:45%!important; width:66%!important; height:70%!important; bottom:0!important; right:auto!important; object-fit:contain!important; object-position:center bottom!important; z-index:6!important; }
+  .fls-parallax-scene .layer-writing { left:69%!important; width:48%!important; height:58%!important; bottom:0!important; right:auto!important; object-fit:contain!important; object-position:center bottom!important; z-index:7!important; }
+  .fls-parallax-scene .layer-candi { width:38%!important; height:61%!important; right:-8%!important; left:auto!important; bottom:-2%!important; object-fit:contain!important; object-position:center bottom!important; z-index:8!important; }
+  .fls-parallax-scene img.layer-frame { inset:0!important; width:100%!important; height:100%!important; object-fit:fill!important; object-position:center!important; z-index:99999!important; }
+}
