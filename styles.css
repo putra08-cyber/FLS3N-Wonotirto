@@ -1826,3 +1826,12 @@
    top:5%!important;
  }
 }
+
+
+/* MOBILE ONLY: enlarge Pantomim artwork by 15% from its current scale, preserve horizontal placement */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-pantomime{
+   transform:translateX(-10vw) scale(1.035)!important;
+   transform-origin:center bottom!important;
+ }
+}
