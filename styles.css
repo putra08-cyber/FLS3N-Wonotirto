@@ -1017,3 +1017,22 @@
 @media(max-width:560px){
  .fls-parallax-scene .layer-writing{left:80%!important;right:auto!important}
 }
+
+
+/* HERO: sedikit perkecil figur kriya dan menulis, posisi tetap dipertahankan */
+@media(min-width:1100px){
+ .fls-parallax-scene .layer-craft{width:28%!important;height:47%!important;}
+ .fls-parallax-scene .layer-writing{width:27%!important;height:41%!important;}
+}
+@media(min-width:851px) and (max-width:1099px){
+ .fls-parallax-scene .layer-craft{width:26%!important;height:42%!important;}
+ .fls-parallax-scene .layer-writing{width:24%!important;height:37%!important;}
+}
+@media(max-width:850px){
+ .fls-parallax-scene .layer-craft{width:29%!important;height:24%!important;}
+ .fls-parallax-scene .layer-writing{width:22%!important;height:21%!important;}
+}
+@media(max-width:560px){
+ .fls-parallax-scene .layer-craft{width:31%!important;height:20%!important;}
+ .fls-parallax-scene .layer-writing{width:23%!important;height:18%!important;}
+}
