@@ -1648,3 +1648,11 @@
    transform:translateX(-10vw)!important;
  }
 }
+
+/* MOBILE ONLY: reduce Pantomim illustration by 10% and shift 10% left */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-pantomime{
+   transform:translateX(-10vw) scale(.9)!important;
+   transform-origin:center bottom!important;
+ }
+}
