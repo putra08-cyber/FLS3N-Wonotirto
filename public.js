@@ -149,6 +149,10 @@ init();
    layer.style.setProperty('--layer-y',((pointerY*58*depth*profile.y)+(scrollY*depth*profile.scroll)).toFixed(2)+'px');
   });
   hero.style.setProperty('--glow-shift',(scrollY*.35).toFixed(2)+'px');
+  hero.style.setProperty('--tilt-x',(-pointerY*5.5).toFixed(2)+'deg');
+  hero.style.setProperty('--tilt-y',(pointerX*7.5).toFixed(2)+'deg');
+  hero.style.setProperty('--spot-x',((pointerX+1)*50).toFixed(1)+'%');
+  hero.style.setProperty('--spot-y',((pointerY+1)*50).toFixed(1)+'%');
  };
  const schedule=()=>{if(!raf)raf=requestAnimationFrame(paint)};
  hero.addEventListener('pointermove',e=>{
