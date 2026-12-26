@@ -1195,3 +1195,9 @@
 @media(min-width:851px){.fls-parallax-scene .layer-candi{width:20%!important;height:64%!important;right:1%!important;bottom:0!important;object-fit:contain!important}}
 @media(max-width:850px){.fls-parallax-scene .layer-candi{width:22%!important;height:42%!important;right:1%!important;bottom:8%!important}}
 @media(max-width:560px){.fls-parallax-scene .layer-candi{width:24%!important;height:32%!important;right:0!important;bottom:13%!important}}
+
+
+/* HERO temple adjustment: larger, lower, and pushed farther right; intentional edge cropping */
+@media(min-width:851px){.fls-parallax-scene .layer-candi{width:29%!important;height:82%!important;right:-6%!important;bottom:-10%!important;left:auto!important;object-fit:contain!important}}
+@media(max-width:850px){.fls-parallax-scene .layer-candi{width:27%!important;height:52%!important;right:-4%!important;bottom:1%!important;left:auto!important;object-fit:contain!important}}
+@media(max-width:560px){.fls-parallax-scene .layer-candi{width:29%!important;height:39%!important;right:-5%!important;bottom:6%!important;left:auto!important;object-fit:contain!important}}
