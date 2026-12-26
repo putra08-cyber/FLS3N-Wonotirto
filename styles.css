@@ -1706,3 +1706,16 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* MOBILE ONLY: enlarge Candi another 15% and Menari another 10% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-candi{
+   transform:translateX(5vw) scale(1.725)!important;
+   transform-origin:center bottom!important;
+ }
+ .fls-parallax-scene .layer-dancer{
+   transform:translateX(-10vw) scale(1.1)!important;
+   transform-origin:center bottom!important;
+ }
+}
