@@ -477,6 +477,13 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
  loadCertificatePreviewWinners().then(renderCertificateDesignerPreview);
  form.addEventListener('input',renderCertificateDesignerPreview);
  form.addEventListener('change',renderCertificateDesignerPreview);
+ // Close color palette after a swatch is chosen and update its compact color chip.
+ form.querySelectorAll('details').forEach(details=>{
+  details.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
+   const chip=details.querySelector('summary span');if(chip)chip.style.background=radio.value;
+   details.open=false;
+  }));
+ });
  // Word-like alignment toolbar linked to existing persisted position fields.
  form.querySelectorAll('select[name$="_position"]').forEach(sel=>{
   const group=document.createElement('div');group.style.cssText='display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #d8dee5;border-radius:8px;background:#f8fafc';
