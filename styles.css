@@ -2227,3 +2227,31 @@
    transform:translateX(-30%)!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: reduce Pantomim by 5% from current size */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-pantomime{
+   left:38.5%!important;
+   width:28.842%!important;
+   height:70.224%!important;
+   bottom:-5%!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Bertutur 5 percentage points right */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-storyteller{
+   left:49%!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Menulis 2 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-writing{
+   left:60.5%!important;
+   right:auto!important;
+ }
+}
