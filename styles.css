@@ -2409,3 +2409,16 @@
    margin-left:0!important;
  }
 }
+
+
+/* WINNER MOBILE: any participant name reaching 18 characters expands its card across the grid */
+@media screen and (max-width:700px) and (orientation:portrait){
+ .winner-branch-items .winner-card.winner-card-wide{
+   grid-column:1/-1!important;
+ }
+}
+@media screen and (max-width:900px) and (orientation:landscape){
+ .winner-branch-items .winner-card.winner-card-wide{
+   grid-column:1/-1!important;
+ }
+}
