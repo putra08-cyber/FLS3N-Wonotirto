@@ -1,5 +1,8 @@
 const sb=window.supabase.createClient(window.FLS3N_CONFIG.SUPABASE_URL,window.FLS3N_CONFIG.SUPABASE_PUBLISHABLE_KEY);
-const $=id=>document.getElementById(id);let currentUser=null,currentYear=null,currentModule='dashboard',records=[],editing=null,eventYearLabels={},displayLabels={};
+const $=id=>document.getElementById(id);
+function showAdminLoading(message='Sedang memproses...'){let el=document.getElementById('admin-global-loading');if(!el){el=document.createElement('div');el.id='admin-global-loading';el.innerHTML='<div class="admin-loading-card"><div class="admin-loading-brand">FLS3N <span>WONOTIRTO</span></div><div class="admin-loading-spinner"></div><div class="admin-loading-title">Mohon Tunggu</div><div class="admin-loading-message"></div><div class="admin-loading-note">Mohon jangan menutup halaman.</div></div>';const style=document.createElement('style');style.id='admin-global-loading-style';style.textContent='#admin-global-loading{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(10,24,41,.72);backdrop-filter:blur(5px);padding:20px}#admin-global-loading .admin-loading-card{width:min(360px,100%);padding:30px 28px;border:1px solid rgba(199,161,91,.45);border-radius:22px;background:#14283F;color:#F5F3ED;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.35)}#admin-global-loading .admin-loading-brand{font-size:11px;letter-spacing:2px;color:#C7A15B;font-weight:800;margin-bottom:24px}#admin-global-loading .admin-loading-brand span{color:#F5F3ED}#admin-global-loading .admin-loading-spinner{width:54px;height:54px;margin:0 auto 18px;border:4px solid rgba(245,243,237,.18);border-top-color:#C7A15B;border-right-color:#36B8A4;border-radius:50%;animation:fls3n-spin .85s linear infinite}#admin-global-loading .admin-loading-title{font:600 22px Georgia,serif;margin-bottom:8px}#admin-global-loading .admin-loading-message{font-size:14px;line-height:1.5;color:#F5F3ED}#admin-global-loading .admin-loading-note{font-size:11px;color:#C7A15B;margin-top:16px}@keyframes fls3n-spin{to{transform:rotate(360deg)}}';document.head.appendChild(style);document.body.appendChild(el)}el.querySelector('.admin-loading-message').textContent=message;el.style.display='flex'}
+function hideAdminLoading(){const el=document.getElementById('admin-global-loading');if(el)el.style.display='none'}
+let currentUser=null,currentYear=null,currentModule='dashboard',records=[],editing=null,eventYearLabels={},displayLabels={};
 const modules={
 event_years:{title:'Tahun Kegiatan',table:'event_years',fields:[['year','Tahun','number',true],['event_name','Nama Kegiatan','text',true],['theme','Tema','text'],['status','Status','select',['draft','active','archived']],['start_date','Tanggal Mulai','date'],['end_date','Tanggal Selesai','date']]},
 pages:{title:'Halaman Website',table:'pages',fields:[['event_year_id','Tahun Kegiatan','fk:event_years'],['slug','Slug','text',true],['title','Judul','text',true],['content','Isi Halaman','textarea'],['status','Status','select',['draft','scheduled','published','archived']],['publish_at','Waktu Publikasi','datetime-local'],['seo_title','SEO Title','text'],['seo_description','SEO Description','textarea'],['sort_order','Urutan','number']]},
@@ -132,7 +135,7 @@ if(key==='winners'){
  rankField.addEventListener('change',()=>{rankLabelField.value=rankLabels[rankField.value]||''});
  if(!row)refreshWinnerOptions();
 }
-$('record-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),payload={};for(const f of m.fields){let [n,,t]=f;let v=fd.get(n);if(t==='checkbox')payload[n]=e.target.elements[n].checked;else if(t==='number')payload[n]=v===''?null:Number(v);else if(t==='json'){try{payload[n]=JSON.parse(v||'{}')}catch{ $('form-error').textContent='Format JSON tidak valid.';return}}else if(t==='datetime-local'&&v)payload[n]=new Date(v).toISOString();else payload[n]=v===''?null:v}
+$('record-form').onsubmit=async e=>{e.preventDefault();showAdminLoading(editing?'Sedang menyimpan perubahan data...':'Sedang menambahkan data...');try{const fd=new FormData(e.target),payload={};for(const f of m.fields){let [n,,t]=f;let v=fd.get(n);if(t==='checkbox')payload[n]=e.target.elements[n].checked;else if(t==='number')payload[n]=v===''?null:Number(v);else if(t==='json'){try{payload[n]=JSON.parse(v||'{}')}catch{ $('form-error').textContent='Format JSON tidak valid.';return}}else if(t==='datetime-local'&&v)payload[n]=new Date(v).toISOString();else payload[n]=v===''?null:v}
 if(!isEdit){if(!payload.event_year_id&&currentYear&&m.table!=='event_years')payload.event_year_id=currentYear;if(m.table==='user_profiles'){ $('form-error').textContent='Profil akun dibuat melalui Supabase Auth. Form ini hanya dapat mengubah profil yang ada.';return}}
 let result;
 if(key==='gallery_albums'){
@@ -173,7 +176,7 @@ if(key==='gallery_albums'){
   }else if(oldUrl&&oldUrl!==newUrl&&!oldId)toast('Foto baru tersimpan, tetapi ID file foto lama tidak dapat dikenali sehingga file lama belum dihapus.');
  }
 }
-if(result.error){$('form-error').textContent=result.error.message;return}if(key==='gallery')pendingGalleryPhotos=[];toast('Data berhasil disimpan.');sessionStorage.removeItem('fls3n_document_form_draft');sessionStorage.removeItem('fls3n_document_draft_restored');$('form-host').innerHTML='';await renderModule(key)}}
+if(result.error){$('form-error').textContent=result.error.message;return}if(key==='gallery')pendingGalleryPhotos=[];toast('Data berhasil disimpan.');sessionStorage.removeItem('fls3n_document_form_draft');sessionStorage.removeItem('fls3n_document_draft_restored');$('form-host').innerHTML='';await renderModule(key)}finally{hideAdminLoading()}}
 async function requestDriveDeleteAlbumFolder(year,albumTitle){
  const endpoint=window.FLS3N_CONFIG.DRIVE_UPLOAD_GAS_URL;if(!endpoint)return{success:false,error:'URL Apps Script belum dikonfigurasi.'};
  let iframe=$('drive-upload-frame');if(!iframe){iframe=document.createElement('iframe');iframe.id='drive-upload-frame';iframe.name='drive-upload-frame';iframe.hidden=true;document.body.appendChild(iframe)}iframe.name='drive-upload-frame';
@@ -181,7 +184,7 @@ async function requestDriveDeleteAlbumFolder(year,albumTitle){
  [['action','delete_album_folder'],['year',String(year)],['category',albumTitle]].forEach(([n,v])=>{const input=document.createElement('input');input.type='hidden';input.name=n;input.value=v;form.appendChild(input)});document.body.appendChild(form);
  const result=await new Promise(resolve=>{const timer=setTimeout(()=>{window.removeEventListener('message',listener);resolve({success:false,error:'Waktu tunggu penghapusan folder album habis.'})},60000);const listener=e=>{if(e.data&&e.data.fls3nDriveUpload){clearTimeout(timer);window.removeEventListener('message',listener);resolve(e.data.fls3nDriveUpload)}};window.addEventListener('message',listener);form.submit()});form.remove();return result;
 }
-async function deleteRecord(key,row){
+async function deleteRecord(key,row){showAdminLoading(key==='gallery_albums'?'Sedang menghapus album dan folder Google Drive...':'Sedang menghapus data...');try{
  if(key==='registrations'){
   const {count,error:countError}=await sb.from('participants').select('id',{count:'exact',head:true}).eq('registration_id',row.id);
   if(countError){toast('Tidak dapat memeriksa jumlah peserta: '+countError.message);return}
@@ -213,7 +216,7 @@ async function deleteRecord(key,row){
  const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);
  if(error){toast('Gagal menghapus: '+error.message);return}
  toast('Data berhasil dihapus.');await renderModule(key)
-}
+}finally{hideAdminLoading()}}
 function saveDocumentDraft(){
  const form=$('record-form');if(!form)return;const values={};for(const el of form.elements){if(!el.name)continue;values[el.name]=el.type==='checkbox'?el.checked:el.value;}
  sessionStorage.setItem('fls3n_document_form_draft',JSON.stringify({module:'documents',values,updatedAt:Date.now()}));
