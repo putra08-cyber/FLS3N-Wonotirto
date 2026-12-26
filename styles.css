@@ -1818,3 +1818,11 @@
  .fls-parallax-scene .layer-cloud-one{
    top:calc(8% - 100%)!important;
  }}
+
+
+/* MOBILE ONLY: reposition cloud one near the upper part of the temple illustration */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-one{
+   top:5%!important;
+ }
+}
