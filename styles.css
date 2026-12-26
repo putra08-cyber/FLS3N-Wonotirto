@@ -1858,3 +1858,11 @@
    left:75.5%!important;right:auto!important;top:5%!important;
  }
 }
+
+
+/* MOBILE ONLY: move Cloud One horizontally between Menari and Bertutur */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-one{
+   left:27%!important;right:auto!important;top:5%!important;
+ }
+}
