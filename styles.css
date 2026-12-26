@@ -1695,3 +1695,14 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* MOBILE ONLY: layer Menulis behind Kriya; enlarge Candi 50% and shift right 5% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-writing{z-index:8!important;}
+ .fls-parallax-scene .layer-craft{z-index:9!important;}
+ .fls-parallax-scene .layer-candi{
+   transform:translateX(5vw) scale(1.5)!important;
+   transform-origin:center bottom!important;
+ }
+}
