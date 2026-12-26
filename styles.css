@@ -1845,3 +1845,16 @@
    bottom:-15%!important;
  }
 }
+
+
+/* MOBILE ONLY: enlarge Bertutur by 8%; place Cloud Two beside Cloud One */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-storyteller{
+   transform:translateX(-3vw) scale(1.134)!important;
+   transform-origin:center bottom!important;
+ }
+ .fls-parallax-scene .layer-cloud-two{
+   width:12.5%!important;height:11.5%!important;
+   left:75.5%!important;right:auto!important;top:5%!important;
+ }
+}
