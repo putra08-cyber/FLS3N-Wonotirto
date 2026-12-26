@@ -1437,6 +1437,6 @@
 /* FULL-SCREEN DESKTOP ONLY: shift pantomime illustration 10 percentage points right */
 @media (min-width:1101px){
  .fls-parallax-scene .layer-pantomime{
-   left:23.5%!important;
+   left:38.5%!important;
  }
 }
