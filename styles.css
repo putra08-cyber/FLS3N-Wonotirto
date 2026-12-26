@@ -2014,3 +2014,11 @@
    z-index:3!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: shift Pantomim 3% to the right */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-pantomime{
+   left:42%!important;
+ }
+}
