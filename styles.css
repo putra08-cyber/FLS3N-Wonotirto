@@ -1102,3 +1102,15 @@
  transform:none!important;
  z-index:999!important;
 }
+
+
+/* HERO FRAME: restore original non-zoomed full-hero fit */
+.fls-parallax-scene .layer-frame{
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:cover!important;
+ object-position:center center!important;
+ transform:none!important;
+ z-index:999!important;
+}
