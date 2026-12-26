@@ -1403,3 +1403,11 @@
  .hero-art.fls-parallax{left:0!important;right:-5.2vw!important;width:calc(100% + 5.2vw)!important;}
  .fls-parallax-scene{left:0!important;right:0!important;width:100%!important;}
 }
+
+
+/* HERO DESKTOP FULL SCREEN: slightly increase height for a roomier balanced composition */
+@media (min-width:1101px){
+ .hero{height:500px!important;min-height:500px!important;max-height:500px!important;}
+ .hero-art.fls-parallax{height:100%!important;max-height:none!important;}
+ .fls-parallax-scene{height:100%!important;}
+}
