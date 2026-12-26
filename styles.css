@@ -1780,3 +1780,25 @@
    bottom:-15%!important;
  }
 }
+
+
+/* MOBILE ONLY: enhance hero artwork idle animation with visible gentle floating; preserve existing placement and scale */
+@media (max-width:560px) and (prefers-reduced-motion:no-preference){
+ .fls-parallax-scene .parallax-layer:not(.layer-hero-background):not(.layer-frame){
+   animation:fls-mobile-float 4.2s ease-in-out infinite!important;
+   will-change:translate;
+ }
+ .fls-parallax-scene .layer-dancer{animation-duration:3.5s!important;animation-delay:-.7s!important}
+ .fls-parallax-scene .layer-pantomime{animation-duration:4.4s!important;animation-delay:-1.6s!important}
+ .fls-parallax-scene .layer-storyteller{animation-duration:4.8s!important;animation-delay:-2.1s!important}
+ .fls-parallax-scene .layer-craft{animation-duration:3.9s!important;animation-delay:-1.2s!important}
+ .fls-parallax-scene .layer-writing{animation-duration:5.1s!important;animation-delay:-2.8s!important}
+ .fls-parallax-scene .layer-candi{animation-duration:5.6s!important;animation-delay:-1.9s!important}
+}
+@keyframes fls-mobile-float{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -9px}
+}
+@media(max-width:560px) and (prefers-reduced-motion:reduce){
+ .fls-parallax-scene .parallax-layer{animation:none!important;translate:none!important}
+}
