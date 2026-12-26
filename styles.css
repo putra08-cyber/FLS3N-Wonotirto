@@ -1686,3 +1686,12 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* MOBILE ONLY: reduce Menulis artwork by 8% and shift it 12% left */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-writing{
+   transform:translateX(-12vw) scale(.92)!important;
+   transform-origin:center bottom!important;
+ }
+}
