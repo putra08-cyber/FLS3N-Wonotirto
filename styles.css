@@ -1002,3 +1002,18 @@
 @media(max-width:560px){
  .fls-parallax-scene .layer-writing{left:77%!important;right:auto!important}
 }
+
+
+/* HERO: move the writing tableau farther right per latest feedback */
+@media(min-width:1100px){
+ .fls-parallax-scene .layer-writing{left:59%!important;right:auto!important}
+}
+@media(min-width:851px) and (max-width:1099px){
+ .fls-parallax-scene .layer-writing{left:57%!important;right:auto!important}
+}
+@media(max-width:850px){
+ .fls-parallax-scene .layer-writing{left:74%!important;right:auto!important}
+}
+@media(max-width:560px){
+ .fls-parallax-scene .layer-writing{left:80%!important;right:auto!important}
+}
