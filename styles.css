@@ -867,3 +867,48 @@
   .fls-parallax-scene .layer-cloud-one{width:24%!important;height:9%!important;left:54%!important;top:50%!important}
   .fls-parallax-scene .layer-cloud-two{width:18%!important;height:8%!important;right:0!important;left:auto!important;top:56%!important}
 }
+
+
+/* HERO COMPOSITION — bring the figures into a compact, overlapping festival tableau */
+@media(min-width:1100px){
+ .fls-parallax-scene .layer-dancer{
+   width:32%!important;height:91%!important;left:28.5%!important;bottom:-14%!important;
+   object-position:center bottom!important;z-index:3!important;
+ }
+ .fls-parallax-scene .layer-pantomime{
+   width:22%!important;height:57%!important;left:43.5%!important;bottom:0!important;
+   object-position:center bottom!important;z-index:4!important;
+ }
+ .fls-parallax-scene .layer-storyteller{
+   width:22.5%!important;height:60%!important;left:56.5%!important;bottom:0!important;
+   object-position:center bottom!important;z-index:5!important;
+ }
+ .fls-parallax-scene .layer-craft{
+   width:26%!important;height:49%!important;left:66.5%!important;right:auto!important;bottom:0!important;
+   object-position:center bottom!important;z-index:6!important;
+ }
+ .fls-parallax-scene .layer-writing{
+   width:22%!important;height:43%!important;left:72.5%!important;right:auto!important;bottom:0!important;
+   object-position:center bottom!important;z-index:7!important;
+ }
+ .fls-parallax-scene .layer-candi{
+   width:14.5%!important;height:53%!important;right:1%!important;left:auto!important;bottom:5%!important;z-index:2!important;
+ }
+ /* Ornaments placed along the upper skyline, with air around the mountain peak */
+ .fls-parallax-scene .layer-cloud-one{
+   width:15.5%!important;height:14%!important;left:59.5%!important;top:8%!important;z-index:1!important;
+ }
+ .fls-parallax-scene .layer-cloud-two{
+   width:12.5%!important;height:11.5%!important;left:78%!important;right:auto!important;top:15%!important;z-index:1!important;
+ }
+}
+@media(min-width:851px) and (max-width:1099px){
+ .fls-parallax-scene .layer-dancer{width:32%!important;height:84%!important;left:27%!important;bottom:-12%!important}
+ .fls-parallax-scene .layer-pantomime{width:22%!important;height:53%!important;left:42%!important;bottom:0!important}
+ .fls-parallax-scene .layer-storyteller{width:23%!important;height:55%!important;left:55%!important;bottom:0!important}
+ .fls-parallax-scene .layer-craft{width:27%!important;height:45%!important;left:66%!important;right:auto!important;bottom:0!important}
+ .fls-parallax-scene .layer-writing{width:22%!important;height:40%!important;left:73%!important;right:auto!important;bottom:0!important}
+ .fls-parallax-scene .layer-candi{width:15%!important;height:47%!important;right:1%!important;bottom:5%!important}
+ .fls-parallax-scene .layer-cloud-one{width:16%!important;height:13%!important;left:59%!important;top:8%!important}
+ .fls-parallax-scene .layer-cloud-two{width:13%!important;height:11%!important;left:78%!important;right:auto!important;top:15%!important}
+}
