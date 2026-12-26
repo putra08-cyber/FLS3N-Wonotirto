@@ -638,3 +638,17 @@
     filter: drop-shadow(0 10px 16px rgba(0,0,0,.16))!important;
   }
 }
+
+
+/* Critical parallax transform override: previous transform:none rule disabled layer movement */
+.fls-parallax-scene .parallax-layer{
+  transform: translate3d(var(--layer-x,0px),var(--layer-y,0px),0)!important;
+  transition: transform .10s ease-out!important;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce){
+  .fls-parallax-scene .parallax-layer{
+    transform:none!important;
+    transition:none!important;
+  }
+}
