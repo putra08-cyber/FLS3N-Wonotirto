@@ -2049,3 +2049,12 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Menulis illustration 10% right */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-writing{
+   left:67.5%!important;
+   right:auto!important;
+ }
+}
