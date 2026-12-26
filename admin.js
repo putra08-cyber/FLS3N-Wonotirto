@@ -193,11 +193,14 @@ async function deleteRecord(key,row){
    ? `Hapus pendaftaran “${summary(modules[key],row)}”?\\n\\nPendaftaran ini memiliki ${participantCount} peserta. Jika dilanjutkan, data pendaftaran dan seluruh ${participantCount} peserta yang terhubung akan ikut dihapus.\\n\\nTindakan ini tidak dapat dibatalkan.`
    : `Hapus pendaftaran “${summary(modules[key],row)}”?\\n\\nPendaftaran ini tidak memiliki peserta terkait. Tindakan ini tidak dapat dibatalkan.`;
   if(!confirm(message))return;
-  const {data,error}=await sb.rpc('admin_delete_registration_and_participants',{p_registration_id:row.id});
-  if(error){toast('Gagal menghapus: '+error.message);return}
-  const removed=data?.participants_deleted??participantCount;
-  toast(`Pendaftaran dihapus beserta ${removed} peserta terkait.`);
-  await renderModule(key);return;
+  showAdminLoading('Menghapus pendaftaran beserta peserta terkait...');
+  try{
+   const {data,error}=await sb.rpc('admin_delete_registration_and_participants',{p_registration_id:row.id});
+   if(error){toast('Gagal menghapus: '+error.message);return}
+   const removed=data?.participants_deleted??participantCount;
+   toast(`Pendaftaran dihapus beserta ${removed} peserta terkait.`);
+   await renderModule(key);return;
+  }finally{hideAdminLoading()}
  }
  if(key==='gallery_albums'){
   const albumTitle=String(row.title||'').trim();
@@ -206,16 +209,22 @@ async function deleteRecord(key,row){
   const {count:photoCount,error:photoCountError}=await sb.from('gallery').select('id',{count:'exact',head:true}).eq('album_id',row.id);
   if(photoCountError){toast('Tidak dapat memeriksa foto album: '+photoCountError.message);return}
   if(!confirm(`Hapus album “${albumTitle}” beserta ${photoCount||0} foto dan folder Google Drive-nya? Folder beserta isinya akan dipindahkan ke Sampah Drive. Tindakan ini tidak dapat dibatalkan dari website.`))return;
-  const driveResult=await requestDriveDeleteAlbumFolder(String(yr.year),albumTitle);
-  if(!driveResult||driveResult.success!==true){toast('Folder Drive gagal dihapus. Data album tetap dipertahankan. '+(driveResult?.error||''));return}
-  const {error}=await sb.from('gallery_albums').delete().eq('id',row.id);
-  if(error){toast('Folder Drive sudah masuk Sampah, tetapi data album gagal dihapus dari Supabase: '+error.message);return}
-  toast('Album, foto terkait, dan folder Drive berhasil dihapus.');await renderModule(key);return
+  showAdminLoading('Menghapus album, foto, dan folder Google Drive...');
+  try{
+   const driveResult=await requestDriveDeleteAlbumFolder(String(yr.year),albumTitle);
+   if(!driveResult||driveResult.success!==true){toast('Folder Drive gagal dihapus. Data album tetap dipertahankan. '+(driveResult?.error||''));return}
+   const {error}=await sb.from('gallery_albums').delete().eq('id',row.id);
+   if(error){toast('Folder Drive sudah masuk Sampah, tetapi data album gagal dihapus dari Supabase: '+error.message);return}
+   toast('Album, foto terkait, dan folder Drive berhasil dihapus.');await renderModule(key);return;
+  }finally{hideAdminLoading()}
  }
  if(!confirm(`Hapus data “${summary(modules[key],row)}”? Tindakan ini tidak dapat dibatalkan.`))return;
- const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);
- if(error){toast('Gagal menghapus: '+error.message);return}
- toast('Data berhasil dihapus.');await renderModule(key)
+ showAdminLoading('Menghapus data...');
+ try{
+  const {error}=await sb.from(modules[key].table).delete().eq('id',row.id);
+  if(error){toast('Gagal menghapus: '+error.message);return}
+  toast('Data berhasil dihapus.');await renderModule(key)
+ }finally{hideAdminLoading()}
 }
 function saveDocumentDraft(){
  const form=$('record-form');if(!form)return;const values={};for(const el of form.elements){if(!el.name)continue;values[el.name]=el.type==='checkbox'?el.checked:el.value;}
