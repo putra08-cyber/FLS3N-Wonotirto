@@ -1411,3 +1411,11 @@
  .hero-art.fls-parallax{height:100%!important;max-height:none!important;}
  .fls-parallax-scene{height:100%!important;}
 }
+
+
+/* HERO DESKTOP FULL SCREEN: increase height one more step */
+@media (min-width:1101px){
+ .hero{height:560px!important;min-height:560px!important;max-height:560px!important;}
+ .hero-art.fls-parallax{height:100%!important;max-height:none!important;}
+ .fls-parallax-scene{height:100%!important;}
+}
