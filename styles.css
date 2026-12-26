@@ -2117,3 +2117,45 @@
    object-position:center bottom!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Candi another 10% and shift it 10 percentage points right */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-candi{
+   width:30.36%!important;
+   height:85.8%!important;
+   right:-13%!important;
+   left:auto!important;
+   bottom:-5%!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Bertutur by 10% from current dimensions */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-storyteller{
+   left:54%!important;
+   width:27.5%!important;
+   height:69.3%!important;
+   bottom:0!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Menari by 5% from current scale */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-dancer{
+   transform:scale(1.08675)!important;
+   transform-origin:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Kriya 2 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-craft{
+   left:47.5%!important;
+   right:auto!important;
+ }
+}
