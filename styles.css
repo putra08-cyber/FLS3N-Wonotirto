@@ -2295,3 +2295,14 @@
    transform:translateX(-50%)!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Cloud Two 20% right and Cloud One 30% left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-cloud-two{
+   transform:translateX(-30%)!important;
+ }
+ .fls-parallax-scene .layer-cloud-one{
+   transform:translateX(-30%)!important;
+ }
+}
