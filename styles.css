@@ -1746,3 +1746,17 @@
    bottom:-5%!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Candi 2% left; enlarge Menari 10% and lower it another 10% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-candi{
+   transform:translateX(5vw) scale(1.725)!important;
+   transform-origin:center bottom!important;
+ }
+ .fls-parallax-scene .layer-dancer{
+   transform:translateX(-10vw) scale(1.2705)!important;
+   transform-origin:center bottom!important;
+   bottom:-15%!important;
+ }
+}
