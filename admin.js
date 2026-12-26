@@ -396,7 +396,7 @@ async function renderCertificateSettings(selectedYearId=currentYear){
  $('certificate-background-upload').onclick=async()=>{
   const picker=$('certificate-background-file'),status=$('certificate-background-upload-status'),btn=$('certificate-background-upload'),file=picker.files?.[0];
   if(!file){status.textContent='Pilih file background terlebih dahulu.';return}
-  if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){status.textContent='Format yang diperbolehkan: PNG, JPG, atau WEBP.';return}
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){status.textContent='Format yang diperbolehkan: PNG, JPG, atau WEBP.';return}
   const endpoint=window.FLS3N_CONFIG.DRIVE_UPLOAD_GAS_URL;if(!endpoint){status.textContent='URL Apps Script belum dikonfigurasi.';return}
   if(file.size>15*1024*1024){status.textContent='Ukuran file maksimal 15 MB.';return}
   btn.disabled=picker.disabled=true;btn.textContent='⏳ Mengunggah…';status.textContent='Mengunggah background ke Google Drive folder SERTIFIKAT…';
