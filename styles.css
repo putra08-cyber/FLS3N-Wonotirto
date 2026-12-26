@@ -1060,3 +1060,21 @@
  filter:none!important;
  pointer-events:none!important;
 }
+
+
+/* HERO FRAME: behave like a cover background, but remain the foremost overlay */
+.fls-parallax-scene .layer-frame{
+ position:absolute!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ object-fit:cover!important;
+ object-position:center center!important;
+ margin:0!important;
+ padding:0!important;
+ transform:none!important;
+ z-index:999!important;
+ opacity:1!important;
+ filter:none!important;
+ pointer-events:none!important;
+}
