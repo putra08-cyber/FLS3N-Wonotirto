@@ -2200,3 +2200,30 @@
    transform:translateX(-15%)!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Bertutur 10 percentage points left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-storyteller{
+   left:44%!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Pantomim another 10% */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-pantomime{
+   left:38.5%!important;
+   width:30.36%!important;
+   height:73.92%!important;
+   bottom:-5%!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
+
+/* FULL-SCREEN DESKTOP ONLY: shift Cloud Two another 15% left */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-cloud-two{
+   transform:translateX(-30%)!important;
+ }
+}
