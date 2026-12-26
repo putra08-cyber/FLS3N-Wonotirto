@@ -1802,3 +1802,12 @@
 @media(max-width:560px) and (prefers-reduced-motion:reduce){
  .fls-parallax-scene .parallax-layer{animation:none!important;translate:none!important}
 }
+
+
+/* MOBILE ONLY: place both cloud artworks above all other hero illustrations */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-one,
+ .fls-parallax-scene .layer-cloud-two{
+   z-index:99!important;
+ }
+}
