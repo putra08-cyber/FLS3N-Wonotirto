@@ -1419,3 +1419,16 @@
  .hero-art.fls-parallax{height:100%!important;max-height:none!important;}
  .fls-parallax-scene{height:100%!important;}
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge dancing illustration and shift it right */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-dancer{
+   width:38%!important;
+   height:88%!important;
+   left:29%!important;
+   bottom:-3%!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
