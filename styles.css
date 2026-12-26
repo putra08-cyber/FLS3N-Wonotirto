@@ -1396,3 +1396,10 @@
  .fls-parallax-scene .layer-candi{right:-4%!important;width:24%!important;height:67%!important;bottom:-5%!important;left:auto!important;object-fit:contain!important;object-position:center bottom!important}
  .fls-parallax-scene img.layer-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;object-position:center!important;z-index:99999!important}
 }
+
+
+/* MID-SCREEN LANDSCAPE: extend the hero artwork to the section's right edge */
+@media (min-width:900px) and (max-width:1100px){
+ .hero-art.fls-parallax{left:0!important;right:-5.2vw!important;width:calc(100% + 5.2vw)!important;}
+ .fls-parallax-scene{left:0!important;right:0!important;width:100%!important;}
+}
