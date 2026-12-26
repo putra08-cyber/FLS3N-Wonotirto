@@ -1201,3 +1201,30 @@
 @media(min-width:851px){.fls-parallax-scene .layer-candi{width:29%!important;height:82%!important;right:-6%!important;bottom:-10%!important;left:auto!important;object-fit:contain!important}}
 @media(max-width:850px){.fls-parallax-scene .layer-candi{width:27%!important;height:52%!important;right:-4%!important;bottom:1%!important;left:auto!important;object-fit:contain!important}}
 @media(max-width:560px){.fls-parallax-scene .layer-candi{width:29%!important;height:39%!important;right:-5%!important;bottom:6%!important;left:auto!important;object-fit:contain!important}}
+
+
+/* HERO responsive composition correction: viewport-height desktop and grounded temple */
+@media(min-width:1100px){
+ .hero{height:calc(100svh - 72px)!important;min-height:640px!important;max-height:900px!important;grid-template-columns:1.05fr .95fr!important;align-items:center!important}
+ .hero-art.fls-parallax{height:100%!important;min-height:0!important}
+ .fls-parallax-scene .layer-candi{width:31%!important;height:84%!important;right:-8%!important;bottom:-17%!important;left:auto!important;object-fit:contain!important;object-position:center bottom!important}
+}
+@media(min-width:851px) and (max-width:1099px){
+ .hero{min-height:calc(100svh - 72px)!important;height:auto!important;grid-template-columns:1fr!important;padding:48px 6vw 28px!important}
+ .hero-art.fls-parallax{height:420px!important;width:100%!important}
+ .fls-parallax-scene .layer-candi{width:30%!important;height:76%!important;right:-6%!important;bottom:-9%!important;left:auto!important;object-fit:contain!important;object-position:center bottom!important}
+}
+@media(max-width:850px){
+ .hero{min-height:760px!important;height:auto!important;grid-template-columns:1fr!important;padding:34px 22px 18px!important;align-content:start!important}
+ .hero-content{position:relative!important;z-index:2!important;width:100%!important;max-width:100%!important}
+ .hero-art.fls-parallax{position:relative!important;inset:auto!important;width:100%!important;height:350px!important;margin:8px 0 -8px!important}
+ .fls-parallax-scene{inset:0!important}
+ .fls-parallax-scene .layer-candi{width:31%!important;height:52%!important;right:-5%!important;bottom:-4%!important;left:auto!important;object-fit:contain!important;object-position:center bottom!important}
+}
+@media(max-width:560px){
+ .hero{min-height:780px!important;padding:30px 18px 14px!important}
+ .hero h1{font-size:clamp(35px,8.5vw,46px)!important;line-height:1.08!important}
+ .hero p{font-size:14px!important;line-height:1.55!important;max-width:100%!important}
+ .hero-art.fls-parallax{height:300px!important;width:100%!important;margin-top:10px!important}
+ .fls-parallax-scene .layer-candi{width:32%!important;height:48%!important;right:-6%!important;bottom:-3%!important}
+}
