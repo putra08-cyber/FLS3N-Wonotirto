@@ -1915,3 +1915,14 @@
    z-index:2!important;
  }
 }
+
+
+/* MOBILE ONLY: shift Cloud One 10% right and Cloud Two 5% left */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-one{
+   left:57%!important;right:auto!important;top:5%!important;
+ }
+ .fls-parallax-scene .layer-cloud-two{
+   left:30.5%!important;right:auto!important;top:5%!important;
+ }
+}
