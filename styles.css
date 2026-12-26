@@ -1770,3 +1770,13 @@
    bottom:-15%!important;
  }
 }
+
+
+/* MOBILE ONLY: enlarge Menari artwork by 8% from its current size */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-dancer{
+   transform:translateX(-10vw) scale(1.30356)!important;
+   transform-origin:center bottom!important;
+   bottom:-15%!important;
+ }
+}
