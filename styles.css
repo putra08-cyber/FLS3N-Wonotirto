@@ -551,3 +551,20 @@
  .hero-art .note-one{top:10%;right:2%;font-size:9px}
  .hero-art .note-two{left:4%;bottom:3%;font-size:9px}
 }
+
+/* HERO composition balance revision */
+.hero{min-height:560px!important;height:clamp(560px,42vw,660px)!important;grid-template-columns:1fr!important;padding:64px clamp(24px,6vw,90px)!important;background:#14283f!important;overflow:hidden!important}
+.hero:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#14283f 0%,rgba(20,40,63,.98) 30%,rgba(20,40,63,.82) 43%,rgba(20,40,63,.35) 58%,rgba(20,40,63,.05) 76%,rgba(20,40,63,.1) 100%)}
+.hero-content{width:min(43%,590px)!important;max-width:590px!important;z-index:5!important;align-self:center}
+.hero h1{font-size:clamp(42px,5vw,68px)!important;line-height:1.1!important;margin:18px 0!important}.hero p{max-width:450px!important;color:#d8e1eb!important}
+.hero-art.fls-parallax{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;z-index:1!important;pointer-events:none!important}
+.fls-parallax-scene{inset:0!important;overflow:hidden!important}
+.fls-parallax-scene .layer-mountains{width:100%!important;height:100%!important;inset:0!important;object-fit:cover!important;object-position:58% center!important;opacity:.88!important;z-index:0!important}
+.fls-parallax-scene .layer-candi{width:14%!important;height:56%!important;right:3%!important;bottom:8%!important;z-index:2!important}
+.fls-parallax-scene .layer-dancer{width:27%!important;height:78%!important;left:39%!important;bottom:0!important;z-index:3!important}
+.fls-parallax-scene .layer-pantomime{width:19%!important;height:53%!important;left:51%!important;bottom:0!important;z-index:4!important}
+.fls-parallax-scene .layer-storyteller{width:22%!important;height:58%!important;left:62%!important;bottom:0!important;z-index:5!important}
+.fls-parallax-scene .layer-craft{width:25%!important;height:52%!important;right:8%!important;bottom:0!important;z-index:6!important}
+.hero-art .floating-note{z-index:7!important}.hero-art .note-one{top:17%!important;right:4%!important}.hero-art .note-two{bottom:9%!important;left:57%!important}
+@media(max-width:850px){.hero{height:auto!important;min-height:680px!important;padding:52px 28px 32px!important}.hero:after{background:linear-gradient(180deg,#14283f 0%,rgba(20,40,63,.97) 36%,rgba(20,40,63,.65) 58%,rgba(20,40,63,.12) 100%)}.hero-content{width:100%!important;max-width:640px!important;align-self:start}.fls-parallax-scene .layer-mountains{object-position:58% center!important;opacity:.75!important}.fls-parallax-scene .layer-dancer{width:35%!important;height:48%!important;left:20%!important}.fls-parallax-scene .layer-pantomime{width:25%!important;height:36%!important;left:33%!important}.fls-parallax-scene .layer-storyteller{width:29%!important;height:39%!important;left:47%!important}.fls-parallax-scene .layer-craft{width:32%!important;height:36%!important;right:4%!important}.fls-parallax-scene .layer-candi{width:17%!important;height:37%!important;right:1%!important;bottom:14%!important}.hero-art .note-one{top:48%!important;right:3%!important}.hero-art .note-two{left:8%!important;bottom:4%!important}}
+@media(max-width:560px){.hero{min-height:700px!important;padding:36px 20px 24px!important}.hero h1{font-size:clamp(37px,9vw,48px)!important}.hero-content{width:100%!important}.fls-parallax-scene .layer-mountains{object-position:62% center!important;opacity:.58!important}.fls-parallax-scene .layer-dancer{width:43%!important;height:34%!important;left:4%!important}.fls-parallax-scene .layer-pantomime{width:30%!important;height:27%!important;left:20%!important}.fls-parallax-scene .layer-storyteller{width:34%!important;height:29%!important;left:37%!important}.fls-parallax-scene .layer-craft{width:37%!important;height:27%!important;right:0!important}.fls-parallax-scene .layer-candi{width:21%!important;height:28%!important;right:0!important;bottom:20%!important}.hero-art .note-one{top:54%!important;right:2%!important;font-size:9px}.hero-art .note-two{left:4%!important;bottom:2%!important;font-size:9px}}
