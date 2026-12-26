@@ -1090,3 +1090,15 @@
  transform:none!important;
  z-index:999!important;
 }
+
+
+/* HERO FRAME: reduce previous zoom; keep border details visible */
+.fls-parallax-scene .layer-frame{
+ inset:-1.5%!important;
+ width:103%!important;
+ height:103%!important;
+ object-fit:cover!important;
+ object-position:center center!important;
+ transform:none!important;
+ z-index:999!important;
+}
