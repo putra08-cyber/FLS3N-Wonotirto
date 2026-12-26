@@ -2040,3 +2040,12 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: enlarge Menari illustration by 15% */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-dancer{
+   transform:scale(1.15)!important;
+   transform-origin:center bottom!important;
+ }
+}
