@@ -1934,3 +1934,13 @@
    left:28.5%!important;right:auto!important;top:5%!important;
  }
 }
+
+
+/* MOBILE HALF-SCREEN FOCUS: enlarge Pantomim illustration by 20% */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-pantomime{
+   transform:translateX(-10vw) scale(1.3662)!important;
+   transform-origin:center bottom!important;
+   bottom:-15%!important;
+ }
+}
