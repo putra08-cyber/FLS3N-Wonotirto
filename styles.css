@@ -1903,3 +1903,15 @@
    left:47%!important;right:auto!important;top:5%!important;
  }
 }
+
+
+/* MOBILE ONLY: place both clouds behind the Bertutur illustration */
+@media(max-width:560px){
+ .fls-parallax-scene .layer-cloud-one,
+ .fls-parallax-scene .layer-cloud-two{
+   z-index:1!important;
+ }
+ .fls-parallax-scene .layer-storyteller{
+   z-index:2!important;
+ }
+}
