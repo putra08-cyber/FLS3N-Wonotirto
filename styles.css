@@ -2087,3 +2087,12 @@
    object-position:center bottom!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: shift Kriya 3 percentage points right */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-craft{
+   left:49.5%!important;
+   right:auto!important;
+ }
+}
