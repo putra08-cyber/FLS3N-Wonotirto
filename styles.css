@@ -378,3 +378,39 @@
   #gallery-lightbox .gallery-lightbox-counter{bottom:10px;}
   #gallery-lightbox .gallery-lightbox-caption{bottom:42px;font-size:11px;}
 }
+
+
+/* Album covers: fixed, consistent frame for portrait and landscape images */
+#gallery-albums .gallery-album-card{overflow:hidden;}
+#gallery-albums .gallery-album-cover{
+  position:relative;
+  width:100%;
+  aspect-ratio:4/3;
+  height:auto;
+  min-height:0;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f5f3ed;
+  border-radius:14px 14px 0 0;
+}
+#gallery-albums .gallery-album-cover img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain!important;
+  object-position:center;
+  margin:0;
+}
+#gallery-albums .gallery-photo-count{
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  z-index:1;
+}
+@media(max-width:600px){
+  #gallery-albums .gallery-album-cover{aspect-ratio:4/3;}
+}
