@@ -2338,3 +2338,13 @@
    transform:translateX(-50vw)!important;
  }
 }
+
+
+/* FULL-SCREEN DESKTOP ONLY: position Cloud One between Menari and Bertutur */
+@media (min-width:1101px){
+ .fls-parallax-scene .layer-cloud-one{
+   left:44%!important;
+   right:auto!important;
+   transform:none!important;
+ }
+}
