@@ -1557,3 +1557,20 @@
    transform-origin:center bottom!important;
  }
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: enlarge Bertutur by 10% */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-storyteller{
+   transform:scale(1.1)!important;
+   transform-origin:center bottom!important;
+ }
+}
+
+/* HALF-PAGE LANDSCAPE ONLY: enlarge Kriya by 5% */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-craft{
+   transform:scale(1.05)!important;
+   transform-origin:center bottom!important;
+ }
+}
