@@ -1504,3 +1504,16 @@
 @media (min-width:900px) and (max-width:1100px){
  .fls-parallax-scene img.layer-frame{display:none!important;}
 }
+
+
+/* HALF-PAGE LANDSCAPE ONLY: enlarge Dancer illustration by 15% */
+@media (min-width:900px) and (max-width:1100px){
+ .fls-parallax-scene .layer-dancer{
+   left:24.8%!important;
+   width:33.35%!important;
+   height:87.4%!important;
+   bottom:-2%!important;
+   object-fit:contain!important;
+   object-position:center bottom!important;
+ }
+}
