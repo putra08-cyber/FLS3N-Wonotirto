@@ -987,3 +987,18 @@
  }
  .fls-parallax-scene .layer-craft{z-index:5!important}
 }
+
+
+/* HERO: nudge the writing tableau slightly to the right */
+@media(min-width:1100px){
+ .fls-parallax-scene .layer-writing{left:56%!important;right:auto!important}
+}
+@media(min-width:851px) and (max-width:1099px){
+ .fls-parallax-scene .layer-writing{left:54%!important;right:auto!important}
+}
+@media(max-width:850px){
+ .fls-parallax-scene .layer-writing{left:71%!important;right:auto!important}
+}
+@media(max-width:560px){
+ .fls-parallax-scene .layer-writing{left:77%!important;right:auto!important}
+}
