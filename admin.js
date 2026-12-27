@@ -456,8 +456,9 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
  const certTabGroups={
+  general:[certPanelIndex('Judul, Nomor & Ukuran')].filter(i=>i>=0),
   logos:[certPanelIndex('Pengaturan Kop Sertifikat')].filter(i=>i>=0),
-  design:[certPanelIndex('Desain & Latar'),certPanelIndex('Format Sertifikat'),certPanelIndex('Judul, Nomor & Ukuran')].filter(i=>i>=0),
+  design:[certPanelIndex('Desain & Latar')].filter(i=>i>=0),
   body:[certPanelIndex('Isi Sertifikat')].filter(i=>i>=0),
   signatures:[certPanelIndex('Data dari Panitia'),certPanelIndex('Kiri · Tengah · Kanan')].filter(i=>i>=0)
  };
