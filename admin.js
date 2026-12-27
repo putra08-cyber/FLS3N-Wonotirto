@@ -530,9 +530,14 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   certPreview.innerHTML='<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine+
    '<h2 style="'+styleFor('title',32)+'">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2>'+
    '<div style="'+styleFor('number',14)+';margin-bottom:18px">'+esc(values.nomor_sertifikat)+'</div>'+
-   '<p style="font:14pt Arial,sans-serif;color:inherit">Diberikan kepada</p>'+
+   '<p style="font:14pt Arial,sans-serif;color:inherit">'+esc(form.elements.recipient_intro.value||'Diberikan kepada:')+'</p>'+
    '<h2 style="'+styleFor('recipient',26)+'">'+esc(values.nama_peserta)+'</h2>'+
+   '<p style="font:13pt Arial,sans-serif;color:inherit;margin:4px 0">'+esc(form.elements.school_intro.value||'Asal Lembaga:')+'</p>'+
+   '<div style="font:16pt Arial,sans-serif;color:inherit;margin:2px 0 8px">'+esc(values.nama_sekolah)+'</div>'+
+   '<div style="'+styleFor('number',14)+';margin-bottom:18px">'+esc(values.nomor_sertifikat)+'</div>'+
+   '<p style="font:13pt Arial,sans-serif;color:inherit;margin:4px 0">Sebagai</p>'+
    '<div style="'+styleFor('status',22)+'">'+esc(values.peringkat)+'</div>'+
+   '<h2 style="font:22pt Arial,sans-serif;font-weight:bold;color:inherit;margin:8px 0">'+esc(form.elements.branch_intro.value||'CABANG LOMBA')+' '+esc(values.cabang_lomba)+'</h2>'+
    '<div style="white-space:pre-wrap;line-height:1.6;text-align:inherit;font:12pt Arial,sans-serif;color:inherit">'+sampleHtml+'</div>'+
    '<div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+signatures+'</div>';
  }
