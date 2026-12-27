@@ -452,7 +452,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
  </form>`;
  const form=$('certificate-settings-form');
- const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
+ const certPanels=[...form.querySelectorAll('.panel')].filter(panel=>panel.id!=='certificate-preview'&&!panel.closest('#certificate-preview'));
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
  const certTabGroups={
