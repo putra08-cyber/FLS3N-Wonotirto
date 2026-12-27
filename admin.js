@@ -509,7 +509,8 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
     const cssVariable=(node.getAttribute('css-variable')||'').trim();
     const declared=cssVariable&&new RegExp(cssVariable+'\\s*:','i').test(svgText);
     const input=form.elements['frame_'+id+'_color'];
-    const defaultColor=(svgText.match(new RegExp(cssVariable+'\\s*:\\s*(#[0-9a-f]{6})','i'))||[])[1]||'';\n    return {id,label,cssVariable,defaultColor,supported:node.getAttribute('supported')==='true'&&!!declared&&!!input};
+    const defaultColor=(svgText.match(new RegExp(cssVariable+'\\s*:\\s*(#[0-9a-f]{6})','i'))||[])[1]||'';
+    return {id,label,cssVariable,defaultColor,supported:node.getAttribute('supported')==='true'&&!!declared&&!!input};
    });
   })();
   framePaletteMetadataCache.set(url,task);
