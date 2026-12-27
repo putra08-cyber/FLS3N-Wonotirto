@@ -534,7 +534,6 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
    '<h2 style="'+styleFor('recipient',26)+'">'+esc(values.nama_peserta)+'</h2>'+
    '<p style="font:13pt Arial,sans-serif;color:inherit;margin:4px 0">'+esc(form.elements.school_intro.value||'Asal Lembaga:')+'</p>'+
    '<div style="font:16pt Arial,sans-serif;color:inherit;margin:2px 0 8px">'+esc(values.nama_sekolah)+'</div>'+
-   '<div style="'+styleFor('number',14)+';margin-bottom:18px">'+esc(values.nomor_sertifikat)+'</div>'+
    '<p style="font:13pt Arial,sans-serif;color:inherit;margin:4px 0">Sebagai</p>'+
    '<div style="'+styleFor('status',22)+'">'+esc(values.peringkat)+'</div>'+
    '<h2 style="font:22pt Arial,sans-serif;font-weight:bold;color:inherit;margin:8px 0">'+esc(form.elements.branch_intro.value||'CABANG LOMBA')+' '+esc(values.cabang_lomba)+'</h2>'+
