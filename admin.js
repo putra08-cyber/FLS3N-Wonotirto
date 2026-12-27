@@ -326,7 +326,7 @@ btn.onclick=async()=>{
  finally{btn.disabled=false;picker.disabled=false}
 };
 }
-$('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-message').textContent='Memproses login…';const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-message').textContent='Login gagal: '+error.message;return}await checkSession()});
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const btn=$('login-form').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Memproses…';$('login-message').textContent='Memproses login…';try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-message').textContent='Login gagal: '+error.message;return}if(!data?.session){$('login-message').textContent='Login belum menghasilkan sesi. Silakan coba lagi.';return}await checkSession()}catch(err){$('login-message').textContent='Terjadi kesalahan saat login: '+(err?.message||String(err));console.error('Admin login error',err)}finally{btn.disabled=false;btn.textContent='Masuk'}});
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();await checkSession()});
 document.querySelectorAll('.admin-nav').forEach(b=>b.addEventListener('click',()=>showModule(b.dataset.module)));
 sb.auth.onAuthStateChange(()=>setTimeout(checkSession,0));checkSession();
