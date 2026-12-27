@@ -553,6 +553,12 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   span.append(document.createTextNode('🧩 '+(tokenLabels[key]||key)+' '));
   const x=document.createElement('button');x.type='button';x.dataset.removeToken='1';x.title='Hapus variabel';x.textContent='×';x.style.cssText='border:0;background:transparent;color:#64748b;cursor:pointer;padding:0;font-size:16px';span.appendChild(x);return span;
  }
+ function ensureRedactionFormatWrapper(){
+  if(!redactionEditor)return null;
+  let wrapper=redactionEditor.querySelector(':scope > .certificate-redaction-format');
+  if(!wrapper){wrapper=document.createElement('div');wrapper.className='certificate-redaction-format';wrapper.style.cssText='font-family:Arial,sans-serif;font-size:12pt;color:#14283f;font-weight:400;font-style:normal;text-decoration:none;text-align:left;line-height:1.6;white-space:pre-wrap;';while(redactionEditor.firstChild)wrapper.appendChild(redactionEditor.firstChild);redactionEditor.appendChild(wrapper)}
+  return wrapper;
+ }
  function syncRedaction(){
   if(!redactionEditor)return;
   const clone=redactionEditor.cloneNode(true);clone.querySelectorAll('.certificate-redaction-token').forEach(el=>el.replaceWith(document.createTextNode(el.dataset.token||'')));
@@ -578,11 +584,18 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   chip.addEventListener('click',()=>insertRedactionToken(chip.dataset.token));
  });
  if(redactionToolbar){
-  redactionToolbar.querySelectorAll('[data-redaction-cmd]').forEach(btn=>btn.addEventListener('click',()=>{redactionEditor.focus();document.execCommand(btn.dataset.redactionCmd,false,null);btn.style.background=btn.style.background==='rgb(199, 161, 91)'?'white':'#c7a15b';syncRedaction()}));
-  redactionToolbar.querySelectorAll('[data-redaction-align]').forEach(btn=>btn.addEventListener('click',()=>{redactionEditor.focus();document.execCommand('justify'+btn.dataset.redactionAlign,false,null);redactionToolbar.querySelectorAll('[data-redaction-align]').forEach(b=>{b.style.background='transparent';b.style.color='#64748b'});btn.style.background='#c7a15b';btn.style.color='#14283f';syncRedaction()}));
-  document.getElementById('redaction-font').addEventListener('change',e=>{redactionEditor.focus();document.execCommand('fontName',false,e.target.value);syncRedaction()});
-  document.getElementById('redaction-size').addEventListener('change',e=>{redactionEditor.focus();document.execCommand('fontSize',false,'7');redactionEditor.querySelectorAll('font[size="7"]').forEach(el=>{el.removeAttribute('size');el.style.fontSize=e.target.value+'pt'});syncRedaction()});
-  document.getElementById('redaction-color').addEventListener('input',e=>{redactionEditor.focus();document.execCommand('foreColor',false,e.target.value);syncRedaction()});
+  const redactionFormat=ensureRedactionFormatWrapper();
+  const formatButtons=redactionToolbar.querySelectorAll('[data-redaction-cmd]');
+  const refreshFormatButtons=()=>formatButtons.forEach(btn=>{const cmd=btn.dataset.redactionCmd;const active=(cmd==='bold'&&redactionFormat.style.fontWeight==='700')||(cmd==='italic'&&redactionFormat.style.fontStyle==='italic')||(cmd==='underline'&&redactionFormat.style.textDecoration.includes('underline'));btn.style.background=active?'#c7a15b':'white';btn.style.color=active?'#14283f':'#334155'});
+  formatButtons.forEach(btn=>btn.addEventListener('click',()=>{const cmd=btn.dataset.redactionCmd;if(cmd==='bold')redactionFormat.style.fontWeight=redactionFormat.style.fontWeight==='700'?'400':'700';else if(cmd==='italic')redactionFormat.style.fontStyle=redactionFormat.style.fontStyle==='italic'?'normal':'italic';else if(cmd==='underline')redactionFormat.style.textDecoration=redactionFormat.style.textDecoration.includes('underline')?'none':'underline';refreshFormatButtons();syncRedaction()}));
+  redactionToolbar.querySelectorAll('[data-redaction-align]').forEach(btn=>btn.addEventListener('click',()=>{redactionFormat.style.textAlign=btn.dataset.redactionAlign;redactionToolbar.querySelectorAll('[data-redaction-align]').forEach(b=>{b.style.background='transparent';b.style.color='#64748b'});btn.style.background='#c7a15b';btn.style.color='#14283f';syncRedaction()}));
+  const fontSelect=document.getElementById('redaction-font');fontSelect.value=(redactionFormat.style.fontFamily||'Arial').replace(/['\"]+/g,'').split(',')[0].trim();
+  fontSelect.addEventListener('change',e=>{redactionFormat.style.fontFamily=e.target.value;syncRedaction()});
+  const sizeSelect=document.getElementById('redaction-size');sizeSelect.value=String(parseFloat(redactionFormat.style.fontSize)||12);
+  sizeSelect.addEventListener('change',e=>{redactionFormat.style.fontSize=e.target.value+'pt';syncRedaction()});
+  const colorInput=document.getElementById('redaction-color');colorInput.value=redactionFormat.style.color||'#14283f';
+  colorInput.addEventListener('input',e=>{redactionFormat.style.color=e.target.value;syncRedaction()});
+  const activeAlign=redactionFormat.style.textAlign||'left';redactionToolbar.querySelectorAll('[data-redaction-align]').forEach(btn=>{if(btn.dataset.redactionAlign===activeAlign){btn.style.background='#c7a15b';btn.style.color='#14283f'}});refreshFormatButtons();
  }
 
  // Close color palette after a swatch is chosen and update its compact color chip.
