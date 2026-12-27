@@ -453,25 +453,25 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
  const certPreview=$('certificate-preview');
- const certGrid=document.createElement('div');certGrid.style.cssText='display:grid;grid-template-columns:minmax(320px,0.85fr) minmax(0,1.5fr);gap:16px;align-items:start';
+ const certGrid=document.createElement('div');certGrid.style.cssText='display:grid!important;grid-template-columns:minmax(0,0.9fr) minmax(0,1.35fr);gap:16px;align-items:start;width:100%;max-width:100%;box-sizing:border-box';
  const certLeft=document.createElement('div');certLeft.style.cssText='min-width:0';
  const certRight=document.createElement('div');certRight.style.cssText='min-width:0;position:sticky;top:12px';
  const certActions=form.querySelector('.modal-actions');
  const certMessage=$('certificate-settings-message');
  certPanels.forEach(panel=>certLeft.appendChild(panel));certLeft.appendChild(certActions);certLeft.appendChild(certMessage);
- certPreview.hidden=false;certPreview.style.cssText='display:block;position:relative;box-sizing:border-box;width:100%;height:auto;min-height:0;aspect-ratio:'+(form.elements.paper_size.value==='A4'?(form.elements.orientation.value==='landscape'?'297 / 210':'210 / 297'):(form.elements.orientation.value==='landscape'?'330 / 210':'210 / 330'))+';margin:0;padding:3.5% 3%;text-align:center;background:#fffdf8;border:8px solid #c7a15b;color:#14283f;overflow:hidden';
+ const paperEl=form.querySelector('[name="paper_size"]');const orientationEl=form.querySelector('[name="orientation"]');const paperValue=paperEl?.value||'A4';const orientationValue=orientationEl?.value||'landscape';const ratio=paperValue==='A4'?(orientationValue==='landscape'?'297 / 210':'210 / 297'):paperValue==='F4'?(orientationValue==='landscape'?'330 / 210':'210 / 330'):(orientationValue==='landscape'?'297 / 210':'210 / 297');certPreview.hidden=false;certPreview.style.cssText='display:block!important;position:relative;box-sizing:border-box;width:100%;height:auto;min-height:0;aspect-ratio:'+ratio+';margin:0;padding:3.5% 3%;text-align:center;background:#fffdf8;border:8px solid #c7a15b;color:#14283f;overflow:hidden';
  certPreview.querySelector('.eyebrow').textContent='PRATINJAU SERTIFIKAT • LANGSUNG';
  certGrid.append(certLeft,certRight);certRight.appendChild(certPreview);$('certificate-designer-tabs').after(certGrid);
  function showCertificateTab(key){
   const requested=certTabGroups[key]||[];
   // Tab mapping only operates on direct form sections; if mapping is empty, preserve all sections visibly.
   const valid=requested.length?requested:certPanels.map((_,index)=>index);
-  certPanels.forEach(panel=>{
-   panel.hidden=false;
-   panel.removeAttribute('hidden');
-   panel.style.setProperty('display','block','important');
-   panel.style.setProperty('visibility','visible','important');
-   panel.style.setProperty('opacity','1','important');
+  certPanels.forEach((panel,index)=>{
+   const show=valid.includes(index);
+   panel.hidden=!show;
+   panel.style.setProperty('display',show?'block':'none','important');
+   panel.style.setProperty('visibility',show?'visible':'hidden','important');
+   panel.style.setProperty('opacity',show?'1':'0','important');
   });
   certPreview.hidden=false;
   certPreview.style.display='block';
