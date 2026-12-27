@@ -466,11 +466,12 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   const requested=certTabGroups[key]||[];
   // Tab mapping only operates on direct form sections; if mapping is empty, preserve all sections visibly.
   const valid=requested.length?requested:certPanels.map((_,index)=>index);
-  certPanels.forEach((panel,index)=>{
+  certPanels.forEach(panel=>{
    panel.hidden=false;
    panel.removeAttribute('hidden');
-   panel.style.display=valid.includes(index)?'block':'';
-   panel.style.visibility='visible';
+   panel.style.setProperty('display','block','important');
+   panel.style.setProperty('visibility','visible','important');
+   panel.style.setProperty('opacity','1','important');
   });
   certPreview.hidden=false;
   certPreview.style.display='block';
