@@ -479,7 +479,7 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
    tahun:String(yearRec.year),tema:yearRec.theme||'Kreasi Seni, Inspirasi Negeri',
    nomor_sertifikat:form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I')
   };
-  const sample=form.elements.redaction.value.replace(/\\{\\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\\}\\}/g,(_,key)=>values[key]??'');
+  const sample=form.elements.redaction.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
   const bg=form.elements.background_url.value.trim();
   certPreview.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:420px;padding:40px 28px;text-align:center;background-color:#fffdf8;'+(bg?'background-image:url('+JSON.stringify(bg)+');background-position:center;background-size:cover;background-repeat:no-repeat;':'')+'border:8px solid '+form.elements.accent_color.value+';color:'+form.elements.primary_color.value+';overflow-wrap:anywhere';
   const styleFor=(prefix,defaultSize,defaultFont='Georgia')=>{
