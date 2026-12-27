@@ -589,10 +589,9 @@ const paperSizeSelect=form.elements['paper_size'];
  paperSizeSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
  orientationSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
  filterCertificateFrameOptions(false);
- // Collect all certificate settings panels, including any that became nested in markup,
- // then flatten them into the editor column so Kop and Badan/Isi remain separate tab sections.
- const certPanels=[...form.querySelectorAll('.panel')].filter(panel=>panel.id!=='certificate-preview');
- const certPanelIndex=(eyebrowText)=>certPanels.findIndex(panel=>(panel.querySelector('.eyebrow')?.textContent||'').trim().toLowerCase()===eyebrowText.toLowerCase());
+ // Only top-level form panels are tab sections. Nested panels/controls stay within their parent.
+ const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
+ const certPanelIndex=(eyebrowText)=>certPanels.findIndex(panel=>(panel.querySelector(':scope > .eyebrow')?.textContent||'').trim().toLowerCase()===eyebrowText.toLowerCase());
  const certTabGroups={
   general:[certPanelIndex('FORMAT SERTIFIKAT')].filter(i=>i>=0),
   logos:[certPanelIndex('KOP SERTIFIKAT')].filter(i=>i>=0),
