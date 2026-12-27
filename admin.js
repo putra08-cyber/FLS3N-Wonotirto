@@ -761,7 +761,15 @@ const paperSizeSelect=form.elements['paper_size'];
   numberOutput?.addEventListener('input',()=>{if(numberOutput.value==='')return;const value=Math.max(-50,Math.min(300,Number(numberOutput.value)));if(slider)slider.value=String(value);renderCertificateDesignerPreview()});
   numberOutput?.addEventListener('change',()=>{const value=Math.max(-50,Math.min(300,Number(numberOutput.value)||0));numberOutput.value=String(value);if(slider)slider.value=String(value);renderCertificateDesignerPreview()});
  });
- document.addEventListener('click',event=>{document.querySelectorAll('[id$="-line-spacing-menu"]').forEach(menu=>{const wrap=menu.parentElement;if(wrap&&!wrap.contains(event.target)){menu.style.display='none';wrap.querySelector('button[aria-haspopup="true"]')?.setAttribute('aria-expanded','false')}}});
+ document.addEventListener('click',event=>{
+  document.querySelectorAll('[id$="-line-spacing-menu"]').forEach(menu=>{
+   const wrap=menu.parentElement;
+   if(wrap&&!wrap.contains(event.target)){
+    menu.style.display='none';
+    wrap.querySelector('button[aria-haspopup="true"]')?.setAttribute('aria-expanded','false');
+   }
+  });
+ });
  // Add the same insert-data affordance to editable preset text fields, keeping their row-specific token sets.
  const certificateInsertFields=[
   {name:'number_format',tokens:[['urut','Nomor Urut','{urut}'],['bulan','Bulan','{bulan}'],['tahun','Tahun','{tahun}']]},
