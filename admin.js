@@ -442,7 +442,8 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
  </form>`;
  const form=$('certificate-settings-form');
- const certPanels=[...form.querySelectorAll(':scope > .panel')];
+ const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
+ // Panel groups are mapped from the actual order of sections in the form; preview is handled separately.
  const certTabGroups={
   logos:[1],design:[2,4],body:[0],signatures:[3,5]
  };
@@ -460,8 +461,13 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  function showCertificateTab(key){
   const requested=certTabGroups[key]||[];
   const valid=requested.filter(index=>certPanels[index]);
-  // Defensive fallback: if panel indexes do not match the current markup, never leave the editor blank.
-  certPanels.forEach((panel,index)=>{panel.style.display=valid.length?(valid.includes(index)?'':'none'):''});
+  certPanels.forEach((panel,index)=>{
+   panel.hidden=valid.length?!valid.includes(index):false;
+   panel.style.display=valid.length?(valid.includes(index)?'block':'none'):'block';
+   panel.style.visibility='visible';
+  });
+  certPreview.hidden=false;
+  certPreview.style.display='block';
   certTabButtons.forEach(btn=>{const active=btn.dataset.certTab===key;btn.style.background=active?'#c7a15b':'transparent';btn.style.color=active?'#14283f':'#405267';btn.style.borderColor=active?'#c7a15b':'#d8dee5'});
   renderCertificateDesignerPreview();
  }
