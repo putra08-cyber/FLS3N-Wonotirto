@@ -488,9 +488,15 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
  });
  // Word-like alignment toolbar linked to existing persisted position fields.
  form.querySelectorAll('select[name$="_position"]').forEach(sel=>{
-  const group=document.createElement('div');group.style.cssText='display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #d8dee5;border-radius:8px;background:#f8fafc';
-  const choices=[['left','☰','Rata kiri'],['center','≡','Rata tengah'],['right','☷','Rata kanan'],['justify','▤','Rata kiri-kanan']];
-  choices.forEach(([value,glyph,label])=>{const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.textContent=glyph;b.style.cssText='width:29px;height:27px;border:0;border-radius:5px;cursor:pointer;font:16px Arial;background:'+(sel.value===value?'#c7a15b':'transparent')+';color:'+(sel.value===value?'#14283f':'#475569');b.onclick=()=>{sel.value=value;group.querySelectorAll('button').forEach(x=>{x.style.background='transparent';x.style.color='#475569'});b.style.background='#c7a15b';b.style.color='#14283f';sel.dispatchEvent(new Event('change',{bubbles:true}))};group.appendChild(b)});
+  const group=document.createElement('div');group.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0;border:0;background:transparent;vertical-align:middle';
+  const icons={
+   left:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 9h11M4 13h16M4 17h11M4 21h16"/></svg>',
+   center:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h18M6 9h12M3 13h18M6 17h12M3 21h18"/></svg>',
+   right:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M9 9h11M4 13h16M9 17h11M4 21h16"/></svg>',
+   justify:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16"/></svg>'
+  };
+  const choices=[['left','Rata kiri'],['center','Rata tengah'],['right','Rata kanan'],['justify','Rata kiri-kanan']];
+  choices.forEach(([value,label])=>{const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icons[value];b.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;cursor:pointer;background:'+(sel.value===value?'#c7a15b':'transparent')+';color:'+(sel.value===value?'#14283f':'#64748b')+';transition:background .15s,color .15s';b.onclick=()=>{sel.value=value;group.querySelectorAll('button').forEach(x=>{x.style.background='transparent';x.style.color='#64748b'});b.style.background='#c7a15b';b.style.color='#14283f';sel.dispatchEvent(new Event('change',{bubbles:true}))};group.appendChild(b)});
   sel.style.display='none';sel.parentElement.insertBefore(group,sel);
  });
  // Compact Word-like toolbar: font family first, then size, swatch, alignment and B/I/U.
