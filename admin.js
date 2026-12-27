@@ -589,15 +589,16 @@ const paperSizeSelect=form.elements['paper_size'];
  paperSizeSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
  orientationSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
  filterCertificateFrameOptions(false);
- const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
- // Build tab groups from panel headings instead of brittle numeric indexes.
- const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
+ // Collect all certificate settings panels, including any that became nested in markup,
+ // then flatten them into the editor column so Kop and Badan/Isi remain separate tab sections.
+ const certPanels=[...form.querySelectorAll('.panel')].filter(panel=>panel.id!=='certificate-preview');
+ const certPanelIndex=(eyebrowText)=>certPanels.findIndex(panel=>(panel.querySelector('.eyebrow')?.textContent||'').trim().toLowerCase()===eyebrowText.toLowerCase());
  const certTabGroups={
-  general:[certPanelIndex('Judul, Nomor & Ukuran')].filter(i=>i>=0),
-  logos:[certPanelIndex('Pengaturan Kop Sertifikat')].filter(i=>i>=0),
-  design:[certPanelIndex('Desain & Latar')].filter(i=>i>=0),
-  body:[certPanelIndex('Isi Sertifikat')].filter(i=>i>=0),
-  signatures:[certPanelIndex('Data dari Panitia'),certPanelIndex('Kiri · Tengah · Kanan')].filter(i=>i>=0)
+  general:[certPanelIndex('FORMAT SERTIFIKAT')].filter(i=>i>=0),
+  logos:[certPanelIndex('KOP SERTIFIKAT')].filter(i=>i>=0),
+  design:[certPanelIndex('ASET VISUAL')].filter(i=>i>=0),
+  body:[certPanelIndex('REDAKSI')].filter(i=>i>=0),
+  signatures:[certPanelIndex('PENANDATANGAN'),certPanelIndex('PENANDATANGAN MULTI-POSISI')].filter(i=>i>=0)
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
  const certPreview=$('certificate-preview');
