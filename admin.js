@@ -458,7 +458,10 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  certPreview.querySelector('.eyebrow').textContent='PRATINJAU SERTIFIKAT • LANGSUNG';
  certGrid.append(certLeft,certRight);certRight.appendChild(certPreview);$('certificate-designer-tabs').after(certGrid);
  function showCertificateTab(key){
-  certPanels.forEach((panel,index)=>{panel.style.display=(certTabGroups[key]||[]).includes(index)?'':'none'});
+  const requested=certTabGroups[key]||[];
+  const valid=requested.filter(index=>certPanels[index]);
+  // Defensive fallback: if panel indexes do not match the current markup, never leave the editor blank.
+  certPanels.forEach((panel,index)=>{panel.style.display=valid.length?(valid.includes(index)?'':'none'):''});
   certTabButtons.forEach(btn=>{const active=btn.dataset.certTab===key;btn.style.background=active?'#c7a15b':'transparent';btn.style.color=active?'#14283f':'#405267';btn.style.borderColor=active?'#c7a15b':'#d8dee5'});
   renderCertificateDesignerPreview();
  }
