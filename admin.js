@@ -555,7 +555,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  });
 const paperSizeSelect=form.elements['paper_size'];
  const orientationSelect=form.elements['orientation'];
- function filterCertificateFrameOptions(){
+ function filterCertificateFrameOptions(clearInvalidSelection=true){
   const paper=paperSizeSelect.value,orientation=orientationSelect.value;
   let selectedIsValid=false;
   [...frameUrlSelect.options].forEach(option=>{
@@ -564,14 +564,16 @@ const paperSizeSelect=form.elements['paper_size'];
    option.hidden=!matches;
    if(matches&&option.value===frameUrlSelect.value)selectedIsValid=true;
   });
-  if(frameUrlSelect.value&&!selectedIsValid){
+  // Only clear a selected frame after the user changes page setup.
+  // On initial form render, preserve the value loaded from Supabase.
+  if(clearInvalidSelection&&frameUrlSelect.value&&!selectedIsValid){
    frameUrlSelect.value='';
    frameUrlSelect.dispatchEvent(new Event('change',{bubbles:true}));
   }
  }
- paperSizeSelect.addEventListener('change',filterCertificateFrameOptions);
- orientationSelect.addEventListener('change',filterCertificateFrameOptions);
- filterCertificateFrameOptions();
+ paperSizeSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
+ orientationSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
+ filterCertificateFrameOptions(false);
  const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
