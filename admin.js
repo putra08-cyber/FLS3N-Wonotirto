@@ -471,6 +471,24 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
    btn.onclick=()=>{form.elements[key].value=color;row.querySelectorAll('button').forEach(x=>{const selected=x.dataset.paletteColor.toLowerCase()===color.toLowerCase();x.style.borderColor=selected?'#14283f':'#d8dee5';x.style.boxShadow=selected?'0 0 0 2px #c7a15b':'none'});form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};row.appendChild(btn)});
   group.appendChild(row);framePaletteRoot.appendChild(group)
  });
+ const framePaletteReset=document.createElement('button');
+ framePaletteReset.type='button';
+ framePaletteReset.textContent='↺ Reset Warna Asli';
+ framePaletteReset.title='Kembalikan seluruh warna frame ke warna desain asli';
+ framePaletteReset.style.cssText='margin-top:4px;width:100%;padding:9px 12px;border:1px solid #c7a15b;border-radius:7px;background:#fff8e8;color:#14283f;font-size:12px;font-weight:700;cursor:pointer';
+ framePaletteReset.onclick=()=>{
+  const originalFrameColors={primary:'#14283f',accent:'#c7a15b',secondary:'#6ba7c8',background:'#f5f3ed'};
+  Object.entries(originalFrameColors).forEach(([role,color])=>{
+   const key='frame_'+role+'_color';form.elements[key].value=color;
+   framePaletteRoot.querySelectorAll('button[data-palette-role="'+role+'"]').forEach(btn=>{
+    const selected=btn.dataset.paletteColor.toLowerCase()===color.toLowerCase();
+    btn.style.borderColor=selected?'#14283f':'#d8dee5';
+    btn.style.boxShadow=selected?'0 0 0 2px #c7a15b':'none';
+   });
+  });
+  form.elements.frame_background_color.dispatchEvent(new Event('change',{bubbles:true}));
+ };
+ framePaletteRoot.appendChild(framePaletteReset);
  const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
