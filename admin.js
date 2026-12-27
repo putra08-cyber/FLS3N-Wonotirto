@@ -773,6 +773,16 @@ const paperSizeSelect=form.elements['paper_size'];
   {name:'branch_intro',tokens:[['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}']]},
   {name:'row8_intro',tokens:[['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['peringkat','Peringkat','{{peringkat}}']]}
  ];
+ // Make all editable certificate text presets auto-grow vertically like the Baris 1 title field.
+ ['number_format','recipient_intro','school_intro','branch_intro','row8_intro'].forEach(name=>{
+  const input=form.elements[name];
+  if(!input||input.tagName!=='INPUT'||input.type!=='text')return;
+  const area=document.createElement('textarea');
+  area.name=input.name;area.value=input.value;area.placeholder=input.placeholder||'';
+  area.rows=1;area.style.cssText='flex:1;min-width:0;width:100%;box-sizing:border-box;min-height:40px;max-height:none;overflow:hidden;resize:none;line-height:1.45;padding:10px 11px;border:1px solid #dce2ea;border-radius:9px;background:#fff;font:13px Arial,sans-serif;box-shadow:inset 0 1px 2px rgba(20,40,63,.025);margin-top:6px';
+  area.addEventListener('input',()=>{area.style.height='auto';area.style.height=area.scrollHeight+'px'});
+  input.replaceWith(area);area.style.height='auto';area.style.height=area.scrollHeight+'px';
+ });
  certificateInsertFields.forEach(config=>{
   const field=form.elements[config.name];if(!field||!field.parentElement)return;
   const label=field.closest('label');if(!label)return;
