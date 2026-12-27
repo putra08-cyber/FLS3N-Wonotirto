@@ -455,6 +455,26 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  const form=$('certificate-settings-form');
  
  const frameUrlSelect=form.elements['frame_url'];
+ // Preserve the unsaved frame and palette selections while the admin navigates between modules/tabs.
+ const frameSessionKey='fls3n_certificate_frame_state_'+String(yearRec.id||currentYear);
+ let frameSessionState={};
+ try{frameSessionState=JSON.parse(sessionStorage.getItem(frameSessionKey)||'{}')}catch(_){frameSessionState={}}
+ if(frameSessionState.frame_url&&[...frameUrlSelect.options].some(option=>option.value===frameSessionState.frame_url)){
+  frameUrlSelect.value=frameSessionState.frame_url;
+ }
+ ['primary','accent','secondary','tertiary','quaternary','quinary'].forEach(key=>{
+  const input=form.elements['frame_'+key+'_color'];
+  const color=frameSessionState['frame_'+key+'_color'];
+  if(input&&/^#[0-9a-f]{6}$/i.test(color||''))input.value=color;
+ });
+ form.addEventListener('change',()=>{
+  const state={frame_url:frameUrlSelect.value};
+  ['primary','accent','secondary','tertiary','quaternary','quinary'].forEach(key=>{
+   const input=form.elements['frame_'+key+'_color'];
+   if(input)state['frame_'+key+'_color']=input.value;
+  });
+  try{sessionStorage.setItem(frameSessionKey,JSON.stringify(state))}catch(_){}
+ });
  const framePaletteOptions=[
   {key:'primary',label:'Warna utama',color:form.elements['frame_primary_color'].value||'#14283f',active:false},
   {key:'accent',label:'Warna aksen',color:form.elements['frame_accent_color'].value||'#c7a15b',active:false},
