@@ -482,10 +482,20 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
   const sample=form.elements.redaction.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
   const bg=form.elements.background_url.value.trim();
   certPreview.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:420px;padding:40px 28px;text-align:center;background-color:#fffdf8;'+(bg?'background-image:url('+JSON.stringify(bg)+');background-position:center;background-size:cover;background-repeat:no-repeat;':'')+'border:8px solid '+form.elements.accent_color.value+';color:'+form.elements.primary_color.value+';overflow-wrap:anywhere';
+  // Query controls explicitly (including selected radio swatches) rather than relying on form.elements collections.
+  const readValue=name=>{
+   const checked=form.querySelector('[name="'+name+'"]:checked');
+   if(checked)return checked.value;
+   const el=form.querySelector('[name="'+name+'"]');
+   return el?el.value:'';
+  };
+  const readChecked=name=>{const el=form.querySelector('[name="'+name+'"]');return !!el&&el.checked===true};
   const styleFor=(prefix,defaultSize,defaultFont='Georgia')=>{
-   const font=form.elements[prefix+'_font'].value||defaultFont;
-   const size=Math.max(1,Math.min(prefix==='title'?100:72,Number(form.elements[prefix+'_size'].value)||defaultSize));
-   return 'font-family:'+JSON.stringify(font)+',serif;font-size:'+size+'pt;font-weight:'+(form.elements[prefix+'_bold'].checked?'700':'400')+';font-style:'+(form.elements[prefix+'_italic'].checked?'italic':'normal')+';text-decoration:'+(form.elements[prefix+'_underline'].checked?'underline':'none')+';text-align:'+form.elements[prefix+'_position'].value+';color:'+form.elements[prefix+'_color'].value+';margin:10px 0;line-height:1.25;overflow-wrap:anywhere';
+   const font=readValue(prefix+'_font')||defaultFont;
+   const size=Math.max(1,Math.min(prefix==='title'?100:72,Number(readValue(prefix+'_size'))||defaultSize));
+   const color=readValue(prefix+'_color')||'#14283f';
+   const position=readValue(prefix+'_position')||'center';
+   return 'font-family:'+font+',serif;font-size:'+size+'pt;font-weight:'+(readChecked(prefix+'_bold')?'700':'400')+';font-style:'+(readChecked(prefix+'_italic')?'italic':'normal')+';text-decoration:'+(readChecked(prefix+'_underline')?'underline':'none')+';text-align:'+position+';color:'+color+';margin:10px 0;line-height:1.25;overflow-wrap:anywhere';
   };
   const kopHtml=Array.from({length:5},(_,i)=>{
    const txt=form.elements['kop_text_'+i].value.trim();if(!txt)return '';
