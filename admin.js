@@ -833,7 +833,7 @@ async function certificateFrameDataUri(frameUrl,colors={}){
  let sourcePromise=certificateFrameSvgSourceCache.get(frameUrl);
  if(!sourcePromise){sourcePromise=fetch(frameUrl).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' saat mengambil frame SVG');return response.text()});certificateFrameSvgSourceCache.set(frameUrl,sourcePromise)}
  let svg=await sourcePromise;
- const palette={primary:colors.primary||'#14283f',accent:colors.accent||'#c7a15b',secondary:colors.secondary||'#6ba7c8',background:colors.background||'#f5f3ed'};
+ const palette={primary:colors.primary||'#14283f',accent:colors.accent||'#c7a15b',secondary:colors.secondary||'#6ba7c8',tertiary:colors.tertiary||'#0596cc',quaternary:colors.quaternary||'#78b20b',quinary:colors.quinary||'#fb8bb4'};
  Object.entries(palette).forEach(([key,color])=>{const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#14283f';const property='--frame-'+key;const pattern=new RegExp('('+property+'\\s*:\\s*)#[0-9a-f]{6}','i');svg=svg.replace(pattern,'$1'+safeColor)});
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
