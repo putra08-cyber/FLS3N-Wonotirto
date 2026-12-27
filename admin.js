@@ -628,13 +628,6 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  certGrid.style.gridTemplateColumns=window.innerWidth<900?'minmax(0,1fr)':'minmax(320px,0.85fr) minmax(0,1.5fr)';
 
  $('certificate-year-select').onchange=e=>renderCertificateSettings(e.target.value);
- const redactionField=form.elements.redaction;
- document.querySelectorAll('#certificate-token-puzzle [data-token]').forEach(chip=>{
-  chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',chip.dataset.token);e.dataTransfer.effectAllowed='copy'});
-  chip.addEventListener('click',()=>{const token=chip.dataset.token,start=redactionField.selectionStart??redactionField.value.length,end=redactionField.selectionEnd??start;redactionField.setRangeText(token,start,end,'end');redactionField.focus()});
- });
- redactionField.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
- redactionField.addEventListener('drop',e=>{e.preventDefault();const token=e.dataTransfer.getData('text/plain');if(!token)return;const rect=redactionField.getBoundingClientRect();const pos=redactionField.selectionStart??redactionField.value.length;redactionField.setRangeText(token,pos,redactionField.selectionEnd??pos,'end');redactionField.focus()});
  const backgroundLibrary=Array.isArray(saved.backgrounds)?saved.backgrounds.slice():[];
  $('certificate-background-library').onchange=e=>{form.elements.background_url.value=e.target.value||'';};
  $('certificate-background-upload').onclick=async()=>{
