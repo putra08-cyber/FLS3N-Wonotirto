@@ -717,8 +717,8 @@ const paperSizeSelect=form.elements['paper_size'];
  titleLineSpacingMenu?.addEventListener('click',event=>{const option=event.target.closest('[data-title-line-spacing]');if(!option)return;const value=option.dataset.titleLineSpacing;titleLineSpacingSelect.value=value;titleLineSpacingMenu.querySelectorAll('[data-title-line-spacing]').forEach(item=>{const active=item.dataset.titleLineSpacing===value;item.style.background=active?'#f7ecd5':'transparent';item.setAttribute('aria-checked',String(active));if(active){item.innerHTML=item.textContent.trim()+' <span style="color:#b38b3f;font-weight:700">✓</span>';}else item.textContent=item.textContent.trim();});titleLineSpacingMenu.style.display='none';titleLineSpacingBtn.setAttribute('aria-expanded','false');renderCertificateDesignerPreview();});
  document.addEventListener('click',event=>{if(titleLineSpacingWrap&&!titleLineSpacingWrap.contains(event.target)){titleLineSpacingMenu.style.display='none';titleLineSpacingBtn?.setAttribute('aria-expanded','false')}});
  document.querySelectorAll(".certificate-row-toggle").forEach(toggle=>{const row=toggle.getAttribute("data-row-toggle");const content=document.querySelector("[data-row-content='"+row+"']");toggle.addEventListener("click",()=>{const expanded=content&&content.style.display!=="none";if(content)content.style.display=expanded?"none":"block";toggle.setAttribute("aria-expanded",String(!expanded));toggle.textContent=expanded?"⌄":"⌃";toggle.title=(expanded?"Tampilkan":"Sembunyikan")+" Baris "+row;});});// Normalize per-row typography controls by cloning Baris 1's complete toolbar template.
- const certificateRowDefaults={number:14,recipient_intro:14,recipient:26,school_intro:13,status:22,branch_intro:22};
- const certificateRowPrefixes=['number','recipient_intro','recipient','school_intro','status','branch_intro'];
+ const certificateRowDefaults={number:14,recipient_intro:14,recipient:26,school_intro:13,status:22,branch_intro:22,row8_intro:22};
+ const certificateRowPrefixes=['number','recipient_intro','recipient','school_intro','status','branch_intro','row8_intro'];
  const titleToolbarTemplate=document.getElementById('certificate-title-toolbar-controls');
  certificateRowPrefixes.forEach(prefix=>{
   const sizeField=form.elements[prefix+'_size'];
@@ -770,7 +770,8 @@ const paperSizeSelect=form.elements['paper_size'];
   {name:'number_format',tokens:[['urut','Nomor Urut','{urut}'],['bulan','Bulan','{bulan}'],['tahun','Tahun','{tahun}']]},
   {name:'recipient_intro',tokens:[['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}'],['nomor_sertifikat','Nomor Sertifikat','{{nomor_sertifikat}}']]},
   {name:'school_intro',tokens:[['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}']]},
-  {name:'branch_intro',tokens:[['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}']]}
+  {name:'branch_intro',tokens:[['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}']]},
+  {name:'row8_intro',tokens:[['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tahun','Tahun','{{tahun}}'],['tema','Tema','{{tema}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['peringkat','Peringkat','{{peringkat}}']]}
  ];
  certificateInsertFields.forEach(config=>{
   const field=form.elements[config.name];if(!field||!field.parentElement)return;
