@@ -455,23 +455,44 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
  </form>`;
  const form=$('certificate-settings-form');
- const framePaletteOptions={
-  primary:[['Navy','#14283f'],['Arang','#1f2937'],['Marun','#7f1d1d'],['Hijau Hutan','#166534'],['Ungu','#5b21b6'],['Teal','#115e59'],['Merah','#b91c1c'],['Slate','#475569'],['Cokelat','#78350f'],['Hitam','#111827']],
-  accent:[['Gold','#c7a15b'],['Amber','#d97706'],['Silver','#94a3b8'],['Bronze','#92400e'],['Rose','#be123c'],['Turquoise','#0d9488'],['Kuning','#eab308'],['Copper','#b45309'],['Magenta','#c026d3'],['Putih','#f8fafc']],
-  secondary:[['Sky Blue','#6ba7c8'],['Cyan','#38bdf8'],['Mint','#6ee7b7'],['Pink','#f9a8d4'],['Lavender','#a78bfa'],['Turquoise','#2dd4bf'],['Coral','#fb7185'],['Blue','#60a5fa'],['Lime','#a3e635'],['Gray','#cbd5e1']],
-  background:[['Ivory','#f5f3ed'],['Putih','#ffffff'],['Cream','#fff7ed'],['Pale Blue','#eff6ff'],['Pale Green','#f0fdf4'],['Soft Gray','#f8fafc'],['Pale Rose','#fff1f2'],['Lavender Mist','#f5f3ff'],['Sand','#fef3c7'],['Pale Teal','#f0fdfa']]
- };
- const framePaletteLabels={primary:'Warna utama frame',accent:'Warna aksen frame',secondary:'Warna ornamen tambahan',background:'Warna bidang dasar frame'};
+ 
+ const framePaletteOptions=[
+  {key:'primary',label:'Warna utama',color:'#14283f',active:true},
+  {key:'accent',label:'Warna aksen',color:'#c7a15b',active:true},
+  {key:'secondary',label:'Ornamen tambahan',color:'#6ba7c8',active:true},
+  {key:'background',label:'Bidang dasar',color:'#f5f3ed',active:true},
+  {key:'color5',label:'Warna 5',color:'#984c12',active:false},
+  {key:'color6',label:'Warna 6',color:'#176b42',active:false}
+ ];
  const framePaletteRoot=form.querySelector('#certificate-frame-palette-controls');
- Object.entries(framePaletteOptions).forEach(([role,options])=>{
-  const key='frame_'+role+'_color',group=document.createElement('div');group.style.cssText='display:grid;gap:5px';
-  const label=document.createElement('div');label.textContent=framePaletteLabels[role];label.style.cssText='font-size:11px;color:#405267;font-weight:600';group.appendChild(label);
-  const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
-  options.forEach(([name,color])=>{const btn=document.createElement('button');btn.type='button';btn.title=name+' · '+color;btn.setAttribute('aria-label',framePaletteLabels[role]+': '+name);btn.dataset.paletteRole=role;btn.dataset.paletteColor=color;btn.style.cssText='width:24px;height:24px;flex:0 0 24px;padding:0;border-radius:5px;background:'+color+';border:2px solid '+(form.elements[key].value.toLowerCase()===color.toLowerCase()?'#14283f':'#d8dee5')+';box-shadow:'+(form.elements[key].value.toLowerCase()===color.toLowerCase()?'0 0 0 2px #c7a15b':'none')+';cursor:pointer';
-   btn.onclick=()=>{form.elements[key].value=color;row.querySelectorAll('button').forEach(x=>{const selected=x.dataset.paletteColor.toLowerCase()===color.toLowerCase();x.style.borderColor=selected?'#14283f':'#d8dee5';x.style.boxShadow=selected?'0 0 0 2px #c7a15b':'none'});form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};row.appendChild(btn)});
-  group.appendChild(row);framePaletteRoot.appendChild(group)
+ framePaletteRoot.style.cssText='display:flex;flex-wrap:nowrap;justify-content:space-between;gap:8px;overflow-x:auto';
+ const frameColorChoices=['#db3a15','#14283f','#c7a15b','#6ba7c8','#f5f3ed','#984c12','#176b42','#ffffff','#000000','#7f1d1d','#b91c1c','#ea580c','#d97706','#eab308','#84cc16','#16a34a','#0d9488','#06b6d4','#0284c7','#2563eb','#4f46e5','#7c3aed','#a21caf','#db2777','#f43f5e','#64748b','#475569','#1f2937','#78350f','#92400e','#fef3c7','#fff7ed','#ffedd5','#fee2e2','#fce7f3','#f3e8ff','#e0e7ff','#dbeafe','#e0f2fe','#cffafe','#ccfbf1','#dcfce7','#ecfccb','#fef9c3','#f8fafc','#e2e8f0','#cbd5e1','#94a3b8','#334155','#0f172a','#450a0a','#7c2d12','#713f12','#365314','#14532d','#134e4a','#164e63','#1e3a8a','#312e81','#581c87','#701a75','#831843','#9f1239'];
+ framePaletteOptions.forEach((slot,index)=>{
+  const key='frame_'+slot.key+'_color',wrapper=document.createElement('div');
+  wrapper.style.cssText='position:relative;flex:0 0 42px;display:grid;justify-items:center;gap:4px';
+  const btn=document.createElement('button');btn.type='button';btn.disabled=!slot.active;btn.title=slot.active?slot.label:'Tidak didukung oleh SVG frame ini';
+  btn.style.cssText='width:42px;height:42px;padding:4px;border:1px solid #d5dbe3;border-radius:12px;background:#fff;cursor:'+(slot.active?'pointer':'not-allowed')+';opacity:'+(slot.active?'1':'.38');
+  const swatch=document.createElement('span');swatch.style.cssText='display:block;width:100%;height:100%;border-radius:7px;background:'+slot.color+';border:1px solid rgba(0,0,0,.08);box-sizing:border-box';btn.appendChild(swatch);
+  const number=document.createElement('small');number.textContent=String(index+1);number.style.cssText='font-size:10px;color:#667085';
+  const popup=document.createElement('div');popup.style.cssText='display:none;position:absolute;top:48px;'+(index>3?'right:0;':'left:0;')+'z-index:1000;width:190px;padding:10px;border:1px solid #d5dbe3;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.18)';
+  const hex=document.createElement('div');hex.textContent='Palet warna';hex.style.cssText='font:11px Arial;color:#475569;margin-bottom:8px';popup.appendChild(hex);
+  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(8,18px);gap:4px';
+  frameColorChoices.forEach(color=>{const choice=document.createElement('button');choice.type='button';choice.title=color;choice.style.cssText='width:18px;height:18px;padding:0;border:1px solid #d1d5db;border-radius:3px;background:'+color+';cursor:pointer';choice.onclick=()=>{form.elements[key].value=color;swatch.style.background=color;popup.style.display='none';form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};grid.appendChild(choice)});
+  popup.appendChild(grid);
+  const custom=document.createElement('div');custom.style.cssText='display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #e5e7eb';
+  const native=document.createElement('input');native.type='color';native.value=slot.color;native.title='Pilih warna bebas';native.style.cssText='width:26px;height:24px;padding:0;border:0;background:transparent';
+  const value=document.createElement('span');value.textContent=slot.color.toUpperCase();value.style.cssText='font:11px monospace;color:#475569';
+  native.oninput=()=>{form.elements[key].value=native.value;swatch.style.background=native.value;value.textContent=native.value.toUpperCase();form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};
+  custom.append(native,value);popup.appendChild(custom);
+  btn.onclick=()=>{framePaletteRoot.querySelectorAll('[data-frame-palette-popup]').forEach(el=>{if(el!==popup)el.style.display='none'});popup.style.display=popup.style.display==='block'?'none':'block'};
+  popup.dataset.framePalettePopup='1';wrapper.append(btn,number,popup);framePaletteRoot.appendChild(wrapper);
  });
- const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
+ document.addEventListener('click',e=>{if(!framePaletteRoot.contains(e.target))framePaletteRoot.querySelectorAll('[data-frame-palette-popup]').forEach(el=>el.style.display='none')});
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Reset Warna';
+ reset.style.cssText='margin-top:8px;padding:6px 10px;border:1px solid #d5dbe3;border-radius:7px;background:#fff;color:#475569;font-size:11px;cursor:pointer';
+ reset.onclick=()=>{const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};
+ framePaletteRoot.parentElement.appendChild(reset);
+const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
  const certTabGroups={
