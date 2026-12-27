@@ -666,7 +666,7 @@ const paperSizeSelect=form.elements['paper_size'];
    nomor_sertifikat:form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I')
   };
   const sample=form.elements.redaction.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
-  const titleText=form.elements.certificate_title.value.replace(/\\{\\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\\}\\}/g,(_,key)=>values[key]??'');
+  const titleText=form.elements.certificate_title.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
   const redactionEditor=document.getElementById('certificate-redaction-editor');
   const sampleHtml=redactionEditor?redactionEditor.innerHTML.replace(/<span[^>]*class="certificate-redaction-token"[^>]*data-token="\{\{([^}]+)\}\}"[^>]*>[\s\S]*?<\/span>/g,(_,key)=>esc(values[key]??'')):esc(sample);
   const bg=form.elements.background_url.value.trim();
