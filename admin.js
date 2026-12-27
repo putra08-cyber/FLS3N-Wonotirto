@@ -694,7 +694,7 @@ const paperSizeSelect=form.elements['paper_size'];
    const person=committees.find(x=>x.id===form.elements['signatory_'+slot].value);
    return '<div style="flex:1;min-width:0;font:12px Arial,sans-serif;text-align:center">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(person?.full_name||'________________')+'</strong><br>'+esc(person?.position||'')+'</div>';
   }).join('');
-  certPreview.innerHTML='<div class="certificate-preview-content" style="position:relative;z-index:1;width:100%;height:100%;">' + '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine+
+  certPreview.innerHTML='<div class="certificate-preview-content" style="position:relative;z-index:1;width:100%;height:100%;">' + '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine+(form.elements.kop_line_enabled.checked?'<div style="height:6pt"></div>':'<div style="height:18pt"></div>')+
    '<h2 style="'+styleFor('title',32)+';margin-bottom:'+(Number(readValue('title_after_spacing'))||0)+'pt">'+esc(titleText||'SERTIFIKAT')+'</h2>'+
    '<div style="'+styleFor('number',14)+';margin-bottom:'+(Number(readValue('number_after_spacing'))||18)+'pt">'+esc(values.nomor_sertifikat)+'</div>'+
    '<p style="'+styleFor('recipient_intro',14)+';margin-bottom:'+(Number(readValue('recipient_intro_after_spacing'))||8)+'pt">'+esc(resolveCertificateInline(form.elements.recipient_intro.value||'Diberikan kepada:'))+'</p>'+
