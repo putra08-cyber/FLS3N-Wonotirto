@@ -489,7 +489,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  framePaletteOptions.forEach((slot,index)=>{
   const key='frame_'+slot.key+'_color',wrapper=document.createElement('div');
   wrapper.style.cssText='position:relative;flex:0 0 42px;display:grid;justify-items:center;gap:4px';
-  const btn=document.createElement('button');btn.type='button';btn.disabled=true;btn.title='Pilih frame SVG terlebih dahulu';
+  const btn=document.createElement('button');btn.type='button';btn.disabled=false;btn.title='Klik untuk memilih warna palet';
   btn.style.cssText='width:42px;height:42px;padding:4px;border:1px solid #d5dbe3;border-radius:12px;background:#fff;cursor:not-allowed;opacity:.38';
   const swatch=document.createElement('span');swatch.style.cssText='display:block;width:100%;height:100%;border-radius:7px;background:'+slot.color+';border:1px solid rgba(0,0,0,.08);box-sizing:border-box';btn.appendChild(swatch);
   const number=document.createElement('small');number.textContent=String(index+1);number.style.cssText='font-size:10px;color:#667085';
@@ -548,7 +548,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
    slot.active=supported;anySupported=anySupported||supported;
    if(meta?.label)slot.label=meta.label;
    const wrapper=framePaletteRoot.children[index],button=wrapper&&wrapper.querySelector('button');
-   if(button){button.disabled=!supported;button.title=supported?slot.label:(url?'Tidak didukung oleh metadata SVG frame ini':'Pilih frame SVG terlebih dahulu');button.setAttribute('aria-label',slot.label);button.style.cursor=supported?'pointer':'not-allowed';button.style.opacity=supported?'1':'.38';}
+   if(button){button.disabled=false;button.title=url?(supported?slot.label:'Pilih warna (dukungan pewarnaan frame ini mungkin terbatas)'):'Pilih warna palet';button.setAttribute('aria-label',slot.label);button.style.cursor='pointer';button.style.opacity='1';}
    if(!supported){const popup=document.querySelectorAll('[data-frame-palette-popup]')[index];if(popup)popup.style.display='none'}
   });
   reset.disabled=!anySupported;reset.style.opacity=anySupported?'1':'.45';reset.style.cursor=anySupported?'pointer':'not-allowed';
