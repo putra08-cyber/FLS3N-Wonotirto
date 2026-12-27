@@ -456,11 +456,12 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  </form>`;
  const form=$('certificate-settings-form');
  
+ const frameUrlSelect=form.elements['frame_url'];
  const framePaletteOptions=[
-  {key:'primary',label:'Warna utama',color:'#14283f',active:true},
-  {key:'accent',label:'Warna aksen',color:'#c7a15b',active:true},
-  {key:'secondary',label:'Ornamen tambahan',color:'#6ba7c8',active:true},
-  {key:'background',label:'Bidang dasar',color:'#f5f3ed',active:true},
+  {key:'primary',label:'Warna utama',color:form.elements['frame_primary_color'].value||'#14283f',active:false},
+  {key:'accent',label:'Warna aksen',color:form.elements['frame_accent_color'].value||'#c7a15b',active:false},
+  {key:'secondary',label:'Ornamen tambahan',color:form.elements['frame_secondary_color'].value||'#6ba7c8',active:false},
+  {key:'background',label:'Bidang dasar',color:form.elements['frame_background_color'].value||'#f5f3ed',active:false},
   {key:'color5',label:'Warna 5',color:'#984c12',active:false},
   {key:'color6',label:'Warna 6',color:'#176b42',active:false}
  ];
@@ -470,8 +471,8 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  framePaletteOptions.forEach((slot,index)=>{
   const key='frame_'+slot.key+'_color',wrapper=document.createElement('div');
   wrapper.style.cssText='position:relative;flex:0 0 42px;display:grid;justify-items:center;gap:4px';
-  const btn=document.createElement('button');btn.type='button';btn.disabled=!slot.active;btn.title=slot.active?slot.label:'Tidak didukung oleh SVG frame ini';
-  btn.style.cssText='width:42px;height:42px;padding:4px;border:1px solid #d5dbe3;border-radius:12px;background:#fff;cursor:'+(slot.active?'pointer':'not-allowed')+';opacity:'+(slot.active?'1':'.38');
+  const btn=document.createElement('button');btn.type='button';btn.disabled=true;btn.title='Pilih frame SVG terlebih dahulu';
+  btn.style.cssText='width:42px;height:42px;padding:4px;border:1px solid #d5dbe3;border-radius:12px;background:#fff;cursor:not-allowed;opacity:.38';
   const swatch=document.createElement('span');swatch.style.cssText='display:block;width:100%;height:100%;border-radius:7px;background:'+slot.color+';border:1px solid rgba(0,0,0,.08);box-sizing:border-box';btn.appendChild(swatch);
   const number=document.createElement('small');number.textContent=String(index+1);number.style.cssText='font-size:10px;color:#667085';
   const popup=document.createElement('div');popup.style.cssText='display:none;position:fixed;z-index:2147483000;width:190px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:10px;border:1px solid #d5dbe3;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.18)';
@@ -491,8 +492,12 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  document.addEventListener('click',e=>{if(!framePaletteRoot.contains(e.target)&&!e.target.closest('[data-frame-palette-popup]'))document.querySelectorAll('[data-frame-palette-popup]').forEach(el=>el.style.display='none')});
  const reset=document.createElement('button');reset.type='button';reset.textContent='Reset Warna';
  reset.style.cssText='margin-top:8px;padding:6px 10px;border:1px solid #d5dbe3;border-radius:7px;background:#fff;color:#475569;font-size:11px;cursor:pointer';
- reset.onclick=()=>{const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};
+ reset.disabled=true;reset.style.opacity='.45';reset.style.cursor='not-allowed';
+ reset.onclick=()=>{if(!frameUrlSelect.value)return;const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};
  framePaletteRoot.parentElement.appendChild(reset);
+ const syncFramePaletteAvailability=()=>{const selected=!!frameUrlSelect.value;framePaletteOptions.forEach((slot,index)=>{const supported=selected&&index<4;slot.active=!!supported;const wrapper=framePaletteRoot.children[index];const button=wrapper&&wrapper.querySelector('button');if(button){button.disabled=!supported;button.title=supported?slot.label:(selected?'Tidak didukung oleh SVG frame ini':'Pilih frame SVG terlebih dahulu');button.style.cursor=supported?'pointer':'not-allowed';button.style.opacity=supported?'1':'.38';}if(!supported){const popup=document.querySelectorAll('[data-frame-palette-popup]')[index];if(popup)popup.style.display='none'}});reset.disabled=!selected;reset.style.opacity=selected?'1':'.45';reset.style.cursor=selected?'pointer':'not-allowed';};
+ syncFramePaletteAvailability();
+ frameUrlSelect.addEventListener('change',syncFramePaletteAvailability);
 const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
