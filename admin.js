@@ -574,9 +574,14 @@ const paperSizeSelect=form.elements['paper_size'];
  paperSizeSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
  orientationSelect.addEventListener('change',()=>filterCertificateFrameOptions(true));
  filterCertificateFrameOptions(false);
- // Only top-level form panels are tab sections. Nested panels/controls stay within their parent.
- const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
- const certPanelIndex=(eyebrowText)=>certPanels.findIndex(panel=>(panel.querySelector(':scope > .eyebrow')?.textContent||'').trim().toLowerCase()===eyebrowText.toLowerCase());
+ // Select the six actual certificate section panels by their eyebrow labels.
+ // Do not rely on :scope > .panel: browser DOM parsing of inline style blocks may wrap sections.
+ const certSectionLabels=['REDAKSI','KOP SERTIFIKAT','ASET VISUAL','PENANDATANGAN','FORMAT SERTIFIKAT','PENANDATANGAN MULTI-POSISI'];
+ const certPanels=[...form.querySelectorAll('.panel')].filter(panel=>{
+  const label=(panel.querySelector('.eyebrow')?.textContent||'').trim().toUpperCase();
+  return certSectionLabels.includes(label)&&panel.id!=='certificate-preview';
+ });
+ const certPanelIndex=(eyebrowText)=>certPanels.findIndex(panel=>(panel.querySelector('.eyebrow')?.textContent||'').trim().toLowerCase()===eyebrowText.toLowerCase());
  const certTabGroups={
   general:[certPanelIndex('FORMAT SERTIFIKAT')].filter(i=>i>=0),
   logos:[certPanelIndex('KOP SERTIFIKAT')].filter(i=>i>=0),
