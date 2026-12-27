@@ -504,10 +504,8 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   native.oninput=()=>{form.elements[key].value=native.value;swatch.style.background=native.value;value.textContent=native.value.toUpperCase();form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};
   custom.append(native,value);popup.appendChild(custom);
   btn.dataset.framePaletteTrigger='1';
-  // Let the native color input sit over the swatch so clicking always opens Chrome's color picker.
-  const directColorPicker=document.createElement('input');directColorPicker.type='color';directColorPicker.value=slot.color;directColorPicker.title='Klik untuk memilih warna';directColorPicker.setAttribute('aria-label',slot.label);directColorPicker.style.cssText='position:absolute;z-index:5;left:0;top:0;width:42px;height:42px;padding:0;border:0;opacity:0;cursor:pointer';
-  directColorPicker.oninput=()=>{form.elements[key].value=directColorPicker.value;swatch.style.background=directColorPicker.value;slot.color=directColorPicker.value;native.value=directColorPicker.value;value.textContent=directColorPicker.value.toUpperCase();form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};
-  popup.dataset.framePalettePopup='1';wrapper.append(btn,directColorPicker,number);framePaletteRoot.appendChild(wrapper);document.body.appendChild(popup);
+  btn.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();document.querySelectorAll('[data-frame-palette-popup]').forEach(el=>{if(el!==popup)el.style.display='none'});if(popup.style.display==='block'){popup.style.display='none';return}const rect=btn.getBoundingClientRect();const popupHeight=Math.min(popup.scrollHeight||220,window.innerHeight-16);const top=rect.bottom+6+popupHeight<=window.innerHeight?rect.bottom+6:Math.max(8,rect.top-popupHeight-6);const left=Math.min(Math.max(8,index>3?rect.right-190:rect.left),window.innerWidth-198);popup.style.left=left+'px';popup.style.top=top+'px';popup.style.display='block'});
+  popup.dataset.framePalettePopup='1';wrapper.append(btn,number);framePaletteRoot.appendChild(wrapper);document.body.appendChild(popup);
  });
  document.addEventListener('click',e=>{if(!framePaletteRoot.contains(e.target)&&!e.target.closest('[data-frame-palette-popup]'))document.querySelectorAll('[data-frame-palette-popup]').forEach(el=>el.style.display='none')});
  const reset=document.createElement('button');reset.type='button';reset.textContent='Reset Warna';
