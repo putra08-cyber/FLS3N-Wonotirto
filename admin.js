@@ -474,7 +474,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   btn.style.cssText='width:42px;height:42px;padding:4px;border:1px solid #d5dbe3;border-radius:12px;background:#fff;cursor:'+(slot.active?'pointer':'not-allowed')+';opacity:'+(slot.active?'1':'.38');
   const swatch=document.createElement('span');swatch.style.cssText='display:block;width:100%;height:100%;border-radius:7px;background:'+slot.color+';border:1px solid rgba(0,0,0,.08);box-sizing:border-box';btn.appendChild(swatch);
   const number=document.createElement('small');number.textContent=String(index+1);number.style.cssText='font-size:10px;color:#667085';
-  const popup=document.createElement('div');popup.style.cssText='display:none;position:absolute;top:48px;'+(index>3?'right:0;':'left:0;')+'z-index:1000;width:190px;padding:10px;border:1px solid #d5dbe3;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.18)';
+  const popup=document.createElement('div');popup.style.cssText='display:none;position:fixed;z-index:2147483000;width:190px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:10px;border:1px solid #d5dbe3;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.18)';
   const hex=document.createElement('div');hex.textContent='Palet warna';hex.style.cssText='font:11px Arial;color:#475569;margin-bottom:8px';popup.appendChild(hex);
   const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(8,18px);gap:4px';
   frameColorChoices.forEach(color=>{const choice=document.createElement('button');choice.type='button';choice.title=color;choice.style.cssText='width:18px;height:18px;padding:0;border:1px solid #d1d5db;border-radius:3px;background:'+color+';cursor:pointer';choice.onclick=()=>{form.elements[key].value=color;swatch.style.background=color;popup.style.display='none';form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};grid.appendChild(choice)});
@@ -484,10 +484,11 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   const value=document.createElement('span');value.textContent=slot.color.toUpperCase();value.style.cssText='font:11px monospace;color:#475569';
   native.oninput=()=>{form.elements[key].value=native.value;swatch.style.background=native.value;value.textContent=native.value.toUpperCase();form.elements[key].dispatchEvent(new Event('change',{bubbles:true}))};
   custom.append(native,value);popup.appendChild(custom);
-  btn.onclick=()=>{framePaletteRoot.querySelectorAll('[data-frame-palette-popup]').forEach(el=>{if(el!==popup)el.style.display='none'});popup.style.display=popup.style.display==='block'?'none':'block'};
-  popup.dataset.framePalettePopup='1';wrapper.append(btn,number,popup);framePaletteRoot.appendChild(wrapper);
+  btn.dataset.framePaletteTrigger='1';
+  btn.onclick=()=>{document.querySelectorAll('[data-frame-palette-popup]').forEach(el=>{if(el!==popup)el.style.display='none'});if(popup.style.display==='block'){popup.style.display='none';return}const rect=btn.getBoundingClientRect();const popupHeight=Math.min(popup.scrollHeight||220,window.innerHeight-16);const top=rect.bottom+6+popupHeight<=window.innerHeight?rect.bottom+6:Math.max(8,rect.top-popupHeight-6);const left=Math.min(Math.max(8,index>3?rect.right-190:rect.left),window.innerWidth-198);popup.style.left=left+'px';popup.style.top=top+'px';popup.style.display='block'};
+  popup.dataset.framePalettePopup='1';wrapper.append(btn,number);framePaletteRoot.appendChild(wrapper);document.body.appendChild(popup);
  });
- document.addEventListener('click',e=>{if(!framePaletteRoot.contains(e.target))framePaletteRoot.querySelectorAll('[data-frame-palette-popup]').forEach(el=>el.style.display='none')});
+ document.addEventListener('click',e=>{if(!framePaletteRoot.contains(e.target)&&!e.target.closest('[data-frame-palette-popup]'))document.querySelectorAll('[data-frame-palette-popup]').forEach(el=>el.style.display='none')});
  const reset=document.createElement('button');reset.type='button';reset.textContent='Reset Warna';
  reset.style.cssText='margin-top:8px;padding:6px 10px;border:1px solid #d5dbe3;border-radius:7px;background:#fff;color:#475569;font-size:11px;cursor:pointer';
  reset.onclick=()=>{const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};
