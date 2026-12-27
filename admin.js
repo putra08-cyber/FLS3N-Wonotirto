@@ -499,14 +499,14 @@ const kopLineFields=kopLines.map((line,i)=>'<div style="border:0;border-bottom:1
   const size=row.querySelector('input[type="number"][name$="_size"]');
   const color=row.querySelector('details');
   const position=row.querySelector('select[name$="_position"]');
-  if(font&&size){row.insertBefore(font,size);font.title='Jenis font';font.setAttribute('aria-label','Jenis font');}
+  if(font&&size){row.insertBefore(font,row.firstChild);font.title='Jenis font';font.setAttribute('aria-label','Jenis font');font.style.width='105px';font.style.flex='0 0 105px';size.style.width='48px';size.style.flex='0 0 48px';}
   if(color){color.title='Warna teks';}
   if(position){position.title='Perataan teks';}
  });
  // Word-like font-size dropdown presets, retaining any custom saved size.
  form.querySelectorAll('input[type="number"][name$="_size"]').forEach(inp=>{
   const presets=[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72];const current=String(inp.value||12);
-  const select=document.createElement('select');select.name=inp.name;select.style.cssText='width:70px;padding:6px 7px;border:1px solid #d8dee5;border-radius:7px;background:#fff;font:13px Arial,sans-serif';
+  const select=document.createElement('select');select.name=inp.name;select.style.cssText='width:48px;min-width:0;box-sizing:border-box;padding:6px 4px;border:1px solid #d8dee5;border-radius:7px;background:#fff;font:13px Arial,sans-serif';
   const vals=presets.includes(Number(current))?presets:[...presets,Number(current)].sort((a,b)=>a-b);
   vals.forEach(v=>{const o=document.createElement('option');o.value=String(v);o.textContent=String(v);if(String(v)===current)o.selected=true;select.appendChild(o)});
   inp.replaceWith(select);
