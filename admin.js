@@ -744,6 +744,17 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  };
 }
 
+/* Build a colored, self-contained SVG frame for preview and print. Cache the original SVG source per asset URL. */
+const certificateFrameSvgSourceCache=new Map();
+async function certificateFrameDataUri(frameUrl,colors={}){
+ if(!frameUrl)return '';
+ let sourcePromise=certificateFrameSvgSourceCache.get(frameUrl);
+ if(!sourcePromise){sourcePromise=fetch(frameUrl).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' saat mengambil frame SVG');return response.text()});certificateFrameSvgSourceCache.set(frameUrl,sourcePromise)}
+ let svg=await sourcePromise;
+ const palette={primary:colors.primary||'#14283f',accent:colors.accent||'#c7a15b',secondary:colors.secondary||'#6ba7c8',background:colors.background||'#f5f3ed'};
+ Object.entries(palette).forEach(([key,color])=>{const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#14283f';const property='--frame-'+key;const pattern=new RegExp('('+property+'\\s*:\\s*)#[0-9a-f]{6}','i');svg=svg.replace(pattern,'$1'+safeColor)});
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 /* Generate a print-ready individual winner certificate; browser print dialog lets admin save PDF. */
 async function downloadWinnerCertificate(winner){
  const yearId=winner.event_year_id||currentYear;
@@ -763,7 +774,7 @@ async function downloadWinnerCertificate(winner){
  const fill=(s)=>String(s||'').replace(/\{\{nama_peserta\}\}/g,participant?.full_name||winner.student_name||'').replace(/\{\{nama_sekolah\}\}/g,school?.school_name||winner.school_name||'').replace(/\{\{cabang_lomba\}\}/g,branch?.name||'').replace(/\{\{peringkat\}\}/g,winner.rank_label||({'1':'Juara I','2':'Juara II','3':'Juara III','4':'Juara Harapan I','5':'Juara Harapan II','6':'Juara Harapan III'}[String(winner.rank)]||String(winner.rank||''))).replace(/\{\{nama_kegiatan\}\}/g,yearRec.event_name||'FLS3N SD Kecamatan Wonotirto').replace(/\{\{tahun\}\}/g,String(yearRec.year||''));
  const logos=(cfg.logos||[]).filter(Boolean).map(url=>'<img class="logo" src="'+esc(url)+'">').join('');
  const background=cfg.background_url?'background-image:url('+JSON.stringify(cfg.background_url)+');':'';
- const frameOverlay=cfg.frame_url?'<img class="frame-overlay" src="'+esc(cfg.frame_url)+'">':'';
+ const frameDataUri=cfg.frame_url?await certificateFrameDataUri(cfg.frame_url,{primary:cfg.frame_primary_color,accent:cfg.frame_accent_color,secondary:cfg.frame_secondary_color,background:cfg.frame_background_color}):'';const frameOverlay=frameDataUri?'<img class="frame-overlay" src="'+esc(frameDataUri)+'">':'';
  const signature=cfg.signature_url?'<img class="signature" src="'+esc(cfg.signature_url)+'">':'';
  const stamp=cfg.stamp_url?'<img class="stamp" src="'+esc(cfg.stamp_url)+'">':'';
  const rank=winner.rank_label||({'1':'Juara I','2':'Juara II','3':'Juara III','4':'Juara Harapan I','5':'Juara Harapan II','6':'Juara Harapan III'}[String(winner.rank)]||String(winner.rank||''));
