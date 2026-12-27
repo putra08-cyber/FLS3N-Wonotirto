@@ -490,7 +490,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  document.addEventListener('click',e=>{if(!framePaletteRoot.contains(e.target))framePaletteRoot.querySelectorAll('[data-frame-palette-popup]').forEach(el=>el.style.display='none')});
  const reset=document.createElement('button');reset.type='button';reset.textContent='Reset Warna';
  reset.style.cssText='margin-top:8px;padding:6px 10px;border:1px solid #d5dbe3;border-radius:7px;background:#fff;color:#475569;font-size:11px;cursor:pointer';
- reset.onclick=()=>{const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4)input.value=defaults[i]});renderCertificatePreview()};
+ reset.onclick=()=>{const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};
  framePaletteRoot.parentElement.appendChild(reset);
 const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
