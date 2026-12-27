@@ -374,7 +374,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
 .cert-italic-glyph{display:inline-block;font-family:Arial,sans-serif;font-style:italic;font-weight:600;font-size:17px;line-height:1;transform:skewX(-7deg)}</style><div class="panel" style="margin-bottom:16px"><span class="eyebrow">REDAKSI</span><h3 style="margin:7px 0 12px;color:var(--navy)">Isi Sertifikat</h3>
    <div style="display:grid;gap:12px;margin:12px 0">
    <div style="border-bottom:1px solid #e3e7ed;padding:10px 0">
-<label style="display:block;font-size:12px;font-weight:700;color:#405267">1. Judul<input name="certificate_title" value="${esc(saved.certificate_title||'SERTIFIKAT')}" placeholder="SERTIFIKAT" style="width:100%;box-sizing:border-box;margin-top:6px;padding:9px;border:1px solid #d8dee5;border-radius:8px"></label>
+<label style="display:block;font-size:12px;font-weight:700;color:#405267">1. Judul<input name="certificate_title" value="${esc(saved.certificate_title||'SERTIFIKAT')}" placeholder="SERTIFIKAT" style="width:100%;box-sizing:border-box;margin-top:6px;padding:9px;border:1px solid #d8dee5;border-radius:8px"></label><div style="display:flex;align-items:center;gap:8px;margin-top:7px"><button type="button" id="certificate-title-insert-data" style="border:1px solid #c7a15b;background:#fbf7ec;color:#14283f;border-radius:7px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer">＋ Sisipkan Data</button><select id="certificate-title-data-select" aria-label="Pilih data untuk judul" style="display:none;max-width:190px;padding:6px;border:1px solid #d8dee5;border-radius:7px;font-size:11px"><option value="">Pilih data…</option><option value="nama_kegiatan">Nama Kegiatan</option><option value="tema">Tema Kegiatan</option><option value="tahun">Tahun Kegiatan</option><option value="nomor_sertifikat">Nomor Sertifikat</option><option value="nama_peserta">Nama Peserta</option><option value="nama_sekolah">Nama Sekolah</option><option value="cabang_lomba">Cabang Lomba</option><option value="peringkat">Peringkat</option></select></div>
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px"><label style="font-size:11px"><input aria-label="Ukuran font judul" name="title_size" type="number" min="1" max="100" value="${esc(String(saved.title_size||32))}" style="width:65px;padding:6px;border:1px solid #d8dee5;border-radius:7px"></label>${certColorPicker('title_color',saved.title_color||saved.primary_color||'#14283f')}${certFontPicker('title_font',saved.title_font||'Georgia')}<label><input name="title_bold" type="checkbox" ${saved.title_bold!==false?'checked':''}> <b>B</b></label><label><input name="title_italic" type="checkbox" ${saved.title_italic?'checked':''}> <span class="cert-italic-glyph">I</span></label><label><input name="title_underline" type="checkbox" ${saved.title_underline?'checked':''}> <u>U</u></label></div></div>
 <div style="border-bottom:1px solid #e3e7ed;padding:10px 0">
 <label style="display:block;font-size:12px;font-weight:700;color:#405267">2. Nomor Sertifikat (format otomatis)<input name="number_format" value="${esc(saved.number_format||'NO. {urut}/FLS3N-WNT/{bulan}/{tahun}')}" placeholder="NO. {urut}/FLS3N-WNT/{bulan}/{tahun}" style="width:100%;box-sizing:border-box;margin-top:6px;padding:9px;border:1px solid #d8dee5;border-radius:8px"></label>
@@ -666,6 +666,7 @@ const paperSizeSelect=form.elements['paper_size'];
    nomor_sertifikat:form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I')
   };
   const sample=form.elements.redaction.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
+  const titleText=form.elements.certificate_title.value.replace(/\\{\\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\\}\\}/g,(_,key)=>values[key]??'');
   const redactionEditor=document.getElementById('certificate-redaction-editor');
   const sampleHtml=redactionEditor?redactionEditor.innerHTML.replace(/<span[^>]*class="certificate-redaction-token"[^>]*data-token="\{\{([^}]+)\}\}"[^>]*>[\s\S]*?<\/span>/g,(_,key)=>esc(values[key]??'')):esc(sample);
   const bg=form.elements.background_url.value.trim();
@@ -698,7 +699,7 @@ const paperSizeSelect=form.elements['paper_size'];
    return '<div style="flex:1;min-width:0;font:12px Arial,sans-serif;text-align:center">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(person?.full_name||'________________')+'</strong><br>'+esc(person?.position||'')+'</div>';
   }).join('');
   certPreview.innerHTML='<div class="certificate-preview-content" style="position:relative;z-index:1;width:100%;height:100%;">' + '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine+
-   '<h2 style="'+styleFor('title',32)+'">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2>'+
+   '<h2 style="'+styleFor('title',32)+'">'+esc(titleText||'SERTIFIKAT')+'</h2>'+
    '<div style="'+styleFor('number',14)+';margin-bottom:18px">'+esc(values.nomor_sertifikat)+'</div>'+
    '<p style="'+styleFor('recipient_intro',14)+'">'+esc(form.elements.recipient_intro.value||'Diberikan kepada:')+'</p>'+
    '<h2 style="'+styleFor('recipient',26)+'">'+esc(values.nama_peserta)+'</h2>'+
@@ -713,6 +714,9 @@ const paperSizeSelect=form.elements['paper_size'];
  }
  showCertificateTab(sessionStorage.getItem('fls3n_certificate_settings_tab')||'general');
  loadCertificatePreviewWinners().then(renderCertificateDesignerPreview);
+ const titleInsertBtn=document.getElementById('certificate-title-insert-data');const titleDataSelect=document.getElementById('certificate-title-data-select');const titleInput=form.elements.certificate_title;
+ titleInsertBtn?.addEventListener('click',()=>{titleDataSelect.style.display=titleDataSelect.style.display==='none'?'inline-block':'none';if(titleDataSelect.style.display!=='none')titleDataSelect.focus()});
+ titleDataSelect?.addEventListener('change',()=>{const token=titleDataSelect.value;if(!token)return;const insert='{{'+token+'}}';const start=titleInput.selectionStart??titleInput.value.length;const end=titleInput.selectionEnd??start;titleInput.setRangeText(insert,start,end,'end');titleInput.dispatchEvent(new Event('input',{bubbles:true}));titleDataSelect.value='';titleDataSelect.style.display='none';titleInput.focus()});
  form.addEventListener('input',renderCertificateDesignerPreview);
  form.addEventListener('change',renderCertificateDesignerPreview);
  // Interactive rich-text editor for the description: inline variable chips, formatting and live preview.
