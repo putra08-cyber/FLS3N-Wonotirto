@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 2970 2100">
+  <title>FRAME_A4_LANDSCAPE_01 - Editable multicolor certificate border</title>
+  <desc>Pure vector A4 landscape frame. Colors are controlled by CSS custom properties: --frame-primary, --frame-accent, --frame-secondary, --frame-background.</desc>
+  <style>
+    :root {
+      --frame-primary: #14283F;
+      --frame-accent: #C7A15B;
+      --frame-secondary: #6BA7C8;
+      --frame-background: #F5F3ED;
+    }
+    .primary { fill: var(--frame-primary); }
+    .accent { fill: var(--frame-accent); }
+    .secondary { fill: var(--frame-secondary); }
+    .paper { fill: var(--frame-background); }
+    .primary-stroke { stroke: var(--frame-primary); }
+    .accent-stroke { stroke: var(--frame-accent); }
+  </style>
+
+  <!-- Background field -->
+  <rect class="paper" x="0" y="0" width="2970" height="2100"/>
+
+  <!-- Main outer bands -->
+  <path class="primary" d="M0 0H2970V92H92V2008H2878V92H2970V2100H0Z"/>
+  <path class="accent" d="M0 0H470L350 120H92V350L0 442Z"/>
+  <path class="secondary" d="M0 0H245L165 80H92V165L0 245Z"/>
+  <path class="accent" d="M2970 0H2500L2620 120H2878V350L2970 442Z"/>
+  <path class="secondary" d="M2970 0H2725L2805 80H2878V165L2970 245Z"/>
+
+  <!-- Lower corner motifs -->
+  <path class="accent" d="M0 2100H470L350 1980H92V1750L0 1658Z"/>
+  <path class="secondary" d="M0 2100H245L165 2020H92V1935L0 1855Z"/>
+  <path class="accent" d="M2970 2100H2500L2620 1980H2878V1750L2970 1658Z"/>
+  <path class="secondary" d="M2970 2100H2725L2805 2020H2878V1935L2970 1855Z"/>
+
+  <!-- Fine inner frame -->
+  <rect x="78" y="78" width="2814" height="1944" fill="none" class="accent-stroke" stroke-width="12"/>
+  <rect x="112" y="112" width="2746" height="1876" fill="none" class="primary-stroke" stroke-width="5"/>
+
+  <!-- Geometric corner ornaments, intentionally separated into color layers -->
+  <g class="primary">
+    <path d="M0 520L520 0H650L0 650Z"/>
+    <path d="M2970 520L2450 0H2320L2970 650Z"/>
+    <path d="M0 1580L520 2100H650L0 1450Z"/>
+    <path d="M2970 1580L2450 2100H2320L2970 1450Z"/>
+  </g>
+  <g class="accent">
+    <path d="M0 610L610 0H700L0 700Z"/>
+    <path d="M2970 610L2360 0H2270L2970 700Z"/>
+    <path d="M0 1490L610 2100H700L0 1400Z"/>
+    <path d="M2970 1490L2360 2100H2270L2970 1400Z"/>
+  </g>
+  <g class="secondary">
+    <path d="M0 760L760 0H825L0 825Z"/>
+    <path d="M2970 760L2210 0H2145L2970 825Z"/>
+    <path d="M0 1340L760 2100H825L0 1275Z"/>
+    <path d="M2970 1340L2210 2100H2145L2970 1275Z"/>
+  </g>
+
+  <!-- Small inset gold corner bars -->
+  <g class="accent">
+    <rect x="180" y="150" width="390" height="18"/>
+    <rect x="150" y="180" width="18" height="300"/>
+    <rect x="2400" y="150" width="390" height="18"/>
+    <rect x="2802" y="180" width="18" height="300"/>
+    <rect x="180" y="1932" width="390" height="18"/>
+    <rect x="150" y="1620" width="18" height="300"/>
+    <rect x="2400" y="1932" width="390" height="18"/>
+    <rect x="2802" y="1620" width="18" height="300"/>
+  </g>
+
+  <!-- Clear central certificate area -->
+  <rect x="430" y="300" width="2110" height="1500" fill="none" stroke="var(--frame-primary)" stroke-opacity="0.12" stroke-width="3"/>
+</svg>
