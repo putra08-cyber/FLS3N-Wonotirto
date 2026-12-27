@@ -452,11 +452,10 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   <div id="certificate-preview" class="panel" hidden style="margin-top:16px;text-align:center;background:#fffdf8"><span class="eyebrow">PREVIEW REDAKSI</span><h2 style="font:600 28px 'Playfair Display';color:var(--navy)">SERTIFIKAT PENGHARGAAN</h2><p id="certificate-preview-text" style="font-size:14px;line-height:1.8;color:#405267"></p><div id="certificate-preview-signature" style="margin-top:30px;font-size:12px;color:#405267"></div></div>
  </form>`;
  const form=$('certificate-settings-form');
- const certPanels=[...form.querySelectorAll('.panel')].filter(panel=>panel.id!=='certificate-preview'&&!panel.closest('#certificate-preview'));
+ const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
  const certTabGroups={
-  general:[certPanelIndex('Judul, Nomor & Ukuran')].filter(i=>i>=0),
   logos:[certPanelIndex('Pengaturan Kop Sertifikat')].filter(i=>i>=0),
   design:[certPanelIndex('Desain & Latar'),certPanelIndex('Format Sertifikat'),certPanelIndex('Judul, Nomor & Ukuran')].filter(i=>i>=0),
   body:[certPanelIndex('Isi Sertifikat')].filter(i=>i>=0),
@@ -470,7 +469,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  const certActions=form.querySelector('.modal-actions');
  const certMessage=$('certificate-settings-message');
  certPanels.forEach(panel=>certLeft.appendChild(panel));certLeft.appendChild(certActions);certLeft.appendChild(certMessage);
- const paperEl=form.querySelector('[name="paper_size"]');const orientationEl=form.querySelector('[name="orientation"]');const paperValue=paperEl?.value||'A4';const orientationValue=orientationEl?.value||'landscape';const ratio=paperValue==='A4'?(orientationValue==='landscape'?'297 / 210':'210 / 297'):paperValue==='F4'?(orientationValue==='landscape'?'330 / 210':'210 / 330'):(orientationValue==='landscape'?'297 / 210':'210 / 297');certPreview.hidden=false;certPreview.style.cssText='display:block!important;position:relative;box-sizing:border-box;width:100%;height:auto;min-height:0;aspect-ratio:'+ratio+';margin:0;padding:'+(Number(form.elements.margin_top.value||1.5)*10)+'mm '+(Number(form.elements.margin_right.value||1.5)*10)+'mm '+(Number(form.elements.margin_bottom.value||1.5)*10)+'mm '+(Number(form.elements.margin_left.value||1.5)*10)+'mm;text-align:center;background:#fffdf8;border:8px solid #c7a15b;color:#14283f;overflow:hidden';
+ const paperEl=form.querySelector('[name="paper_size"]');const orientationEl=form.querySelector('[name="orientation"]');const paperValue=paperEl?.value||'A4';const orientationValue=orientationEl?.value||'landscape';const ratio=paperValue==='A4'?(orientationValue==='landscape'?'297 / 210':'210 / 297'):paperValue==='F4'?(orientationValue==='landscape'?'330 / 210':'210 / 330'):(orientationValue==='landscape'?'297 / 210':'210 / 297');certPreview.hidden=false;certPreview.style.cssText='display:block!important;position:relative;box-sizing:border-box;width:100%;height:auto;min-height:0;aspect-ratio:'+ratio+';margin:0;padding:3.5% 3%;text-align:center;background:#fffdf8;border:8px solid #c7a15b;color:#14283f;overflow:hidden';
  certPreview.querySelector('.eyebrow').textContent='PRATINJAU SERTIFIKAT • LANGSUNG';
  certGrid.append(certLeft,certRight);certRight.appendChild(certPreview);$('certificate-designer-tabs').after(certGrid);
  function showCertificateTab(key){
