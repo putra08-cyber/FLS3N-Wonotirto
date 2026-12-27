@@ -497,6 +497,8 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
    nomor_sertifikat:form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I')
   };
   const sample=form.elements.redaction.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
+  const redactionEditor=document.getElementById('certificate-redaction-editor');
+  const sampleHtml=redactionEditor?redactionEditor.innerHTML.replace(/<span[^>]*class="certificate-redaction-token"[^>]*data-token="\{\{([^}]+)\}\}"[^>]*>[\s\S]*?<\/span>/g,(_,key)=>esc(values[key]??'')):esc(sample);
   const bg=form.elements.background_url.value.trim();
   certPreview.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:420px;padding:40px 28px;text-align:center;background-color:#fffdf8;'+(bg?'background-image:url('+JSON.stringify(bg)+');background-position:center;background-size:cover;background-repeat:no-repeat;':'')+'border:8px solid '+form.elements.accent_color.value+';color:'+form.elements.primary_color.value+';overflow-wrap:anywhere';
   // Query controls explicitly (including selected radio swatches) rather than relying on form.elements collections.
@@ -532,13 +534,57 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
    '<p style="font:14pt Arial,sans-serif;color:inherit">Diberikan kepada</p>'+
    '<h2 style="'+styleFor('recipient',26)+'">'+esc(values.nama_peserta)+'</h2>'+
    '<div style="'+styleFor('status',22)+'">'+esc(values.peringkat)+'</div>'+
-   '<p style="white-space:pre-wrap;line-height:1.6;text-align:left;font:12pt Arial,sans-serif;color:inherit">'+esc(sample)+'</p>'+
+   '<div style="white-space:pre-wrap;line-height:1.6;text-align:inherit;font:12pt Arial,sans-serif;color:inherit">'+sampleHtml+'</div>'+
    '<div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+signatures+'</div>';
  }
  showCertificateTab('logos');
  loadCertificatePreviewWinners().then(renderCertificateDesignerPreview);
  form.addEventListener('input',renderCertificateDesignerPreview);
  form.addEventListener('change',renderCertificateDesignerPreview);
+ // Interactive rich-text editor for the description: inline variable chips, formatting and live preview.
+ const redactionEditor=document.getElementById('certificate-redaction-editor');
+ const redactionToolbar=document.getElementById('certificate-redaction-toolbar');
+ const redactionField=form.elements.redaction;
+ const tokenLabels={nama_peserta:'Nama Peserta',nama_sekolah:'Nama Sekolah',cabang_lomba:'Cabang Lomba',peringkat:'Peringkat',nama_kegiatan:'Nama Kegiatan',tahun:'Tahun',tema:'Tema',nomor_sertifikat:'Nomor Sertifikat'};
+ function makeRedactionToken(token){
+  const key=token.replace(/^\{\{|\}\}$/g,'');
+  const span=document.createElement('span');span.className='certificate-redaction-token';span.contentEditable='false';span.draggable=true;span.dataset.token=token;
+  span.style.cssText='display:inline-flex;align-items:center;gap:5px;background:#e8f0fb;border:1px solid #9ab8e3;border-radius:7px;padding:2px 6px;color:#1c4d91;font-weight:600;white-space:nowrap';
+  span.append(document.createTextNode('🧩 '+(tokenLabels[key]||key)+' '));
+  const x=document.createElement('button');x.type='button';x.dataset.removeToken='1';x.title='Hapus variabel';x.textContent='×';x.style.cssText='border:0;background:transparent;color:#64748b;cursor:pointer;padding:0;font-size:16px';span.appendChild(x);return span;
+ }
+ function syncRedaction(){
+  if(!redactionEditor)return;
+  const clone=redactionEditor.cloneNode(true);clone.querySelectorAll('.certificate-redaction-token').forEach(el=>el.replaceWith(document.createTextNode(el.dataset.token||'')));
+  clone.querySelectorAll('button').forEach(el=>el.remove());
+  redactionField.value=clone.innerText||clone.textContent||'';
+  form.dataset.redactionHtml=redactionEditor.innerHTML;
+  renderCertificateDesignerPreview();
+ }
+ function insertRedactionToken(token){
+  redactionEditor.focus();const range=window.getSelection()?.getRangeAt(0);
+  if(range&&!redactionEditor.contains(range.commonAncestorContainer)){const r=document.createRange();r.selectNodeContents(redactionEditor);r.collapse(false);window.getSelection().removeAllRanges();window.getSelection().addRange(r)}
+  const sel=window.getSelection();if(!sel||!sel.rangeCount)return;const r=sel.getRangeAt(0);r.deleteContents();const chip=makeRedactionToken(token);r.insertNode(chip);r.setStartAfter(chip);r.collapse(true);sel.removeAllRanges();sel.addRange(r);syncRedaction();
+ }
+ if(redactionEditor){
+  redactionEditor.addEventListener('input',syncRedaction);
+  redactionEditor.addEventListener('click',e=>{if(e.target.closest('[data-remove-token]')){e.target.closest('.certificate-redaction-token').remove();syncRedaction()}});
+  redactionEditor.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
+  redactionEditor.addEventListener('drop',e=>{e.preventDefault();const token=e.dataTransfer.getData('text/plain');if(token&&token.startsWith('{{')){redactionEditor.focus();const range=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(range){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)}insertRedactionToken(token)}});
+  redactionEditor.querySelectorAll('.certificate-redaction-token').forEach(chip=>chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',chip.dataset.token);e.dataTransfer.effectAllowed='move'}));
+ }
+ document.querySelectorAll('#certificate-token-puzzle [data-token]').forEach(chip=>{
+  chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',chip.dataset.token);e.dataTransfer.effectAllowed='copy'});
+  chip.addEventListener('click',()=>insertRedactionToken(chip.dataset.token));
+ });
+ if(redactionToolbar){
+  redactionToolbar.querySelectorAll('[data-redaction-cmd]').forEach(btn=>btn.addEventListener('click',()=>{redactionEditor.focus();document.execCommand(btn.dataset.redactionCmd,false,null);btn.style.background=btn.style.background==='rgb(199, 161, 91)'?'white':'#c7a15b';syncRedaction()}));
+  redactionToolbar.querySelectorAll('[data-redaction-align]').forEach(btn=>btn.addEventListener('click',()=>{redactionEditor.focus();document.execCommand('justify'+btn.dataset.redactionAlign,false,null);syncRedaction()}));
+  document.getElementById('redaction-font').addEventListener('change',e=>{redactionEditor.focus();document.execCommand('fontName',false,e.target.value);syncRedaction()});
+  document.getElementById('redaction-size').addEventListener('change',e=>{redactionEditor.focus();document.execCommand('fontSize',false,'7');redactionEditor.querySelectorAll('font[size="7"]').forEach(el=>{el.removeAttribute('size');el.style.fontSize=e.target.value+'pt'});syncRedaction()});
+  document.getElementById('redaction-color').addEventListener('input',e=>{redactionEditor.focus();document.execCommand('foreColor',false,e.target.value);syncRedaction()});
+ }
+
  // Close color palette after a swatch is chosen and update its compact color chip.
  form.querySelectorAll('details').forEach(details=>{
   details.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
@@ -628,7 +674,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  form.onsubmit=async e=>{
   e.preventDefault();
   const person=committees.find(p=>p.id===form.elements.signatory_id.value);
-  const payload={certificate_title:form.elements.certificate_title.value.trim()||'SERTIFIKAT',certificate_subtitle:form.elements.certificate_subtitle.value.trim()||null,title_size:Number(form.elements.title_size.value)||32,title_color:form.elements.title_color.value,title_font:form.elements.title_font.value,title_position:form.elements.title_position.value,title_bold:form.elements.title_bold.checked,title_italic:form.elements.title_italic.checked,title_underline:form.elements.title_underline.checked,number_size:Number(form.elements.number_size.value)||14,number_color:form.elements.number_color.value,number_font:form.elements.number_font.value,number_position:form.elements.number_position.value,number_bold:form.elements.number_bold.checked,number_italic:form.elements.number_italic.checked,number_underline:form.elements.number_underline.checked,recipient_size:Number(form.elements.recipient_size.value)||26,recipient_color:form.elements.recipient_color.value,recipient_font:form.elements.recipient_font.value,recipient_position:form.elements.recipient_position.value,recipient_bold:form.elements.recipient_bold.checked,recipient_italic:form.elements.recipient_italic.checked,recipient_underline:form.elements.recipient_underline.checked,status_size:Number(form.elements.status_size.value)||22,status_color:form.elements.status_color.value,status_font:form.elements.status_font.value,status_position:form.elements.status_position.value,status_bold:form.elements.status_bold.checked,status_italic:form.elements.status_italic.checked,status_underline:form.elements.status_underline.checked,number_format:form.elements.number_format.value.trim()||'NO. {urut}/FLS3N-WNT/{bulan}/{tahun}',certificate_type:form.elements.certificate_type.value,paper_size:form.elements.paper_size.value,orientation:form.elements.orientation.value,primary_color:form.elements.primary_color.value,accent_color:form.elements.accent_color.value,signatory_left:form.elements.signatory_left.value||null,signatory_center:form.elements.signatory_center.value||null,signatory_right:form.elements.signatory_right.value||null,background_url:form.elements.background_url.value.trim()||null,backgrounds:backgroundLibrary,logos:[0,1,2,3].map(i=>form.elements['logo_'+i].value.trim()).filter(Boolean),kop_lines:Array.from({length:5},(_,i)=>({text:form.elements['kop_text_'+i].value.trim(),size:Number(form.elements['kop_size_'+i].value)||12,bold:form.elements['kop_bold_'+i].checked,italic:form.elements['kop_italic_'+i].checked,underline:form.elements['kop_underline_'+i].checked})),kop_line_enabled:form.elements.kop_line_enabled.checked,kop_line_style:form.elements.kop_line_style.value,kop_line_width:Number(form.elements.kop_line_width.value)||1,redaction:form.elements.redaction.value.trim(),signatory_id:person?.id||null,signatory_name:person?.full_name||null,signatory_position:person?.position||null,signatory_section:person?.section||null,signatory_photo_url:person?.photo_url||null,signature_url:form.elements.signature_url.value.trim()||null,stamp_url:form.elements.stamp_url.value.trim()||null};
+  const payload={certificate_title:form.elements.certificate_title.value.trim()||'SERTIFIKAT',certificate_subtitle:form.elements.certificate_subtitle.value.trim()||null,title_size:Number(form.elements.title_size.value)||32,title_color:form.elements.title_color.value,title_font:form.elements.title_font.value,title_position:form.elements.title_position.value,title_bold:form.elements.title_bold.checked,title_italic:form.elements.title_italic.checked,title_underline:form.elements.title_underline.checked,number_size:Number(form.elements.number_size.value)||14,number_color:form.elements.number_color.value,number_font:form.elements.number_font.value,number_position:form.elements.number_position.value,number_bold:form.elements.number_bold.checked,number_italic:form.elements.number_italic.checked,number_underline:form.elements.number_underline.checked,recipient_size:Number(form.elements.recipient_size.value)||26,recipient_color:form.elements.recipient_color.value,recipient_font:form.elements.recipient_font.value,recipient_position:form.elements.recipient_position.value,recipient_bold:form.elements.recipient_bold.checked,recipient_italic:form.elements.recipient_italic.checked,recipient_underline:form.elements.recipient_underline.checked,status_size:Number(form.elements.status_size.value)||22,status_color:form.elements.status_color.value,status_font:form.elements.status_font.value,status_position:form.elements.status_position.value,status_bold:form.elements.status_bold.checked,status_italic:form.elements.status_italic.checked,status_underline:form.elements.status_underline.checked,number_format:form.elements.number_format.value.trim()||'NO. {urut}/FLS3N-WNT/{bulan}/{tahun}',certificate_type:form.elements.certificate_type.value,paper_size:form.elements.paper_size.value,orientation:form.elements.orientation.value,primary_color:form.elements.primary_color.value,accent_color:form.elements.accent_color.value,signatory_left:form.elements.signatory_left.value||null,signatory_center:form.elements.signatory_center.value||null,signatory_right:form.elements.signatory_right.value||null,background_url:form.elements.background_url.value.trim()||null,backgrounds:backgroundLibrary,logos:[0,1,2,3].map(i=>form.elements['logo_'+i].value.trim()).filter(Boolean),kop_lines:Array.from({length:5},(_,i)=>({text:form.elements['kop_text_'+i].value.trim(),size:Number(form.elements['kop_size_'+i].value)||12,bold:form.elements['kop_bold_'+i].checked,italic:form.elements['kop_italic_'+i].checked,underline:form.elements['kop_underline_'+i].checked})),kop_line_enabled:form.elements.kop_line_enabled.checked,kop_line_style:form.elements.kop_line_style.value,kop_line_width:Number(form.elements.kop_line_width.value)||1,redaction:form.elements.redaction.value.trim(),redaction_html:form.dataset.redactionHtml||document.getElementById('certificate-redaction-editor')?.innerHTML||null,signatory_id:person?.id||null,signatory_name:person?.full_name||null,signatory_position:person?.position||null,signatory_section:person?.section||null,signatory_photo_url:person?.photo_url||null,signature_url:form.elements.signature_url.value.trim()||null,stamp_url:form.elements.stamp_url.value.trim()||null};
   showAdminLoading('Menyimpan pengaturan sertifikat…');
   try{
    let result;
