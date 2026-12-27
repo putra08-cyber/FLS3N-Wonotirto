@@ -491,9 +491,49 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
  const reset=document.createElement('button');reset.type='button';reset.textContent='Reset Warna';
  reset.style.cssText='margin-top:8px;padding:6px 10px;border:1px solid #d5dbe3;border-radius:7px;background:#fff;color:#475569;font-size:11px;cursor:pointer';
  reset.disabled=true;reset.style.opacity='.45';reset.style.cursor='not-allowed';
- reset.onclick=()=>{if(!frameUrlSelect.value)return;const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};
+ reset.onclick=async()=>{if(!frameUrlSelect.value)return;try{const response=await fetch(frameUrlSelect.value);if(!response.ok)throw new Error('HTTP '+response.status);const svgText=await response.text();const doc=new DOMParser().parseFromString(svgText,'image/svg+xml');const metadata=[...doc.getElementsByTagNameNS('*','palette')];metadata.forEach(node=>{if(node.getAttribute('supported')!=='true')return;const id=node.getAttribute('id')||'',variable=node.getAttribute('css-variable')||'';if(!variable)return;const match=svgText.match(new RegExp(variable.replace(/[.*+?^${}()|[\]\\]/g,'\\ reset.onclick=()=>{if(!frameUrlSelect.value)return;const defaults=['#14283f','#c7a15b','#6ba7c8','#f5f3ed'];framePaletteOptions.forEach((slot,i)=>{const input=form.elements['frame_'+slot.key+'_color'];if(input&&i<4){input.value=defaults[i];input.dispatchEvent(new Event('change',{bubbles:true}))}})};')+'\\s*:\\s*(#[0-9a-f]{6})','i'));const input=form.elements['frame_'+id+'_color'];if(input&&match){input.value=match[1];input.dispatchEvent(new Event('change',{bubbles:true}))}})}catch(error){console.warn('Reset warna berdasarkan metadata gagal:',error.message)}};
  framePaletteRoot.parentElement.appendChild(reset);
- const syncFramePaletteAvailability=()=>{const selected=!!frameUrlSelect.value;framePaletteOptions.forEach((slot,index)=>{const supported=selected&&index<4;slot.active=!!supported;const wrapper=framePaletteRoot.children[index];const button=wrapper&&wrapper.querySelector('button');if(button){button.disabled=!supported;button.title=supported?slot.label:(selected?'Tidak didukung oleh SVG frame ini':'Pilih frame SVG terlebih dahulu');button.style.cursor=supported?'pointer':'not-allowed';button.style.opacity=supported?'1':'.38';}if(!supported){const popup=document.querySelectorAll('[data-frame-palette-popup]')[index];if(popup)popup.style.display='none'}});reset.disabled=!selected;reset.style.opacity=selected?'1':'.45';reset.style.cursor=selected?'pointer':'not-allowed';};
+ const framePaletteMetadataCache=new Map();
+ const readFramePaletteMetadata=async url=>{
+  if(!url)return [];
+  if(framePaletteMetadataCache.has(url))return framePaletteMetadataCache.get(url);
+  const task=(async()=>{
+   const response=await fetch(url);
+   if(!response.ok)throw new Error('HTTP '+response.status+' saat membaca metadata frame');
+   const svgText=await response.text();
+   const doc=new DOMParser().parseFromString(svgText,'image/svg+xml');
+   if(doc.querySelector('parsererror'))throw new Error('Metadata SVG tidak dapat dibaca');
+   return [...doc.getElementsByTagNameNS('*','palette')].map(node=>{
+    const id=(node.getAttribute('id')||'').trim();
+    const label=(node.getAttribute('label')||id).trim();
+    const cssVariable=(node.getAttribute('css-variable')||'').trim();
+    const declared=cssVariable&&new RegExp(cssVariable.replace(/[.*+?^${}()|[\]\\]/g,'\\ const syncFramePaletteAvailability=()=>{const selected=!!frameUrlSelect.value;framePaletteOptions.forEach((slot,index)=>{const supported=selected&&index<4;slot.active=!!supported;const wrapper=framePaletteRoot.children[index];const button=wrapper&&wrapper.querySelector('button');if(button){button.disabled=!supported;button.title=supported?slot.label:(selected?'Tidak didukung oleh SVG frame ini':'Pilih frame SVG terlebih dahulu');button.style.cursor=supported?'pointer':'not-allowed';button.style.opacity=supported?'1':'.38';}if(!supported){const popup=document.querySelectorAll('[data-frame-palette-popup]')[index];if(popup)popup.style.display='none'}});reset.disabled=!selected;reset.style.opacity=selected?'1':'.45';reset.style.cursor=selected?'pointer':'not-allowed';};
+ syncFramePaletteAvailability();
+ frameUrlSelect.addEventListener('change',syncFramePaletteAvailability);')+'\\s*:','i').test(svgText);
+    const input=form.elements['frame_'+id+'_color'];
+    return {id,label,cssVariable,supported:node.getAttribute('supported')==='true'&&!!declared&&!!input};
+   });
+  })();
+  framePaletteMetadataCache.set(url,task);
+  try{return await task}catch(error){framePaletteMetadataCache.delete(url);throw error}
+ };
+ const syncFramePaletteAvailability=async()=>{
+  const url=frameUrlSelect.value;
+  let metadata=[];
+  if(url){try{metadata=await readFramePaletteMetadata(url)}catch(error){console.warn('Metadata palet frame gagal dibaca:',error.message)}}
+  const metadataById=new Map(metadata.map(item=>[item.id,item]));
+  let anySupported=false;
+  framePaletteOptions.forEach((slot,index)=>{
+   const meta=metadataById.get(slot.key);
+   const supported=!!url&&!!meta?.supported;
+   slot.active=supported;anySupported=anySupported||supported;
+   if(meta?.label)slot.label=meta.label;
+   const wrapper=framePaletteRoot.children[index],button=wrapper&&wrapper.querySelector('button');
+   if(button){button.disabled=!supported;button.title=supported?slot.label:(url?'Tidak didukung oleh metadata SVG frame ini':'Pilih frame SVG terlebih dahulu');button.setAttribute('aria-label',slot.label);button.style.cursor=supported?'pointer':'not-allowed';button.style.opacity=supported?'1':'.38';}
+   if(!supported){const popup=document.querySelectorAll('[data-frame-palette-popup]')[index];if(popup)popup.style.display='none'}
+  });
+  reset.disabled=!anySupported;reset.style.opacity=anySupported?'1':'.45';reset.style.cursor=anySupported?'pointer':'not-allowed';
+ };
  syncFramePaletteAvailability();
  frameUrlSelect.addEventListener('change',syncFramePaletteAvailability);
 const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
