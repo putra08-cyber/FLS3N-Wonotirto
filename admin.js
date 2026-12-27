@@ -333,7 +333,7 @@ sb.auth.onAuthStateChange(()=>setTimeout(checkSession,0));checkSession();
 
 
 /* FLS3N certificate settings: event identity and participant/winner data are sourced automatically. */
-async async function renderCertificateSettings(selectedYearId=currentYear){
+async function renderCertificateSettings(selectedYearId=currentYear){
  const {data:allYears}=await sb.from('event_years').select('id,year,event_name').order('year',{ascending:false});
  const yearId=selectedYearId;
  const {data:yearRec,error:yearError}=await sb.from('event_years').select('id,year,event_name,theme').eq('id',yearId).maybeSingle();
