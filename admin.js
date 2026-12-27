@@ -716,7 +716,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   showAdminLoading('Menyimpan pengaturan sertifikat…');
   try{
    let result;
-   if(settingRows?.[0]?.id)result=await sb.from('site_settings').update({setting_key:'certificate_settings_'+selectedCertificateType,setting_value:payload}).eq('id',settingRows[0].id);
+   if(settingRows?.[0]?.id)result=await sb.from('site_settings').update({setting_key:(selectedCertificateType==='winner'?'certificate_settings':'certificate_settings_'+selectedCertificateType),setting_value:payload}).eq('id',settingRows[0].id);
    else result=await sb.from('site_settings').insert({event_year_id:yearId,setting_key:'certificate_settings_'+selectedCertificateType,setting_value:payload});
    if(result.error){$('certificate-settings-message').textContent='Gagal menyimpan: '+result.error.message;return}
    $('certificate-settings-message').textContent='Pengaturan sertifikat berhasil disimpan.';
