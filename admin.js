@@ -596,6 +596,7 @@ const paperSizeSelect=form.elements['paper_size'];
  certPreview.querySelector('.eyebrow').textContent='PRATINJAU SERTIFIKAT • LANGSUNG';
  certGrid.append(certLeft,certRight);const certPreviewViewport=document.createElement('div');certPreviewViewport.className='certificate-preview-viewport';certPreviewViewport.style.cssText='position:relative;width:100%;overflow:hidden;';certRight.appendChild(certPreviewViewport);certPreviewViewport.appendChild(certPreview);$('certificate-designer-tabs').after(certGrid);
  function showCertificateTab(key){
+  sessionStorage.setItem('fls3n_certificate_settings_tab',key);
   const requested=certTabGroups[key]||[];
   // Tab mapping only operates on direct form sections; if mapping is empty, preserve all sections visibly.
   const valid=requested.length?requested:certPanels.map((_,index)=>index);
@@ -690,7 +691,7 @@ const paperSizeSelect=form.elements['paper_size'];
    '<div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+signatures+'</div></div>';
   const frameUrl=form.elements.frame_url?.value||'';certPreview.querySelector('.certificate-preview-frame-overlay')?.remove();if(frameUrl){const frameImg=document.createElement('img');frameImg.className='certificate-preview-frame-overlay';frameImg.alt='Frame SVG sertifikat';frameImg.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0';certPreview.appendChild(frameImg);certificateFrameDataUri(frameUrl,{primary:form.elements.frame_primary_color.value,accent:form.elements.frame_accent_color.value,secondary:form.elements.frame_secondary_color.value,tertiary:form.elements.frame_tertiary_color.value,quaternary:form.elements.frame_quaternary_color.value,quinary:form.elements.frame_quinary_color.value}).then(uri=>{if(frameImg.isConnected)frameImg.src=uri}).catch(err=>console.warn('Frame SVG sertifikat tidak dapat diwarnai:',err.message))}
  }
- showCertificateTab('logos');
+ showCertificateTab(sessionStorage.getItem('fls3n_certificate_settings_tab')||'general');
  loadCertificatePreviewWinners().then(renderCertificateDesignerPreview);
  form.addEventListener('input',renderCertificateDesignerPreview);
  form.addEventListener('change',renderCertificateDesignerPreview);
