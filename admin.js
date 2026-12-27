@@ -557,7 +557,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
    const person=committees.find(x=>x.id===form.elements['signatory_'+slot].value);
    return '<div style="flex:1;min-width:0;font:12px Arial,sans-serif;text-align:center">'+['Ketua KKKS','Mengetahui','Ketua Panitia'][i]+'<br><br><br><strong>'+esc(person?.full_name||'________________')+'</strong><br>'+esc(person?.position||'')+'</div>';
   }).join('');
-  certPreview.innerHTML='<div class="certificate-preview-content" style="position:relative;z-index:1;width:100%;height:100%;">' + '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine
+  certPreview.innerHTML='<div class="certificate-preview-content" style="position:relative;z-index:1;width:100%;height:100%;">' + '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine+
    '<h2 style="'+styleFor('title',32)+'">'+esc(form.elements.certificate_title.value||'SERTIFIKAT')+'</h2>'+
    '<div style="'+styleFor('number',14)+';margin-bottom:18px">'+esc(values.nomor_sertifikat)+'</div>'+
    '<p style="font:14pt Arial,sans-serif;color:inherit">'+esc(form.elements.recipient_intro.value||'Diberikan kepada:')+'</p>'+
