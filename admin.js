@@ -471,6 +471,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   ['Midnight','#0f172a'],['Deep Purple','#4c1d95'],['Chocolate','#78350f'],['Bronze','#92400e'],['Antique Gold','#a16207'],['Platinum','#cbd5e1'],['Pale Gold','#fef3c7'],['Soft Lavender','#f5f3ff']
  ];
  const framePaletteRoot=form.querySelector('#certificate-frame-palette-controls');
+ const framePaletteRow=document.createElement('div');framePaletteRow.style.cssText='display:flex;flex-wrap:nowrap;gap:8px;align-items:center;justify-content:space-between;overflow:visible;padding:4px 0';framePaletteRoot.appendChild(framePaletteRow);
  const framePaletteSlots={};
  const refreshFramePaletteAvailability=async()=>{
   const url=form.elements.frame_url?.value||'';
@@ -499,9 +500,9 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   });
   trigger.onclick=()=>{const opening=popup.style.display==='none';framePaletteRoot.querySelectorAll('.certificate-frame-color-popup').forEach(p=>p.style.display='none');popup.style.display=opening?'grid':'none'};
   popup.className='certificate-frame-color-popup';
-  wrapper.append(trigger,popup);framePaletteRoot.appendChild(wrapper);framePaletteSlots[role]={wrapper,button:trigger,swatch,popup};
+  wrapper.append(trigger,popup);framePaletteRow.appendChild(wrapper);framePaletteSlots[role]={wrapper,button:trigger,swatch,popup};
  });
- framePaletteRoot.style.cssText='display:flex;flex-wrap:nowrap;gap:8px;align-items:center;justify-content:space-between;overflow:visible;padding:4px 0';
+ framePaletteRoot.style.cssText='display:flex;flex-direction:column;gap:6px;overflow:visible';
  form.elements.frame_url.addEventListener('change',refreshFramePaletteAvailability);
  refreshFramePaletteAvailability();
  const framePaletteReset=document.createElement('button');
