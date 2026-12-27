@@ -509,7 +509,7 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
     const cssVariable=(node.getAttribute('css-variable')||'').trim();
     const declared=cssVariable&&new RegExp(cssVariable+'\\s*:','i').test(svgText);
     const input=form.elements['frame_'+id+'_color'];
-    return {id,label,cssVariable,supported:node.getAttribute('supported')==='true'&&!!declared&&!!input};
+    const defaultColor=(svgText.match(new RegExp(cssVariable+'\\\\s*:\\\\s*(#[0-9a-f]{6})','i'))||[])[1]||'';\n    return {id,label,cssVariable,defaultColor,supported:node.getAttribute('supported')==='true'&&!!declared&&!!input};
    });
   })();
   framePaletteMetadataCache.set(url,task);
@@ -533,7 +533,25 @@ label:has(input[name$="_bold"]) input,label:has(input[name$="_italic"]) input,la
   reset.disabled=!anySupported;reset.style.opacity=anySupported?'1':'.45';reset.style.cursor=anySupported?'pointer':'not-allowed';
  };
  syncFramePaletteAvailability();
- frameUrlSelect.addEventListener('change',syncFramePaletteAvailability);
+ frameUrlSelect.addEventListener('change',async()=>{
+  const url=frameUrlSelect.value;
+  if(url){
+   try{
+    const metadata=await readFramePaletteMetadata(url);
+    metadata.forEach((meta,index)=>{
+     if(!meta.supported||!meta.defaultColor)return;
+     const input=form.elements['frame_'+meta.id+'_color'];if(!input)return;
+     input.value=meta.defaultColor;
+     const wrapper=framePaletteRoot.children[index],button=wrapper&&wrapper.querySelector('button'),swatch=button&&button.querySelector('span');
+     if(swatch)swatch.style.background=meta.defaultColor;
+     const popup=document.querySelectorAll('[data-frame-palette-popup]')[index];
+     if(popup){const native=popup.querySelector('input[type="color"]'),value=popup.querySelector('span');if(native)native.value=meta.defaultColor;if(value)value.textContent=meta.defaultColor.toUpperCase()}
+    });
+   }catch(error){console.warn('Warna default frame gagal dimuat:',error.message)}
+  }
+  await syncFramePaletteAvailability();
+  renderCertificateDesignerPreview();
+ });
 const certPanels=[...form.querySelectorAll(':scope > .panel')].filter(panel=>panel.id!=='certificate-preview');
  // Build tab groups from panel headings instead of brittle numeric indexes.
  const certPanelIndex=(needle)=>certPanels.findIndex(panel=>(panel.innerText||'').toLowerCase().includes(needle.toLowerCase()));
