@@ -6,9 +6,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const style = document.createElement('style');
   style.textContent = `
   #fls3n-assistant{position:fixed;right:22px;bottom:22px;z-index:9998;font-family:'DM Sans',Arial,sans-serif;color:#14283f}
-  #fls3n-assistant .bot-launch{width:142px;height:166px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
+  #fls3n-assistant .bot-launch{width:184px;height:220px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
   #fls3n-assistant .bot-launch canvas{width:100%!important;height:100%!important;display:block}
-  #fls3n-assistant .bot-hint{position:absolute;right:94px;bottom:54px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 13px;white-space:nowrap;font-size:12px;font-weight:700;box-shadow:0 8px 26px #14283f18}
+  #fls3n-assistant .bot-hint{position:absolute;right:128px;bottom:68px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 13px;white-space:nowrap;font-size:12px;font-weight:700;box-shadow:0 8px 26px #14283f18}
   #fls3n-assistant .bot-hint:after{content:'';position:absolute;right:-6px;top:50%;width:10px;height:10px;background:white;border-right:1px solid #e5e7eb;border-top:1px solid #e5e7eb;transform:translateY(-50%) rotate(45deg)}
   #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:178px;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 170px));min-height:390px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e3e7ed;border-radius:22px;box-shadow:0 20px 65px #14283f2b}
   #fls3n-assistant.open .assistant-panel{display:flex}
@@ -34,7 +34,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   #fls3n-assistant .assistant-mic{background:#eaf3fb}
   #fls3n-assistant .assistant-note{text-align:center;color:#98a2b3;font-size:9px;padding:0 8px 7px;background:white}
   @keyframes flsBotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:112px;height:132px}#fls3n-assistant .assistant-panel{bottom:142px;right:-2px;height:min(570px,calc(100vh - 130px))}}
+  #fls3n-assistant .bot-launch{transform-origin:bottom center}\n  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:145px;height:174px}#fls3n-assistant .bot-hint{right:96px;bottom:54px}#fls3n-assistant .assistant-panel{bottom:184px;right:-2px;height:min(570px,calc(100vh - 130px))}}
   `;
   document.head.appendChild(style);
 
@@ -174,7 +174,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const scene=new THREE.Scene();scene.background=null;
     // Aim camera at the mascot's center; without lookAt, Three.js keeps its default target and the model can sit outside the visible canvas.
     const camera=new THREE.PerspectiveCamera(small?38:36,1,.1,100);
-    camera.position.set(0,small?.72:.25,small?5.2:7.0);camera.lookAt(0,small?.72:0,0);
+    camera.position.set(0,small?.72:.25,small?4.3:5.65);camera.lookAt(0,small?.72:0,0);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth||100,container.clientHeight||100,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
     container.appendChild(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0xeaf6ff,0x43516b,2.2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const rim=new THREE.PointLight(0x36b8ff,1.6);rim.position.set(-3,1,3);scene.add(rim);
@@ -259,7 +259,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     // lower hover pods
     for(const side of [-1,1]){ball(robot,blue,[side*.32,-1.1,0],[.2,.16,.23]);ball(robot,cyan,[side*.32,-1.22,.04],[.14,.045,.14]);}
     const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12;arms[0].rotation.z=.18+Math.sin(t*1.8)*.12;arms[1].rotation.z=-.22+(root.classList.contains('open')?Math.sin(t*2)*.08:0);
+    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);arms[0].rotation.z=.18+Math.sin(t*1.8)*.12;arms[1].rotation.z=-.22+(root.classList.contains('open')?Math.sin(t*2.8)*.24:Math.sin(t*1.4)*.06);
       const blink=(Math.sin(t*2.3)>0.985)?0.025:1;eyes.forEach(e=>e.scale.y=.16*blink);
       const talking=speaking;mouth.scale.y=talking?(0.055+Math.abs(Math.sin(t*13))*0.055):0.025;mouth.material=talking?pink:cyan;
       renderer.render(scene,camera);}
