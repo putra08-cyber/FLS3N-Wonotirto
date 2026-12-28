@@ -60,10 +60,27 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
   const launch=root.querySelector('.bot-launch'),panel=root.querySelector('.assistant-panel'),messages=root.querySelector('.assistant-messages'),input=root.querySelector('.assistant-input');
   let speaking=false,lastTopic='';
+  function escapeHTML(value){
+    return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function renderMarkdown(value){
+    // Escape first so model text cannot inject HTML; only then apply supported Markdown formatting.
+    let html=escapeHTML(value);
+    html=html.replace(/\`([^\`]+)\`/g,'<code>$1</code>');
+    html=html.replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+    html=html.replace(/__([^_\n]+)__/g,'<strong>$1</strong>');
+    html=html.replace(/(^|[\\s(])\*([^*\n]+)\*([\\s).,!?:;]|$)/g,'$1<em>$2</em>$3');
+    html=html.replace(/(^|[\\s(])_([^_\n]+)_([\\s).,!?:;]|$)/g,'$1<em>$2</em>$3');
+    html=html.replace(/^\s*[-*]\s+(.+)$/gm,'<span class="md-list-item">• $1</span>');
+    html=html.replace(/^\s*(\d+)\.\s+(.+)$/gm,'<span class="md-list-item">$1. $2</span>');
+    html=html.replace(/\\n/g,'<br>');
+    return html;
+  }
   function addMessage(text,who='bot',speakable=false){
     const item=document.createElement('div');item.className='assistant-msg '+who;
-    item.textContent=text;
-    if(who==='bot'&&speakable){const btn=document.createElement('button');btn.className='speak';btn.type='button';btn.textContent='🔊 Dengarkan';btn.onclick=()=>speak(text);item.appendChild(document.createElement('br'));item.appendChild(btn);}
+    if(who==='bot'&&speakable)item.innerHTML=renderMarkdown(text);
+    else item.textContent=text;
+    if(who==='bot'&&speakable){const btn=document.createElement('button');btn.className='speak';btn.type='button';btn.textContent='🔊 Dengarkan';btn.onclick=()=>speak(text.replace(/[*_\`]/g,''));item.appendChild(document.createElement('br'));item.appendChild(btn);}
     messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
   }
   function speak(text){
