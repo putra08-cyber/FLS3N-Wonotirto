@@ -56,9 +56,24 @@ export async function onRequestPost({ request, env }) {
  if (!env.AI) return json({error:"AI binding is not configured"},503);
  let body; try {body=await request.json();} catch{return json({error:"Invalid JSON"},400);}
  const diagnosticRequested=body.diagnostic===true;
- const diagnosticSecret=env.AI_FALLBACK_TEST_TOKEN;
- const diagnosticAuthorized=diagnosticRequested&&typeof diagnosticSecret==="string"&&diagnosticSecret.length>=24&&request.headers.get("X-AI-DIAGNOSTIC-TOKEN")===diagnosticSecret;
- if(diagnosticRequested&&!diagnosticAuthorized)return json({error:"Mode diagnostik tidak diizinkan atau token belum dikonfigurasi."},403);
+ let diagnosticAuthorized=false;
+ if(diagnosticRequested){
+  const authHeader=request.headers.get("Authorization")||"";
+  const accessToken=authHeader.startsWith("Bearer ")?authHeader.slice(7):"";
+  if(!accessToken)return json({error:"Sesi admin diperlukan untuk diagnostik."},401);
+  const supabaseUrl="https://cjhohbjmxjuzbykvddsx.supabase.co";
+  const supabaseKey="sb_publishable_0X8hHPoouMuzD5s-zCobIw__Y8Y7Xat";
+  try{
+   const userResponse=await fetch(supabaseUrl+"/auth/v1/user",{headers:{apikey:supabaseKey,Authorization:"Bearer "+accessToken}});
+   if(!userResponse.ok)return json({error:"Sesi admin tidak valid atau telah kedaluwarsa."},401);
+   const user=await userResponse.json();
+   const profileResponse=await fetch(supabaseUrl+"/rest/v1/user_profiles?id=eq."+encodeURIComponent(user.id)+"&select=role,active",{headers:{apikey:supabaseKey,Authorization:"Bearer "+accessToken}});
+   if(!profileResponse.ok)return json({error:"Tidak dapat memverifikasi hak admin."},403);
+   const profiles=await profileResponse.json();
+   if(!profiles.some(p=>p.role==="admin"&&p.active===true))return json({error:"Diagnostik hanya untuk admin aktif."},403);
+   diagnosticAuthorized=true;
+  }catch(error){return json({error:"Verifikasi admin gagal: "+shortError(error)},503);}
+ }
  const requestedSkips=diagnosticAuthorized&&Array.isArray(body.skipProviders)?body.skipProviders:[];
  const skipProviders=new Set(requestedSkips.filter(name=>["cloudflare","gemini","groq"].includes(name)));
  const incoming=Array.isArray(body.messages)?body.messages:[];
