@@ -262,15 +262,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(years?.[0]){yearId=years[0].id;yearLabel=years[0];}
       const scoped=table=>{let q=client.from(table).select('*').eq('status','published');if(yearId)q=q.eq('event_year_id',yearId);return q;};
       const safeQuery=async query=>{try{const {data,error}=await query;if(error)return [];return data||[];}catch{return [];}};
-      const [branches,schedules,announcements,documents,winners,pages]=await Promise.all([
+      const [winners,branches,schedules,announcements,documents,pages,committees,albums,photos]=await Promise.all([
+        safeQuery(scoped('winners').select('rank,rank_label,student_name,school_name,notes,branches(name)').order('rank',{ascending:true}).limit(100)),
         safeQuery(scoped('branches').select('name,slug,description,technical_guideline,sort_order').order('sort_order',{ascending:true}).limit(40)),
         safeQuery(scoped('schedules').select('title,schedule_date,start_time,end_time,place,notes,branches(name)').order('schedule_date',{ascending:true}).limit(60)),
-        safeQuery(scoped('announcements').select('title,content,announcement_date,pinned').order('announcement_date',{ascending:false}).limit(30)),
-        safeQuery(scoped('documents').select('title,category,description,file_name').order('sort_order',{ascending:true}).limit(40)),
-        safeQuery(scoped('winners').select('rank,rank_label,student_name,school_name,notes,branches(name)').order('rank',{ascending:true}).limit(100)),
-        safeQuery(client.from('pages').select('slug,title,content,seo_description').eq('status','published').eq('slug','profil').eq('event_year_id',yearId).limit(1))
+        safeQuery(scoped('announcements').select('title,content,announcement_date,pinned').order('announcement_date',{ascending:false}).limit(20)),
+        safeQuery(scoped('documents').select('title,category,description,file_name').order('sort_order',{ascending:true}).limit(30)),
+        safeQuery(client.from('pages').select('slug,title,content,seo_description').eq('status','published').eq('event_year_id',yearId).limit(15)),
+        safeQuery(client.from('committees').select('full_name,position,section').eq('event_year_id',yearId).eq('visible',true).limit(30)),
+        safeQuery(scoped('gallery_albums').select('title,description,cover_url,sort_order').order('sort_order',{ascending:true}).limit(20)),
+        safeQuery(scoped('gallery').select('caption,image_alt,album_id,branches(name)').order('sort_order',{ascending:true}).limit(30))
       ]);
-      const payload={tahunKegiatan:yearLabel,cabangLomba:branches,jadwal:schedules,pengumuman:announcements,dokumen:documents,pemenang:winners,profil:pages};
+      // Place winner records first so truncation cannot silently discard the most asked-about result.
+      const payload={tahunKegiatan:yearLabel,pemenang:winners,cabangLomba:branches,jadwal:schedules,pengumuman:announcements,dokumen:documents,halamanWebsite:pages,panitia:committees,albumGaleri:albums,fotoGaleri:photos};
       const serialized=JSON.stringify(payload);
       return serialized.length>18000?serialized.slice(0,18000):serialized;
     }catch(error){return '';}
