@@ -230,15 +230,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }).filter(m=>m.content);
     history.push({role:'user',content:value});
     const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
-    if(!response.ok)throw new Error('AI fallback');
+    if(!response.ok){
+      let detail='HTTP '+response.status;
+      try{const err=await response.json();if(err&&err.error)detail=String(err.error);}catch{}
+      throw new Error(detail);
+    }
     const data=await response.json();
-    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('AI empty reply');
+    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Respons AI kosong');
     return data.reply.trim();
   }
   async function send(text){
     const value=String(text||input.value).trim();if(!value)return;
     addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot';loading.textContent='Robot sedang mencari informasi…';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
-    let result;try{result=await askAI(value);}catch(error){result=await answer(value);}loading.remove();addMessage(result,'bot',true);
+    let result;let aiMode=true;let aiFailure='';try{result=await askAI(value);}catch(error){aiMode=false;aiFailure=String(error&&error.message||'AI tidak tersedia');result=await answer(value);}loading.remove();addMessage(result,'bot',true);if(!aiMode)addMessage('ℹ️ Mode cadangan (rule-based) aktif. Diagnostik: '+aiFailure,'bot',false);
   }
   launch.addEventListener('click',()=>{root.classList.toggle('open');if(root.classList.contains('open')&&!messages.children.length)addMessage('Saya siap membantu mencari informasi resmi FLS3N. 🤖','bot',true);});
   root.querySelector('.assistant-close').onclick=()=>root.classList.remove('open');
