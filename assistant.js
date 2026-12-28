@@ -173,6 +173,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(has(q,['kamu capek','lagi capek','lelah','bosan'])){
       lastTopic='smalltalk';return friendly(['Aku nggak bisa capek, tapi manusia tentu perlu jeda. Semoga kamu bisa istirahat sebentar ya. 💙','Robot tetap siaga! Kalau kamu lagi lelah, tarik napas dulu—pelan-pelan saja. 😊']);
     }
+    if(has(q,['wonotirto','kabupaten blitar','blitar dimana','wonotirto trenggalek','wonotirto blitar'])){
+      lastTopic='location';return 'Wonotirto yang dimaksud di portal ini adalah **Kecamatan Wonotirto, Kabupaten Blitar, Jawa Timur** ya—bukan Kabupaten Trenggalek. 😊 Aku adalah asisten virtual untuk kegiatan FLS3N SD Kecamatan Wonotirto, Kabupaten Blitar.';
+    }
     if(has(q,['kamu tinggal dimana','rumah kamu','alamat kamu','kamu dari mana'])){
       lastTopic='smalltalk';return 'Aku tinggal secara virtual di portal FLS3N Wonotirto. Jadi, selama portal bisa diakses, kita bisa ngobrol di sini. 🤖';
     }
