@@ -274,7 +274,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.22,-1.77,.18],[.26,.025,.31]);
     }
     const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);arms[0].rotation.z=.12+Math.sin(t*1.8)*.08;/* Raise the robot's right arm into a clearly visible greeting pose; add a gentle wrist-like wave. */arms[1].rotation.z=2.42+(root.classList.contains('open')?Math.sin(t*3.8)*.22:Math.sin(t*2.2)*.12);
+    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);/* Switch the greeting to the opposite arm (index 0 / side -1): angle lifts it vertically beside the head, with a gentle waving sway. Keep the other arm relaxed at the side. */arms[0].rotation.z=-2.42+(root.classList.contains('open')?Math.sin(t*3.8)*.20:Math.sin(t*2.2)*.12);arms[1].rotation.z=.08+Math.sin(t*1.8)*.06;
       const blink=(Math.sin(t*2.3)>0.985)?0.025:1;eyes.forEach(e=>e.scale.y=.16*blink);
       const talking=speaking;mouth.scale.y=talking?(0.055+Math.abs(Math.sin(t*13))*0.055):0.025;mouth.material=talking?pink:cyan;
       renderer.render(scene,camera);}
