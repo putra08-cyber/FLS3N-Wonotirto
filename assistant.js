@@ -32,6 +32,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   #fls3n-assistant .assistant-input:focus{border-color:#1b65d8;box-shadow:0 0 0 3px #1b65d815}
   #fls3n-assistant .assistant-send,#fls3n-assistant .assistant-mic{border:0;border-radius:13px;width:42px;flex:none;background:linear-gradient(145deg,#f0cb72,#c99735);color:#09275f;font-weight:900;cursor:pointer;box-shadow:0 3px 8px #b58b3525}
   #fls3n-assistant .assistant-mic{background:linear-gradient(145deg,#edf5ff,#dceaff);color:#174b9b}
+  #fls3n-assistant .assistant-mic{display:grid;place-items:center;padding:0}
   #fls3n-assistant .assistant-note{text-align:center;color:#7e8ca4;font-size:9px;padding:0 8px 8px;background:white}
   @keyframes flsBotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   #fls3n-assistant .bot-launch{transform-origin:bottom center}\n  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:108px;height:132px}#fls3n-assistant .bot-hint{right:78px;bottom:34px;font-size:11px;padding:8px 10px}#fls3n-assistant .assistant-panel{bottom:126px;right:-2px;height:min(590px,calc(100vh - 120px));width:min(410px,calc(100vw - 16px))}}
@@ -53,7 +54,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         <button class="assistant-chip" data-question="lokasi lomba">📍 Lokasi</button>
       </div>
       <div class="assistant-messages" aria-live="polite"></div>
-      <form class="assistant-compose"><input class="assistant-input" aria-label="Tulis pertanyaan" placeholder="Tulis pertanyaan tentang FLS3N…" autocomplete="off"><button class="assistant-mic" type="button" aria-label="Gunakan mikrofon">🎙</button><button class="assistant-send" aria-label="Kirim">➤</button></form>
+      <form class="assistant-compose"><input class="assistant-input" aria-label="Tulis pertanyaan" placeholder="Tulis pertanyaan tentang FLS3N…" autocomplete="off"><button class="assistant-mic" type="button" aria-label="Gunakan mikrofon" title="Gunakan mikrofon"><svg class="assistant-mic-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="assistant-send" aria-label="Kirim">➤</button></form>
 
     </section>`;
   document.body.appendChild(root);
