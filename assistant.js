@@ -6,11 +6,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const style = document.createElement('style');
   style.textContent = `
   #fls3n-assistant{position:fixed;right:22px;bottom:22px;z-index:9998;font-family:'DM Sans',Arial,sans-serif;color:#14283f}
-  #fls3n-assistant .bot-launch{width:210px;height:252px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
+  #fls3n-assistant .bot-launch{width:136px;height:170px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
   #fls3n-assistant .bot-launch canvas{width:100%!important;height:100%!important;display:block}
-  #fls3n-assistant .bot-hint{position:absolute;right:128px;bottom:68px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 13px;white-space:nowrap;font-size:12px;font-weight:700;box-shadow:0 8px 26px #14283f18}
+  #fls3n-assistant .bot-hint{position:absolute;z-index:3;right:102px;bottom:42px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 13px;white-space:nowrap;font-size:12px;font-weight:700;box-shadow:0 8px 26px #14283f18}
   #fls3n-assistant .bot-hint:after{content:'';position:absolute;right:-6px;top:50%;width:10px;height:10px;background:white;border-right:1px solid #e5e7eb;border-top:1px solid #e5e7eb;transform:translateY(-50%) rotate(45deg)}
-  #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:210px;width:min(410px,calc(100vw - 24px));height:min(610px,calc(100vh - 125px));min-height:410px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #b9d2f5;border-radius:25px;box-shadow:0 24px 72px #0b2c6a35}
+  #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:158px;width:min(410px,calc(100vw - 24px));height:min(610px,calc(100vh - 125px));min-height:410px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #b9d2f5;border-radius:25px;box-shadow:0 24px 72px #0b2c6a35}
   #fls3n-assistant.open .assistant-panel{display:flex}
   #fls3n-assistant.open .bot-hint{display:none}
   #fls3n-assistant .assistant-head{position:relative;display:flex;align-items:center;gap:11px;padding:15px 16px 17px;background:linear-gradient(120deg,#0649b7,#082b78 72%,#061e59);color:white;border-bottom:3px solid #d7a43b}
@@ -34,7 +34,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   #fls3n-assistant .assistant-mic{background:linear-gradient(145deg,#edf5ff,#dceaff);color:#174b9b}
   #fls3n-assistant .assistant-note{text-align:center;color:#7e8ca4;font-size:9px;padding:0 8px 8px;background:white}
   @keyframes flsBotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  #fls3n-assistant .bot-launch{transform-origin:bottom center}\n  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:160px;height:190px}#fls3n-assistant .bot-hint{right:108px;bottom:58px}#fls3n-assistant .assistant-panel{bottom:194px;right:-2px;height:min(590px,calc(100vh - 120px));width:min(410px,calc(100vw - 16px))}}
+  #fls3n-assistant .bot-launch{transform-origin:bottom center}\n  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:108px;height:132px}#fls3n-assistant .bot-hint{right:78px;bottom:34px;font-size:11px;padding:8px 10px}#fls3n-assistant .assistant-panel{bottom:126px;right:-2px;height:min(590px,calc(100vh - 120px));width:min(410px,calc(100vw - 16px))}}
   `;
   document.head.appendChild(style);
 
@@ -174,12 +174,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const scene=new THREE.Scene();scene.background=null;
     // Aim camera at the mascot's center; without lookAt, Three.js keeps its default target and the model can sit outside the visible canvas.
     const camera=new THREE.PerspectiveCamera(small?38:36,1,.1,100);
-    camera.position.set(0,small?.72:.25,small?4.3:5.65);camera.lookAt(0,small?.72:0,0);
+    camera.position.set(0,small?.72:.12,small?4.3:5.65);camera.lookAt(0,small?.72:.12,0);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth||100,container.clientHeight||100,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
     container.appendChild(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0xeaf6ff,0x43516b,2.2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const rim=new THREE.PointLight(0x36b8ff,1.6);rim.position.set(-3,1,3);scene.add(rim);
     const white=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.18,roughness:.30}),blue=new THREE.MeshStandardMaterial({color:0x123b87,metalness:.32,roughness:.30}),gold=new THREE.MeshStandardMaterial({color:0xd7a43b,metalness:.48,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x07182e,metalness:.3,roughness:.18}),cyan=new THREE.MeshStandardMaterial({color:0x40e5ff,emissive:0x087ea8,emissiveIntensity:1.4}),pink=new THREE.MeshStandardMaterial({color:0xff6495,emissive:0x9b214c,emissiveIntensity:.25});
-    const robot=new THREE.Group();scene.add(robot);
+    const robot=new THREE.Group();robot.scale.setScalar(small?.82:.68);scene.add(robot);
     function ball(parent,mat,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;}
     function box(parent,mat,pos,scale,r=.12){const g=new THREE.BoxGeometry(...scale);const m=new THREE.Mesh(g,mat);m.position.set(...pos);m.scale.set(1,1,1);parent.add(m);return m;}
     // Character redesign inspired by the supplied FLS3N Wonotirto mascot: navy-gold outfit and batik udeng.
