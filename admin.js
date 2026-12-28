@@ -595,6 +595,15 @@ const paperSizeSelect=form.elements['paper_size'];
   signatures:[certPanelIndex('PENANDATANGAN'),certPanelIndex('PENANDATANGAN MULTI-POSISI')].filter(i=>i>=0)
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
+ // Keep all certificate redaction rows inside the REDAKSI panel's left-column content.
+ const redactionPanel=certPanels.find(panel=>(panel.querySelector('.eyebrow')?.textContent||'').trim().toUpperCase()==='REDAKSI');
+ const redactionGrid=redactionPanel?.querySelector('div[style*="display:grid"][style*="gap:12px"]');
+ if(redactionGrid){
+  [8,9,10].forEach(rowNumber=>{
+   const rowFrame=form.querySelector('[data-certificate-row="'+rowNumber+'"]');
+   if(rowFrame&&rowFrame.parentElement!==redactionGrid)redactionGrid.appendChild(rowFrame);
+  });
+ }
  const certPreview=$('certificate-preview');
  const certGrid=document.createElement('div');certGrid.style.cssText='display:grid!important;grid-template-columns:minmax(0,0.9fr) minmax(0,1.35fr);gap:16px;align-items:start;width:100%;max-width:100%;box-sizing:border-box';
  const certLeft=document.createElement('div');certLeft.style.cssText='min-width:0';
