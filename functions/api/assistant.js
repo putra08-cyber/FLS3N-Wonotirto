@@ -55,6 +55,12 @@ function normalize(value){return String(value||"").toLowerCase().normalize("NFD"
 export async function onRequestPost({ request, env }) {
  if (!env.AI) return json({error:"AI binding is not configured"},503);
  let body; try {body=await request.json();} catch{return json({error:"Invalid JSON"},400);}
+ const diagnosticRequested=body.diagnostic===true;
+ const diagnosticSecret=env.AI_FALLBACK_TEST_TOKEN;
+ const diagnosticAuthorized=diagnosticRequested&&typeof diagnosticSecret==="string"&&diagnosticSecret.length>=24&&request.headers.get("X-AI-DIAGNOSTIC-TOKEN")===diagnosticSecret;
+ if(diagnosticRequested&&!diagnosticAuthorized)return json({error:"Mode diagnostik tidak diizinkan atau token belum dikonfigurasi."},403);
+ const requestedSkips=diagnosticAuthorized&&Array.isArray(body.skipProviders)?body.skipProviders:[];
+ const skipProviders=new Set(requestedSkips.filter(name=>["cloudflare","gemini","groq"].includes(name)));
  const incoming=Array.isArray(body.messages)?body.messages:[];
  const messages=incoming.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-10).map(m=>({role:m.role,content:m.content.slice(0,3000)}));
  if(!messages.length||messages[messages.length-1].role!=="user")return json({error:"A user message is required"},400);
@@ -64,7 +70,8 @@ export async function onRequestPost({ request, env }) {
  const liveContext=portalContext?"\n\nDATA PORTAL TERPUBLIKASI (snapshot langsung dari Supabase; gunakan untuk pertanyaan jadwal, cabang, pengumuman, dokumen, profil, dan pemenang. Hanya data yang tercantum yang boleh dinyatakan sebagai fakta. Jika daftar pemenang kosong, katakan hasil belum dipublikasikan/tersedia; jangan menebak):\n"+portalContext:"";
  const systemContent=SYSTEM_PROMPT+(context?"\n\n"+context:"")+liveContext;
   const providerErrors=[];
-  if(env.AI){
+  if(skipProviders.has("cloudflare"))providerErrors.push("Cloudflare: simulasi kuota habis (diagnostik)");
+  if(env.AI&&!skipProviders.has("cloudflare")){
    try{
     const result=await env.AI.run(env.CF_AI_MODEL||"@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:systemContent},...messages],max_tokens:500,temperature:0.8,chat_template_kwargs:{enable_thinking:false}});
     const reply=extractReply(result);
@@ -78,6 +85,8 @@ export async function onRequestPost({ request, env }) {
    {name:"Groq",key:env.GROQ_API_KEY,url:"https://api.groq.com/openai/v1/chat/completions",model:env.GROQ_MODEL||"openai/gpt-oss-120b"}
   ];
   for(const provider of providers){
+   const providerId=provider.name.toLowerCase();
+   if(skipProviders.has(providerId)){providerErrors.push(provider.name+": simulasi kuota habis (diagnostik)");continue;}
    if(!provider.key){providerErrors.push(provider.name+": API key belum dikonfigurasi");continue;}
    try{
     const response=await fetch(provider.url,{method:"POST",headers:{"Authorization":"Bearer "+provider.key,"Content-Type":"application/json","HTTP-Referer":"https://fls3n-wonotirto.pages.dev/","X-Title":"Asisten FLS3N Wonotirto"},body:JSON.stringify({model:provider.model,messages:[{role:"system",content:systemContent},...messages],max_tokens:500,temperature:0.7}),signal:AbortSignal.timeout(15000)});
