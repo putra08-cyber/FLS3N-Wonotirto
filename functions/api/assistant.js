@@ -73,11 +73,10 @@ export async function onRequestPost({ request, env }) {
     providerErrors.push("Cloudflare: respons kosong");
    }catch(error){providerErrors.push("Cloudflare: "+shortError(error));}
   }else providerErrors.push("Cloudflare: binding AI tidak tersedia");
+  // Paid-credit providers are intentionally excluded; use free-tier keys only.
   const providers=[
-   {name:"Gemini",key:env.GEMINI_API_KEY,url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:env.GEMINI_MODEL||"gemini-3.5-flash"},
-   {name:"Groq",key:env.GROQ_API_KEY,url:"https://api.groq.com/openai/v1/chat/completions",model:env.GROQ_MODEL||"openai/gpt-oss-120b"},
-   {name:"OpenRouter",key:env.OPENROUTER_API_KEY,url:"https://openrouter.ai/api/v1/chat/completions",model:env.OPENROUTER_MODEL||"openrouter/free"},
-   {name:"SambaNova",key:env.SAMBANOVA_API_KEY,url:"https://api.sambanova.ai/v1/chat/completions",model:env.SAMBANOVA_MODEL||"Meta-Llama-3.3-70B-Instruct"}
+   {name:"Gemini",key:env.GEMINI_API_KEY,url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:env.GEMINI_MODEL||"gemini-3.5-flash-lite"},
+   {name:"Groq",key:env.GROQ_API_KEY,url:"https://api.groq.com/openai/v1/chat/completions",model:env.GROQ_MODEL||"openai/gpt-oss-120b"}
   ];
   for(const provider of providers){
    if(!provider.key){providerErrors.push(provider.name+": API key belum dikonfigurasi");continue;}
