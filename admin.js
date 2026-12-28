@@ -656,7 +656,8 @@ const paperSizeSelect=form.elements['paper_size'];
   // Read every control at render time so the live canvas always reflects the latest unsaved values.
   const chosen=certificatePreviewWinners.find(w=>w.id===certificatePreviewWinnerId)||null;
   const values={
-   nama_peserta:chosen?.student_name||'Nama Peserta Contoh',
+   // Certificate designer preview displays participant name without class suffix; winner records/public list retain class.
+   nama_peserta:String(chosen?.student_name||'Nama Peserta Contoh').replace(/\s*\(Kelas\s+[^)]+\)/gi,'').trim(),
    nama_sekolah:chosen?.school_display||'UPT SD Negeri Wonotirto 01',
    cabang_lomba:chosen?.branch_display||'Mendongeng',
    peringkat:chosen?.rank_label||(chosen?('Juara '+chosen.rank):'Juara I'),
