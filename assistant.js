@@ -6,11 +6,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const style = document.createElement('style');
   style.textContent = `
   #fls3n-assistant{position:fixed;right:22px;bottom:22px;z-index:9998;font-family:'DM Sans',Arial,sans-serif;color:#14283f}
-  #fls3n-assistant .bot-launch{width:104px;height:118px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
+  #fls3n-assistant .bot-launch{width:142px;height:166px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
   #fls3n-assistant .bot-launch canvas{width:100%!important;height:100%!important;display:block}
   #fls3n-assistant .bot-hint{position:absolute;right:94px;bottom:54px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 13px;white-space:nowrap;font-size:12px;font-weight:700;box-shadow:0 8px 26px #14283f18}
   #fls3n-assistant .bot-hint:after{content:'';position:absolute;right:-6px;top:50%;width:10px;height:10px;background:white;border-right:1px solid #e5e7eb;border-top:1px solid #e5e7eb;transform:translateY(-50%) rotate(45deg)}
-  #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:130px;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 170px));min-height:390px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e3e7ed;border-radius:22px;box-shadow:0 20px 65px #14283f2b}
+  #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:178px;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 170px));min-height:390px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e3e7ed;border-radius:22px;box-shadow:0 20px 65px #14283f2b}
   #fls3n-assistant.open .assistant-panel{display:flex}
   #fls3n-assistant.open .bot-hint{display:none}
   #fls3n-assistant .assistant-head{display:flex;align-items:center;gap:11px;padding:14px 16px;background:linear-gradient(120deg,#14283f,#203e60);color:white}
@@ -34,7 +34,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   #fls3n-assistant .assistant-mic{background:#eaf3fb}
   #fls3n-assistant .assistant-note{text-align:center;color:#98a2b3;font-size:9px;padding:0 8px 7px;background:white}
   @keyframes flsBotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @media(max-width:560px){#fls3n-assistant{right:12px;bottom:12px}#fls3n-assistant .bot-launch{width:82px;height:96px}#fls3n-assistant .assistant-panel{bottom:108px;right:-2px;height:min(570px,calc(100vh - 130px))}}
+  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:112px;height:132px}#fls3n-assistant .assistant-panel{bottom:142px;right:-2px;height:min(570px,calc(100vh - 130px))}}
   `;
   document.head.appendChild(style);
 
@@ -201,18 +201,36 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const mouth=ball(head,pink,[0,.43,.68],[.16,.09,.035]);
     // Mouth subtly closed when idle, opens and pulses with speech
     mouth.scale.set(.16,.025,.035);
-    // Complete Balinese udeng: a wrapped navy cloth ring around the crown with gold piping and a raised folded crest.
-    const udengWrap=new THREE.Mesh(new THREE.TorusGeometry(.57,.105,12,40),blue);
+    // Udeng Bali-style wrapped cloth band with broad diagonal front fold and detailed raised batik crest.
+    const udengWrap=new THREE.Mesh(new THREE.TorusGeometry(.59,.13,14,48),blue);
     udengWrap.rotation.x=Math.PI/2;udengWrap.position.set(0,1.22,.015);head.add(udengWrap);
-    const udengPiping=new THREE.Mesh(new THREE.TorusGeometry(.57,.028,8,40),gold);
-    udengPiping.rotation.x=Math.PI/2;udengPiping.position.set(0,1.17,.02);head.add(udengPiping);
-    // Front cloth strip ensures the udeng reads clearly from the camera angle.
-    const udengFront=box(head,blue,[0,1.22,.48],[.92,.17,.13]);udengFront.rotation.z=-.045;
-    const udengFrontGold=box(head,gold,[0,1.17,.535],[.94,.035,.045]);udengFrontGold.rotation.z=-.045;
-    // Raised folded batik motif: gold outer silhouette and navy inset, both facing forward.
-    const crestShape=new THREE.Shape();crestShape.moveTo(-.08,0);crestShape.quadraticCurveTo(-.43,.26,-.22,.58);crestShape.quadraticCurveTo(-.04,.72,.18,.48);crestShape.quadraticCurveTo(.27,.25,.08,.04);crestShape.closePath();
-    const crest=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),gold);crest.position.set(-.03,1.28,.56);crest.rotation.z=-.12;head.add(crest);
-    const crestBlue=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),blue);crestBlue.scale.set(.72,.78,1);crestBlue.position.set(-.01,1.31,.575);crestBlue.rotation.z=-.12;head.add(crestBlue);
+    const udengPiping=new THREE.Mesh(new THREE.TorusGeometry(.59,.035,10,48),gold);
+    udengPiping.rotation.x=Math.PI/2;udengPiping.position.set(0,1.15,.02);head.add(udengPiping);
+    // Broad slanted cloth panel, set in front of forehead to match reference image.
+    const frontShape=new THREE.Shape();
+    frontShape.moveTo(-.60,1.12);frontShape.quadraticCurveTo(-.50,1.35,-.27,1.40);
+    frontShape.lineTo(.38,1.50);frontShape.quadraticCurveTo(.60,1.44,.59,1.20);
+    frontShape.lineTo(.46,1.15);frontShape.lineTo(-.60,1.12);frontShape.closePath();
+    const frontPanel=new THREE.Mesh(new THREE.ShapeGeometry(frontShape),blue);frontPanel.position.z=.535;head.add(frontPanel);
+    const edgeShape=new THREE.Shape();
+    edgeShape.moveTo(-.57,1.12);edgeShape.lineTo(.45,1.16);edgeShape.lineTo(.50,1.21);edgeShape.lineTo(-.54,1.17);edgeShape.closePath();
+    const frontEdge=new THREE.Mesh(new THREE.ShapeGeometry(edgeShape),gold);frontEdge.position.z=.55;head.add(frontEdge);
+    // Folded raised crest: gold outer fabric and navy inset, tilted sideways like a traditional udeng fold.
+    const crestShape=new THREE.Shape();
+    crestShape.moveTo(-.34,1.30);crestShape.quadraticCurveTo(-.62,1.54,-.38,1.84);
+    crestShape.quadraticCurveTo(-.18,2.00,.05,1.70);crestShape.quadraticCurveTo(.18,1.48,.02,1.30);
+    crestShape.quadraticCurveTo(-.15,1.46,-.34,1.30);crestShape.closePath();
+    const crest=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),gold);crest.position.set(-.02,0,.57);crest.rotation.z=-.20;head.add(crest);
+    const innerShape=new THREE.Shape();
+    innerShape.moveTo(-.28,1.35);innerShape.quadraticCurveTo(-.49,1.55,-.32,1.77);
+    innerShape.quadraticCurveTo(-.17,1.87,-.02,1.64);innerShape.quadraticCurveTo(.08,1.49,-.03,1.35);
+    innerShape.closePath();
+    const crestBlue=new THREE.Mesh(new THREE.ShapeGeometry(innerShape),blue);crestBlue.position.set(-.01,0,.585);crestBlue.rotation.z=-.20;head.add(crestBlue);
+    // Small gold batik curls to give the crest a patterned appearance.
+    for(let i=0;i<4;i++){
+      const curl=new THREE.Mesh(new THREE.TorusGeometry(.07,.014,6,18,Math.PI*1.25),gold);
+      curl.position.set(-.28+i*.11,1.49+i*.075,.60);curl.rotation.z=.7;head.add(curl);
+    }
     // Chest badge with high-contrast lettering, mounted clearly in front of the vest and sash.
     const badgeOuter=ball(robot,gold,[0,-.48,.535],[.34,.205,.055]);
     const badgeInner=ball(robot,blue,[0,-.48,.58],[.30,.17,.045]);
