@@ -737,6 +737,8 @@ const paperSizeSelect=form.elements['paper_size'];
  const certificateRowPrefixes=['number','recipient_intro','recipient','school_intro','school_name_text','status_intro_text','status','branch_intro','row8_intro'];
  const titleToolbarTemplate=document.getElementById('certificate-title-toolbar-controls');
  certificateRowPrefixes.forEach(prefix=>{
+  const kopIndex=prefix.startsWith('kop_')?Number(prefix.slice(4)):null;
+  const rowSaved=kopIndex!==null?(saved.kop_lines?.[kopIndex]||{}):saved;
   const sizeField=form.elements[prefix+'_size'];
   if(!sizeField||!titleToolbarTemplate)return;
   const oldToolbar=sizeField.closest('label')?.parentElement;
@@ -748,17 +750,17 @@ const paperSizeSelect=form.elements['paper_size'];
    const original=el.name;
    const suffix=original.replace(/^title_/,'');
    el.name=prefix+'_'+suffix;
-   if(suffix==='font')el.value=saved[prefix+'_font']||'Georgia';
-   else if(suffix==='size')el.value=String(saved[prefix+'_size']||certificateRowDefaults[prefix]);
-   else if(suffix==='color'){const chosen=saved[prefix+'_color']||saved.primary_color||'#14283f';const radio=toolbar.querySelector('input[name="'+el.name+'"][value="'+chosen+'"]');if(radio)radio.checked=true;}
-   else if(['bold','italic','underline'].includes(suffix))el.checked=saved[prefix+'_'+suffix]??(suffix==='bold'&&['number','recipient','status','branch_intro'].includes(prefix));
-   else if(suffix==='position')el.value=saved[prefix+'_position']||'center';
-   else if(suffix==='line_height')el.value=String(saved[prefix+'_line_height']||1.25);
-   else if(suffix==='after_spacing')el.value=String(saved[prefix+'_after_spacing']??(prefix==='number'?18:prefix==='title'?0:8));
+   if(suffix==='font')el.value=rowSaved.font||saved[prefix+'_font']||'Georgia';
+   else if(suffix==='size')el.value=String(rowSaved.size||saved[prefix+'_size']||certificateRowDefaults[prefix]);
+   else if(suffix==='color'){const chosen=rowSaved.color||saved[prefix+'_color']||saved.primary_color||'#14283f';const radio=toolbar.querySelector('input[name="'+el.name+'"][value="'+chosen+'"]');if(radio)radio.checked=true;}
+   else if(['bold','italic','underline'].includes(suffix))el.checked=rowSaved[suffix]??saved[prefix+'_'+suffix]??(suffix==='bold'&&['number','recipient','status','branch_intro'].includes(prefix));
+   else if(suffix==='position')el.value=rowSaved.position||saved[prefix+'_position']||'center';
+   else if(suffix==='line_height')el.value=String(rowSaved.line_height||saved[prefix+'_line_height']||1.25);
+   else if(suffix==='after_spacing')el.value=String(rowSaved.after_spacing??saved[prefix+'_after_spacing']??(prefix==='number'?18:prefix==='title'?0:8));
   });
-  toolbar.querySelectorAll('[data-cert-align]').forEach(btn=>{const value=saved[prefix+'_position']||'center';const active=btn.dataset.certAlign===value;btn.setAttribute('aria-pressed',String(active));btn.style.background=active?'#c7a15b':'transparent';btn.style.color=active?'#14283f':'#64748b'});
-  toolbar.querySelectorAll('[data-title-line-spacing]').forEach(btn=>{btn.dataset.rowLineSpacing=btn.dataset.titleLineSpacing;delete btn.dataset.titleLineSpacing;const active=btn.dataset.rowLineSpacing===String(saved[prefix+'_line_height']||1.25);btn.setAttribute('aria-checked',String(active));btn.style.background=active?'#f7ecd5':'transparent'});
-  const output=toolbar.querySelector('[id$="after-spacing-value"]');if(output)output.value=String(saved[prefix+'_after_spacing']??(prefix==='number'?18:8));
+  toolbar.querySelectorAll('[data-cert-align]').forEach(btn=>{const value=rowSaved.position||saved[prefix+'_position']||'center';const active=btn.dataset.certAlign===value;btn.setAttribute('aria-pressed',String(active));btn.style.background=active?'#c7a15b':'transparent';btn.style.color=active?'#14283f':'#64748b'});
+  toolbar.querySelectorAll('[data-title-line-spacing]').forEach(btn=>{btn.dataset.rowLineSpacing=btn.dataset.titleLineSpacing;delete btn.dataset.titleLineSpacing;const active=btn.dataset.rowLineSpacing===String(rowSaved.line_height||saved[prefix+'_line_height']||1.25);btn.setAttribute('aria-checked',String(active));btn.style.background=active?'#f7ecd5':'transparent'});
+  const output=toolbar.querySelector('[id$="after-spacing-value"]');if(output)output.value=String(rowSaved.after_spacing??rowSaved.after_spacing??saved[prefix+'_after_spacing']??(prefix==='number'?18:8));
   const range=toolbar.querySelector('input[type="range"]');if(range)range.value=String(saved[prefix+'_after_spacing']??(prefix==='number'?18:8));
   const wrap=toolbar.querySelector('[id$="line-spacing"]');if(wrap)wrap.style.position='relative';
   oldToolbar.replaceWith(toolbar);
