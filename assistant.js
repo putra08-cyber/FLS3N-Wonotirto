@@ -267,14 +267,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);
       const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);
       if(side===-1){
-        // CLEAR forward-reaching greeting: arm extends from shoulder straight toward camera (+Z).
-        // Elbow stays low; palm is broad and front-facing with upright separated fingers.
-        ball(pivot,blue,[0,-.08,.22],[.17,.18,.28]); // upper arm directed forward
-        ball(pivot,white,[0,-.27,.48],[.15,.15,.16]); // elbow, visibly below palm
-        ball(pivot,white,[0,-.17,.70],[.14,.18,.27]); // forearm along depth axis toward visitor
-        ball(pivot,white,[-.02,-.04,.98],[.22,.19,.085]); // open palm face toward camera
-        for(let k=0;k<4;k++)ball(pivot,white,[-.14+k*.08,.105,1.015],[.045,.105,.055]); // four upright fingers
-        ball(pivot,white,[.19,-.015,.99],[.065,.10,.06]); // thumb opened outward
+        // Friendly wave: arm visibly reaches OUT from the shoulder and UP.
+        // Palm is oriented toward the visitor/camera (front-facing XY plane), not edge-on.
+        ball(pivot,blue,[-.18,-.02,.20],[.20,.19,.24]); // upper arm leaving shoulder
+        ball(pivot,white,[-.40,.02,.36],[.16,.17,.17]); // elbow outward, below raised hand
+        ball(pivot,white,[-.48,.23,.52],[.14,.23,.16]); // forearm rises diagonally
+        ball(pivot,white,[-.50,.46,.62],[.19,.20,.075]); // palm broad and facing camera
+        // Four distinct upright fingers, clearly visible above the palm.
+        for(let k=0;k<4;k++)ball(pivot,white,[-.63+k*.085,.62,.635],[.043,.105,.065]);
+        // Thumb opens sideways from the palm, not folded behind.
+        ball(pivot,white,[-.72,.48,.63],[.065,.105,.065]);
       }else{
         // Opposite arm stays relaxed naturally at the side.
         ball(pivot,blue,[.14,-.05,.02],[.17,.19,.18]);
