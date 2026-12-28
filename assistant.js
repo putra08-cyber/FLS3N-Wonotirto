@@ -180,24 +180,46 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const robot=new THREE.Group();scene.add(robot);
     function ball(parent,mat,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;}
     function box(parent,mat,pos,scale,r=.12){const g=new THREE.BoxGeometry(...scale);const m=new THREE.Mesh(g,mat);m.position.set(...pos);m.scale.set(1,1,1);parent.add(m);return m;}
-    // floating torso, neck and shoulders
-    ball(robot,white,[0,-.52,0],[.58,.72,.43]);ball(robot,blue,[0,-.42,.34],[.43,.43,.16]);ball(robot,gold,[0,-.82,.38],[.43,.09,.13]);
+    // Character redesign inspired by the supplied FLS3N Wonotirto mascot: navy-gold outfit and batik udeng.
+    // Torso, white limbs, and stylized ceremonial vest
+    ball(robot,white,[0,-.52,0],[.58,.72,.43]);
+    ball(robot,blue,[0,-.48,.30],[.49,.57,.20]); // navy vest
+    ball(robot,gold,[0,-.91,.38],[.49,.09,.12]); // gold hem
+    // Vest gold piping / crossed sash
+    const sash=box(robot,gold,[0,-.28,.49],[.12,.68,.055]);sash.rotation.z=-.55;
+    const sashInner=box(robot,white,[0,-.28,.525],[.055,.66,.025]);sashInner.rotation.z=-.55;
     ball(robot,blue,[0,.05,0],[.2,.17,.2]);ball(robot,gold,[0,.12,0],[.24,.08,.23]);
-    // head shell and dark face visor
-    ball(robot,white,[0,.68,0],[.83,.69,.62]);ball(robot,dark,[0,.68,.51],[.68,.48,.18]);
-    // ear cups / rings
-    for(const side of [-1,1]){ball(robot,blue,[side*.82,.66,.02],[.19,.29,.22]);ball(robot,gold,[side*.84,.66,.17],[.13,.22,.1]);ball(robot,cyan,[side*.85,.66,.24],[.075,.15,.06]);}
-    // eye glow and mouth panel
-    const eyes=[];for(const side of [-1,1])eyes.push(ball(robot,cyan,[side*.29,.78,.67],[.12,.16,.055]));
-    const mouth=box(robot,cyan,[0,.43,.68],[.22,.045,.035],.04);mouth.geometry.dispose();mouth.geometry=new THREE.BoxGeometry(.2,.035,.025);
-    // headband / udeng inspired gold-batik crest (stylized decorative band)
-    const band=box(robot,gold,[0,1.24,.05],[1.18,.12,.16]);band.rotation.z=-.08;
-    const crest=ball(robot,blue,[0,1.36,.1],[.3,.12,.2]);crest.rotation.z=.15;
-    // chest badge
-    const badge=box(robot,gold,[0,-.38,.51],[.25,.2,.07]);const badgeBlue=box(robot,blue,[0,-.38,.56],[.2,.15,.04]);
-    // arms, forearm and waving hand
+    // Face head and rounded visor
+    const head=new THREE.Group();robot.add(head);
+    ball(head,white,[0,.68,0],[.83,.69,.62]);ball(head,dark,[0,.68,.51],[.68,.48,.18]);
+    // earphones: blue housings, gold rims, cyan glowing discs
+    for(const side of [-1,1]){ball(head,blue,[side*.82,.66,.02],[.2,.3,.23]);ball(head,gold,[side*.84,.66,.17],[.145,.235,.11]);ball(head,cyan,[side*.85,.66,.24],[.09,.16,.06]);}
+    // expressive cyan eyes with smile-like curved brows, pupils and mouth
+    const eyes=[];for(const side of [-1,1]){eyes.push(ball(head,cyan,[side*.29,.78,.67],[.115,.16,.055]));}
+    const mouth=ball(head,pink,[0,.43,.68],[.16,.09,.035]);
+    // Mouth subtly closed when idle, opens and pulses with speech
+    mouth.scale.set(.16,.025,.035);
+    // Udeng: deep navy cloth band with golden decorative crest and folded tips
+    const udengBase=box(head,blue,[0,1.23,.02],[1.12,.16,.18]);udengBase.rotation.z=-.07;
+    const udengGold=box(head,gold,[0,1.24,.13],[1.13,.045,.07]);udengGold.rotation.z=-.07;
+    const udengFold=box(head,dark,[-.22,1.34,.02],[.48,.22,.15]);udengFold.rotation.z=.38;
+    const udengFoldGold=box(head,gold,[-.22,1.35,.11],[.38,.035,.055]);udengFoldGold.rotation.z=.38;
+    // upright folded batik-inspired crest
+    const crestShape=new THREE.Shape();crestShape.moveTo(-.12,0);crestShape.quadraticCurveTo(-.38,.32,-.08,.62);crestShape.quadraticCurveTo(.12,.36,.12,.06);crestShape.close();
+    const crest=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),gold);crest.position.set(-.02,1.27,.19);crest.rotation.z=-.2;head.add(crest);
+    const crestBlue=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),blue);crestBlue.scale.set(.58,.72,1);crestBlue.position.set(.02,1.3,.205);crestBlue.rotation.z=-.2;head.add(crestBlue);
+    // Chest label texture: visible FLS3N Wonotirto lettering on front of vest
+    const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=256;
+    const ctx=labelCanvas.getContext('2d');ctx.clearRect(0,0,512,256);
+    ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='bold 100px Arial';ctx.fillText('FLS3N',256,112);
+    ctx.font='bold 48px Arial';ctx.fillText('Wonotirto',256,174);
+    ctx.strokeStyle='#c7a15b';ctx.lineWidth=9;ctx.strokeRect(24,18,464,218);
+    const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+    const labelMat=new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,side:THREE.DoubleSide});
+    const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.56,.28),labelMat);labelMesh.position.set(0,-.48,.515);robot.add(labelMesh);
+    // Gold shoulder trims and robotic arms with waving pose
     const arms=[];
-    for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);ball(pivot,blue,[side*.14,-.05,.02],[.18,.2,.2]);ball(pivot,white,[side*.28,-.25,.03],[.15,.3,.15]);ball(pivot,white,[side*.3,-.49,.12],[.17,.16,.14]);arms.push(pivot);}
+    for(const side of [-1,1]){ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);ball(pivot,blue,[side*.14,-.05,.02],[.17,.19,.18]);ball(pivot,white,[side*.28,-.25,.03],[.15,.3,.15]);ball(pivot,white,[side*.3,-.49,.12],[.17,.16,.14]);for(let k=0;k<3;k++)ball(pivot,white,[side*.3+(k-1)*.075,-.58,.17],[.045,.09,.045]);arms.push(pivot);}
     // lower hover pods
     for(const side of [-1,1]){ball(robot,blue,[side*.32,-1.1,0],[.2,.16,.23]);ball(robot,cyan,[side*.32,-1.22,.04],[.14,.045,.14]);}
     const clock=new THREE.Clock();
