@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
  const question=messages[messages.length-1].content;
  const context=retrieveJuknis(question);
  try {
-  const result=await env.AI.run("@cf/meta/llama-3.2-3b-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")},...messages],max_tokens:500,temperature:0.8});
+  const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")},...messages],max_tokens:500,temperature:0.8});
   const reply=result?.response;
   if(typeof reply!=="string"||!reply.trim())return json({error:"Empty AI response"},502);
   return json({reply:reply.trim()});
