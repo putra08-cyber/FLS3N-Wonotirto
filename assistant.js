@@ -343,7 +343,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
   async function send(text){
     const value=String(text||input.value).trim();if(!value)return;
-    addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot';loading.textContent='Robot sedang mencari informasi…';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
+    addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot';loading.textContent='Sedang menyiapkan jawaban…';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
     let result;let aiMode=true;let aiFailure='';
     try{const aiResult=await askAI(value);result=aiResult.reply;}
     catch(error){aiMode=false;aiFailure=String(error&&error.message||'AI tidak tersedia');result=await answer(value);}
