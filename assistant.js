@@ -93,7 +93,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function speak(text){
     if(!('speechSynthesis' in window)){addMessage('Browser ini belum mendukung fitur suara.');return;}
     speechSynthesis.cancel();speaking=true;root.classList.add('speaking');
-    const utter=new SpeechSynthesisUtterance(text);utter.lang='id-ID';utter.rate=.96;utter.pitch=1.08;
+    const utter=new SpeechSynthesisUtterance(text);utter.lang='id-ID';utter.rate=.92;utter.pitch=1.12;
     utter.onend=utter.onerror=()=>{speaking=false;root.classList.remove('speaking')};
     speechSynthesis.speak(utter);
   }
