@@ -253,30 +253,38 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(lastTopic==='technicalMeeting'&&has(q,['dimana','lokasi','tempat']))return 'Untuk lokasi Technical Meeting, aku belum punya informasi yang terkonfirmasi di data yang tersedia. Coba pantau Pengumuman resmi portal ya.';
     return friendly(['Hmm, aku belum menemukan info yang cocok untuk pertanyaan itu. 😅 Coba tanyakan tentang pendaftaran, batas daftar, Technical Meeting, jadwal, cabang lomba, syarat peserta, Juknis, lokasi, atau pengumuman.','Aku ingin jawab dengan tepat, tapi informasi itu belum ketemu di data yang tersedia. Bisa coba tanya dengan cara lain atau cek menu terkait di portal? 😊']);
   }
-  async function fetchPublishedPortalContext(){
-    // Read only public/published portal content; never send registration or student private records.
+  async function fetchPublishedPortalContext(question){
+    // Fetch only the published data category relevant to this question to keep latency low.
     try{
       const client=window.supabase.createClient(window.FLS3N_CONFIG.SUPABASE_URL,window.FLS3N_CONFIG.SUPABASE_PUBLISHABLE_KEY);
-      let yearId=null,yearLabel=null;
+      const q=clean(question||'');
       const {data:years}=await client.from('event_years').select('id,year,event_name,theme').eq('status','active').order('year',{ascending:false}).limit(1);
-      if(years?.[0]){yearId=years[0].id;yearLabel=years[0];}
-      const scoped=table=>{let q=client.from(table).select('*').eq('status','published');if(yearId)q=q.eq('event_year_id',yearId);return q;};
+      const active=years?.[0]||null,yearId=active?.id||null;
       const safeQuery=async query=>{try{const {data,error}=await query;if(error)return [];return data||[];}catch{return [];}};
-      const [winners,branches,schedules,announcements,documents,pages,committees,albums,photos]=await Promise.all([
-        safeQuery(scoped('winners').select('rank,rank_label,student_name,school_name,notes,branches(name)').order('rank',{ascending:true}).limit(100)),
-        safeQuery(scoped('branches').select('name,slug,description,technical_guideline,sort_order').order('sort_order',{ascending:true}).limit(40)),
-        safeQuery(scoped('schedules').select('title,schedule_date,start_time,end_time,place,notes,branches(name)').order('schedule_date',{ascending:true}).limit(60)),
-        safeQuery(scoped('announcements').select('title,content,announcement_date,pinned').order('announcement_date',{ascending:false}).limit(20)),
-        safeQuery(scoped('documents').select('title,category,description,file_name').order('sort_order',{ascending:true}).limit(30)),
-        safeQuery(client.from('pages').select('slug,title,content,seo_description').eq('status','published').eq('event_year_id',yearId).limit(15)),
-        safeQuery(client.from('committees').select('full_name,position,section').eq('event_year_id',yearId).eq('visible',true).limit(30)),
-        safeQuery(scoped('gallery_albums').select('title,description,cover_url,sort_order').order('sort_order',{ascending:true}).limit(20)),
-        safeQuery(scoped('gallery').select('caption,image_alt,album_id,branches(name)').order('sort_order',{ascending:true}).limit(30))
-      ]);
-      // Place winner records first so truncation cannot silently discard the most asked-about result.
-      const payload={tahunKegiatan:yearLabel,pemenang:winners,cabangLomba:branches,jadwal:schedules,pengumuman:announcements,dokumen:documents,halamanWebsite:pages,panitia:committees,albumGaleri:albums,fotoGaleri:photos};
+      const scoped=table=>{let query=client.from(table).select('*').eq('status','published');if(yearId)query=query.eq('event_year_id',yearId);return query;};
+      const payload={tahunKegiatan:active};
+      if(/juara|pemenang|hasil lomba|hasil seleksi/.test(q)){
+        payload.pemenang=await safeQuery(scoped('winners').select('rank,rank_label,student_name,school_name,notes,branches(name)').order('rank',{ascending:true}).limit(100));
+      }else if(/jadwal|tanggal|kapan|waktu|lokasi|tempat/.test(q)){
+        payload.jadwal=await safeQuery(scoped('schedules').select('title,schedule_date,start_time,end_time,place,notes,branches(name)').order('schedule_date',{ascending:true}).limit(60));
+      }else if(/pengumuman|informasi terbaru/.test(q)){
+        payload.pengumuman=await safeQuery(scoped('announcements').select('title,content,announcement_date,pinned').order('announcement_date',{ascending:false}).limit(20));
+      }else if(/dokumen|juknis|presentasi|file|unduh/.test(q)){
+        payload.dokumen=await safeQuery(scoped('documents').select('title,category,description,file_name').order('sort_order',{ascending:true}).limit(30));
+        payload.cabangLomba=await safeQuery(scoped('branches').select('name,description,technical_guideline').order('sort_order',{ascending:true}).limit(40));
+      }else if(/panitia|pengurus/.test(q)){
+        payload.panitia=await safeQuery(client.from('committees').select('full_name,position,section').eq('event_year_id',yearId).eq('visible',true).limit(30));
+      }else if(/galeri|foto|album|dokumentasi/.test(q)){
+        payload.albumGaleri=await safeQuery(scoped('gallery_albums').select('title,description,cover_url').order('sort_order',{ascending:true}).limit(20));
+        payload.fotoGaleri=await safeQuery(scoped('gallery').select('caption,image_alt,album_id,branches(name)').order('sort_order',{ascending:true}).limit(30));
+      }else if(/profil|tentang|website|portal|fitur|menu/.test(q)){
+        payload.halamanWebsite=await safeQuery(client.from('pages').select('slug,title,content,seo_description').eq('status','published').eq('event_year_id',yearId).limit(15));
+        payload.cabangLomba=await safeQuery(scoped('branches').select('name,slug,description,technical_guideline').order('sort_order',{ascending:true}).limit(40));
+        payload.jadwal=await safeQuery(scoped('schedules').select('title,schedule_date,start_time,end_time,place,notes,branches(name)').order('schedule_date',{ascending:true}).limit(60));
+        payload.pengumuman=await safeQuery(scoped('announcements').select('title,content,announcement_date,pinned').order('announcement_date',{ascending:false}).limit(20));
+      }
       const serialized=JSON.stringify(payload);
-      return serialized.length>18000?serialized.slice(0,18000):serialized;
+      return serialized.length>12000?serialized.slice(0,12000):serialized;
     }catch(error){return '';}
   }
   async function askAI(value){
@@ -287,7 +295,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       return {role,content:(clone.textContent||'').trim()};
     }).filter(m=>m.content);
     history.push({role:'user',content:value});
-    const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,portalContext:await fetchPublishedPortalContext()})});
+    const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,portalContext:await fetchPublishedPortalContext(value)})});
     if(!response.ok){
       let detail='HTTP '+response.status;
       try{const err=await response.json();if(err&&err.error)detail=String(err.error);}catch{}
