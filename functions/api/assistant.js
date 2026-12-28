@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
  const portalContext=typeof body.portalContext==="string"?body.portalContext.slice(0,18000):"";
  const liveContext=portalContext?"\n\nDATA PORTAL TERPUBLIKASI (snapshot langsung dari Supabase; gunakan untuk pertanyaan jadwal, cabang, pengumuman, dokumen, profil, dan pemenang. Hanya data yang tercantum yang boleh dinyatakan sebagai fakta. Jika daftar pemenang kosong, katakan hasil belum dipublikasikan/tersedia; jangan menebak):\n"+portalContext:"";
  try {
-  const systemContent=SYSTEM_PROMPT+(context?"\\n\\n"+context:"")+liveContext;
+  const systemContent=SYSTEM_PROMPT+(context?"\n\n"+context:"")+liveContext;
   const providerErrors=[];
   if(env.AI){
    try{
