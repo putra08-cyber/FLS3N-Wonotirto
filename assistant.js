@@ -174,12 +174,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const scene=new THREE.Scene();scene.background=null;
     // Aim camera at the mascot's center; without lookAt, Three.js keeps its default target and the model can sit outside the visible canvas.
     const camera=new THREE.PerspectiveCamera(small?38:36,1,.1,100);
-    camera.position.set(0,small?.72:.12,small?4.3:5.65);camera.lookAt(0,small?.72:.12,0);
+    camera.position.set(0,small?.72:.30,small?4.3:6.1);camera.lookAt(0,small?.72:.30,0);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth||100,container.clientHeight||100,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
     container.appendChild(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0xeaf6ff,0x43516b,2.2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const rim=new THREE.PointLight(0x36b8ff,1.6);rim.position.set(-3,1,3);scene.add(rim);
     const white=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.18,roughness:.30}),blue=new THREE.MeshStandardMaterial({color:0x123b87,metalness:.32,roughness:.30}),gold=new THREE.MeshStandardMaterial({color:0xd7a43b,metalness:.48,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x07182e,metalness:.3,roughness:.18}),cyan=new THREE.MeshStandardMaterial({color:0x40e5ff,emissive:0x087ea8,emissiveIntensity:1.4}),pink=new THREE.MeshStandardMaterial({color:0xff6495,emissive:0x9b214c,emissiveIntensity:.25});
-    const robot=new THREE.Group();robot.scale.setScalar(small?.82:.68);scene.add(robot);
+    const robot=new THREE.Group();robot.scale.setScalar(small?.82:.56);scene.add(robot);
     function ball(parent,mat,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;}
     function box(parent,mat,pos,scale,r=.12){const g=new THREE.BoxGeometry(...scale);const m=new THREE.Mesh(g,mat);m.position.set(...pos);m.scale.set(1,1,1);parent.add(m);return m;}
     // Character redesign inspired by the supplied FLS3N Wonotirto mascot: navy-gold outfit and batik udeng.
@@ -198,9 +198,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     robot.add(new THREE.Mesh(new THREE.TubeGeometry(hemCurve,20,.035,8,false),gold));
     const hemCurveR=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,-.91,.56),new THREE.Vector3(.18,-.98,.56),new THREE.Vector3(.43,-.78,.55));
     robot.add(new THREE.Mesh(new THREE.TubeGeometry(hemCurveR,20,.035,8,false),gold));
-    // White diagonal sash like the reference costume, edged in gold.
-    const sash=box(robot,white,[-.12,-.25,.55],[.105,.70,.035]);sash.rotation.z=-.55;
-    const sashEdge=box(robot,gold,[-.19,-.25,.575],[.025,.70,.025]);sashEdge.rotation.z=-.55;
+    // Keep the front of the tunic clear so the FLS3N Wonotirto lettering is fully visible; omit the diagonal chest sash that crossed the name.
     ball(robot,blue,[0,.05,0],[.2,.17,.2]);ball(robot,gold,[0,.12,0],[.24,.08,.23]);
     // Face head and rounded visor
     const head=new THREE.Group();robot.add(head);
@@ -262,7 +260,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     ctx.font='900 142px Arial';ctx.fillText('Wonotirto',512,445);
     const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
     const labelMat=new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,side:THREE.DoubleSide,depthTest:false});
-    const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.82,.51),labelMat);labelMesh.position.set(0,-.48,.59);labelMesh.renderOrder=10;robot.add(labelMesh);
+    const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.88,.55),labelMat);labelMesh.position.set(0,-.48,.72);labelMesh.renderOrder=20;robot.add(labelMesh);
     // Gold shoulder trims and robotic arms with waving pose
     const arms=[];
     for(const side of [-1,1]){ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);ball(pivot,blue,[side*.14,-.05,.02],[.17,.19,.18]);ball(pivot,white,[side*.28,-.25,.03],[.15,.3,.15]);ball(pivot,white,[side*.3,-.49,.12],[.17,.16,.14]);for(let k=0;k<3;k++)ball(pivot,white,[side*.3+(k-1)*.075,-.58,.17],[.045,.09,.045]);arms.push(pivot);}
@@ -276,7 +274,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.22,-1.77,.18],[.26,.025,.31]);
     }
     const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);arms[0].rotation.z=.18+Math.sin(t*1.8)*.12;arms[1].rotation.z=-.22+(root.classList.contains('open')?Math.sin(t*2.8)*.24:Math.sin(t*1.4)*.06);
+    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);arms[0].rotation.z=.12+Math.sin(t*1.8)*.08;arms[1].rotation.z=1.35+(root.classList.contains('open')?Math.sin(t*2.8)*.16:Math.sin(t*1.4)*.08);
       const blink=(Math.sin(t*2.3)>0.985)?0.025:1;eyes.forEach(e=>e.scale.y=.16*blink);
       const talking=speaking;mouth.scale.y=talking?(0.055+Math.abs(Math.sin(t*13))*0.055):0.025;mouth.material=talking?pink:cyan;
       renderer.render(scene,camera);}
