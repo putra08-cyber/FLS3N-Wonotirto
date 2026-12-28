@@ -173,6 +173,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(has(q,['kamu capek','lagi capek','lelah','bosan'])){
       lastTopic='smalltalk';return friendly(['Aku nggak bisa capek, tapi manusia tentu perlu jeda. Semoga kamu bisa istirahat sebentar ya. 💙','Robot tetap siaga! Kalau kamu lagi lelah, tarik napas dulu—pelan-pelan saja. 😊']);
     }
+    if(has(q,['pendaftaran','daftar lomba','batas pendaftaran','deadline pendaftaran','akhir pendaftaran','technical meeting','tm','rapat teknis'])){
+      lastTopic='registration_tm';
+      const registration='Pendaftaran FLS3N Wonotirto 2027 dibuka melalui portal resmi, bukan Google Form. Batas akhir pendaftaran: 27 Januari 2027 pukul 23.59 WIB.';
+      const tm='Technical Meeting (TM) dijadwalkan pada 30 Januari 2027 pukul 08.00 WIB sampai selesai.';
+      if(has(q,['technical meeting','tm','rapat teknis']))return tm+' 😊';
+      if(has(q,['batas pendaftaran','deadline pendaftaran','akhir pendaftaran','kapan ditutup']))return registration+' 😊';
+      return registration+'\\n\\n'+tm+'\\n\\nUntuk status pendaftaran sekolah tertentu, silakan gunakan menu pendaftaran resmi agar data tetap terlindungi.';
+    }
     if(has(q,['siapa saja yang juara','siapa juara','daftar juara','daftar pemenang','para pemenang','siapa pemenangnya','hasil lomba','hasil seleksi','juara pantomim','juara kriya','juara mendongeng','juara tari','juara menulis'])){
       lastTopic='winners';
       const winners=await getRows('winners','rank,rank_label,student_name,school_name,notes,branches(name)',{order:'rank',ascending:true});
