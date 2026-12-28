@@ -128,7 +128,8 @@ if(key==='winners'){
   if(!schoolId){studentNameField.value='';schoolNameField.value='';participantField.value='';return}
   const {data:people,error}=await sb.from('participants').select('id,full_name,class_level').eq('event_year_id',yearId).eq('branch_id',branchId).eq('school_id',schoolId).order('full_name');
   if(error){$('form-error').textContent='Gagal memuat peserta sekolah: '+error.message;return}
-  studentNameField.value=(people||[]).map(p=>p.full_name+(p.class_level?' (Kelas '+p.class_level+')':'')).join(', ');
+  // Certificate participant text should contain names only; grade labels remain available on the public winners page from stored winner data.
+  studentNameField.value=(people||[]).map(p=>p.full_name).filter(Boolean).join(', ');
   participantField.value=people?.[0]?.id||'';
   const {data:school}=await sb.from('schools').select('school_name').eq('id',schoolId).maybeSingle();schoolNameField.value=school?.school_name||'';
  }
