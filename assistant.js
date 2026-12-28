@@ -178,7 +178,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth||100,container.clientHeight||100,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
     container.appendChild(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0xeaf6ff,0x43516b,2.2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const rim=new THREE.PointLight(0x36b8ff,1.6);rim.position.set(-3,1,3);scene.add(rim);
-    const white=new THREE.MeshStandardMaterial({color:0xf4f7fb,metalness:.35,roughness:.27}),blue=new THREE.MeshStandardMaterial({color:0x1459c8,metalness:.48,roughness:.24}),gold=new THREE.MeshStandardMaterial({color:0xc7a15b,metalness:.65,roughness:.25}),dark=new THREE.MeshStandardMaterial({color:0x07182e,metalness:.3,roughness:.18}),cyan=new THREE.MeshStandardMaterial({color:0x40e5ff,emissive:0x087ea8,emissiveIntensity:1.4}),pink=new THREE.MeshStandardMaterial({color:0xff6495,emissive:0x9b214c,emissiveIntensity:.25});
+    const white=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.18,roughness:.30}),blue=new THREE.MeshStandardMaterial({color:0x123b87,metalness:.32,roughness:.30}),gold=new THREE.MeshStandardMaterial({color:0xd7a43b,metalness:.48,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:0x07182e,metalness:.3,roughness:.18}),cyan=new THREE.MeshStandardMaterial({color:0x40e5ff,emissive:0x087ea8,emissiveIntensity:1.4}),pink=new THREE.MeshStandardMaterial({color:0xff6495,emissive:0x9b214c,emissiveIntensity:.25});
     const robot=new THREE.Group();scene.add(robot);
     function ball(parent,mat,pos,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;}
     function box(parent,mat,pos,scale,r=.12){const g=new THREE.BoxGeometry(...scale);const m=new THREE.Mesh(g,mat);m.position.set(...pos);m.scale.set(1,1,1);parent.add(m);return m;}
@@ -201,41 +201,46 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const mouth=ball(head,pink,[0,.43,.68],[.16,.09,.035]);
     // Mouth subtly closed when idle, opens and pulses with speech
     mouth.scale.set(.16,.025,.035);
-    // Udeng inspired by the reference mascot: snug wrapped cloth band, broad folded front and sideways fabric crest.
-    const udengWrap=new THREE.Mesh(new THREE.TorusGeometry(.59,.115,14,48),blue);
-    udengWrap.rotation.x=Math.PI/2;udengWrap.position.set(0,1.20,.015);head.add(udengWrap);
-    const udengPiping=new THREE.Mesh(new THREE.TorusGeometry(.59,.035,10,48),gold);
-    udengPiping.rotation.x=Math.PI/2;udengPiping.position.set(0,1.14,.02);head.add(udengPiping);
-    // Front wrapped band sits directly along the crown, sloping gently across the forehead.
-    const bandShape=new THREE.Shape();
-    bandShape.moveTo(-.60,1.13);bandShape.quadraticCurveTo(-.48,1.34,-.25,1.37);
-    bandShape.lineTo(.34,1.43);bandShape.quadraticCurveTo(.57,1.40,.59,1.19);
-    bandShape.lineTo(.48,1.15);bandShape.lineTo(-.60,1.13);bandShape.closePath();
-    const band=new THREE.Mesh(new THREE.ShapeGeometry(bandShape),blue);band.position.z=.54;head.add(band);
-    const bandTrimShape=new THREE.Shape();
-    bandTrimShape.moveTo(-.56,1.13);bandTrimShape.quadraticCurveTo(-.10,1.18,.49,1.16);
-    bandTrimShape.lineTo(.50,1.205);bandTrimShape.quadraticCurveTo(-.12,1.23,-.55,1.18);bandTrimShape.closePath();
-    const bandTrim=new THREE.Mesh(new THREE.ShapeGeometry(bandTrimShape),gold);bandTrim.position.z=.555;head.add(bandTrim);
-    // Broad, sideways folded cloth crest (not an upright oval), with a gold edge and navy inset.
-    const foldShape=new THREE.Shape();
-    foldShape.moveTo(-.48,1.27);foldShape.quadraticCurveTo(-.58,1.43,-.37,1.53);
-    foldShape.quadraticCurveTo(-.20,1.59,.02,1.48);
-    foldShape.quadraticCurveTo(.25,1.39,.46,1.45);
-    foldShape.quadraticCurveTo(.39,1.28,.16,1.29);
-    foldShape.quadraticCurveTo(-.18,1.34,-.48,1.27);foldShape.closePath();
-    const foldGold=new THREE.Mesh(new THREE.ShapeGeometry(foldShape),gold);foldGold.position.z=.57;head.add(foldGold);
-    const foldInnerShape=new THREE.Shape();
-    foldInnerShape.moveTo(-.42,1.30);foldInnerShape.quadraticCurveTo(-.49,1.41,-.34,1.48);
-    foldInnerShape.quadraticCurveTo(-.18,1.53,.01,1.44);
-    foldInnerShape.quadraticCurveTo(.22,1.36,.39,1.40);
-    foldInnerShape.quadraticCurveTo(.31,1.31,.13,1.33);
-    foldInnerShape.quadraticCurveTo(-.16,1.37,-.42,1.30);foldInnerShape.closePath();
-    const foldBlue=new THREE.Mesh(new THREE.ShapeGeometry(foldInnerShape),blue);foldBlue.position.z=.585;head.add(foldBlue);
-    // Repeating gold batik diamond marks across the folded cloth.
-    for(let i=0;i<5;i++){
-      const motif=new THREE.Mesh(new THREE.CircleGeometry(.035,4),gold);
-      motif.position.set(-.30+i*.145,1.405+Math.sin(i*.8)*.035,.60);motif.rotation.z=Math.PI/4;head.add(motif);
+    // Detailed Balinese udeng: layered wrapped band and sculpted diagonal folded cloth.
+    const clothMat=new THREE.MeshStandardMaterial({color:0x102b63,metalness:.22,roughness:.42});
+    const clothGold=new THREE.MeshStandardMaterial({color:0xd9a63d,metalness:.52,roughness:.34});
+    const clothDark=new THREE.MeshStandardMaterial({color:0x071b45,metalness:.28,roughness:.38});
+    function fabricShape(shape,mat,z,depth=.065){
+      const geom=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.012});
+      const mesh=new THREE.Mesh(geom,mat);mesh.position.z=z;head.add(mesh);return mesh;
     }
+    const wrapShape=new THREE.Shape();
+    wrapShape.moveTo(-.67,1.13);wrapShape.quadraticCurveTo(-.57,1.38,-.30,1.43);
+    wrapShape.quadraticCurveTo(.08,1.49,.43,1.42);wrapShape.quadraticCurveTo(.63,1.35,.67,1.14);
+    wrapShape.quadraticCurveTo(.28,1.22,0,1.20);wrapShape.quadraticCurveTo(-.35,1.20,-.67,1.13);wrapShape.closePath();
+    fabricShape(wrapShape,clothMat,.515,.09);
+    const trimShape=new THREE.Shape();
+    trimShape.moveTo(-.64,1.135);trimShape.quadraticCurveTo(-.26,1.22,.02,1.22);
+    trimShape.quadraticCurveTo(.38,1.23,.64,1.145);trimShape.lineTo(.62,1.19);
+    trimShape.quadraticCurveTo(.28,1.28,-.02,1.265);trimShape.quadraticCurveTo(-.36,1.25,-.64,1.18);trimShape.closePath();
+    fabricShape(trimShape,clothGold,.615,.025);
+    // Characteristic diagonal raised fabric fold, shaped like the reference udeng.
+    const foldShape=new THREE.Shape();
+    foldShape.moveTo(-.43,1.29);foldShape.quadraticCurveTo(-.28,1.48,-.10,1.68);
+    foldShape.quadraticCurveTo(.02,1.82,.20,1.78);foldShape.quadraticCurveTo(.42,1.69,.49,1.48);
+    foldShape.quadraticCurveTo(.30,1.54,.16,1.49);foldShape.quadraticCurveTo(-.08,1.39,-.43,1.29);foldShape.closePath();
+    fabricShape(foldShape,clothGold,.60,.10);
+    const insetShape=new THREE.Shape();
+    insetShape.moveTo(-.34,1.32);insetShape.quadraticCurveTo(-.18,1.50,-.04,1.66);
+    insetShape.quadraticCurveTo(.09,1.76,.20,1.72);insetShape.quadraticCurveTo(.35,1.64,.42,1.49);
+    insetShape.quadraticCurveTo(.25,1.55,.12,1.48);insetShape.quadraticCurveTo(-.10,1.40,-.34,1.32);insetShape.closePath();
+    fabricShape(insetShape,clothDark,.715,.025);
+    // Gold batik scrolls and diamond accents.
+    for(let i=0;i<4;i++){
+      const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.27+i*.16,1.37+i*.075,.755),new THREE.Vector3(-.16+i*.16,1.48+i*.06,.76),new THREE.Vector3(-.05+i*.16,1.43+i*.07,.755));
+      head.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.012,6,false),clothGold));
+      const diamond=new THREE.Mesh(new THREE.CircleGeometry(.027,4),clothGold);
+      diamond.position.set(-.25+i*.16,1.39+i*.075,.765);diamond.rotation.z=Math.PI/4;head.add(diamond);
+    }
+    const tipShape=new THREE.Shape();tipShape.moveTo(-.62,1.23);tipShape.quadraticCurveTo(-.72,1.38,-.57,1.48);tipShape.lineTo(-.48,1.32);tipShape.closePath();
+    fabricShape(tipShape,clothGold,.49,.055);
+    const tipInner=new THREE.Shape();tipInner.moveTo(-.60,1.25);tipInner.quadraticCurveTo(-.66,1.36,-.57,1.43);tipInner.lineTo(-.52,1.31);tipInner.closePath();
+    fabricShape(tipInner,clothMat,.56,.025);
     // Chest badge with high-contrast lettering, mounted clearly in front of the vest and sash.
     // Larger, clearly readable chest emblem with the exact event name.
     const badgeOuter=ball(robot,gold,[0,-.48,.535],[.405,.245,.06]);
