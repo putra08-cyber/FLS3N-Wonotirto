@@ -86,75 +86,106 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       const {data,error}=await query;if(error){console.warn('Asisten: gagal memuat '+table,error);return [];}return data||[];
     }catch(e){console.warn('Asisten data error',e);return [];}
   }
+  // Intent engine: normalize common Indonesian chat, shorthand, typo, and synonyms.
+  function normalizeQuestion(raw){
+    let q=clean(raw);
+    const replacements=[
+      [/\bmin\b/g,'admin'],[/\bmimin\b/g,'admin'],[/\bgmn\b/g,'bagaimana'],[/\bgimana\b/g,'bagaimana'],
+      [/\bkpn\b/g,'kapan'],[/\bdmn\b/g,'dimana'],[/\bbrp\b/g,'berapa'],[/\bsyarat2\b/g,'syarat'],
+      [/\bdaftarinn?\b/g,'daftar'],[/\bndak\b/g,'tidak'],[/\bgak\b/g,'tidak'],[/\bnggak\b/g,'tidak'],
+      [/\benggak\b/g,'tidak'],[/\baja\b/g,'saja'],[/\btdk\b/g,'tidak'],[/\budh\b/g,'sudah'],
+      [/\bblm\b/g,'belum'],[/\bpls\b/g,'tolong'],[/\bmakasi(h)?\b/g,'terima kasih'],
+      [/\bteknikal meeting\b/g,'technical meeting'],[/\btm\b/g,'technical meeting'],
+      [/\bjuknisnya\b/g,'juknis'],[/\blombanya\b/g,'lomba'],[/\bcabangnya\b/g,'cabang lomba']
+    ];
+    replacements.forEach(([pattern,value])=>q=q.replace(pattern,value));
+    return q.replace(/\s+/g,' ').trim();
+  }
+  const intents={
+    greeting:['halo','hai','hello','hei','assalamualaikum','selamat pagi','selamat siang','selamat sore','selamat malam','permisi'],
+    thanks:['terima kasih','makasih','thanks','tengkyu','maturnuwun'],
+    registration:['pendaftaran','daftar','registrasi','formulir','npsn','kode pendaftaran','cara mendaftar','cara daftar'],
+    deadline:['ditutup','batas daftar','batas pendaftaran','deadline','terakhir daftar','tanggal penutupan','tutup pendaftaran'],
+    technicalMeeting:['technical meeting','teknikal meeting','tm peserta','rapat teknis','pertemuan teknis'],
+    schedule:['jadwal','kapan','tanggal lomba','waktu lomba','jam lomba','hari lomba'],
+    venue:['lokasi','tempat','alamat','dimana','di mana','venue'],
+    branches:['cabang lomba','jenis lomba','mata lomba','kategori lomba','lomba apa saja'],
+    requirements:['syarat','persyaratan','ketentuan umum','peserta harus','kelas berapa','siapa yang boleh'],
+    guidelines:['juknis','petunjuk teknis','aturan lomba','pedoman','ketentuan lomba'],
+    announcement:['pengumuman','hasil lomba','juara','pemenang','hasil seleksi'],
+    certificate:['sertifikat','piagam'],
+    gallery:['galeri','foto kegiatan','dokumentasi','album foto'],
+    website:['fitur website','menu website','menu portal','website ini','portal ini','cara menggunakan website'],
+    smalltalk:['apa kabar','kamu siapa','siapa kamu','namamu','kamu lucu','tebak tebakan','pantun','jokes','bisa apa','fungsi kamu']
+  };
+  function intentOf(q){
+    // Give narrow intents priority over broad terms such as "kapan" or "lomba".
+    if(has(q,intents.deadline))return 'deadline';
+    if(has(q,intents.technicalMeeting))return 'technicalMeeting';
+    if(has(q,intents.registration))return 'registration';
+    if(has(q,intents.greeting))return 'greeting';
+    if(has(q,intents.thanks))return 'thanks';
+    if(has(q,intents.smalltalk))return 'smalltalk';
+    if(has(q,intents.venue))return 'venue';
+    if(has(q,intents.schedule))return 'schedule';
+    if(has(q,intents.requirements))return 'requirements';
+    if(has(q,intents.guidelines))return 'guidelines';
+    if(has(q,intents.branches)||has(q,['kriya','mendongeng','menulis cerita','pantomim','tari','menyanyi tunggal','menggambar cerita']))return 'branches';
+    if(has(q,intents.announcement))return 'announcement';
+    if(has(q,intents.certificate))return 'certificate';
+    if(has(q,intents.gallery))return 'gallery';
+    if(has(q,intents.website))return 'website';
+    return '';
+  }
+  function friendly(list){
+    return list[Math.floor(Math.random()*list.length)];
+  }
   async function answer(raw){
-    const q=clean(raw);if(!q)return 'Silakan tulis pertanyaanmu tentang FLS3N.';
-    // Smart small-talk responses without AI/API.
+    const q=normalizeQuestion(raw);if(!q)return 'Tulis saja pertanyaanmu, ya. Aku siap bantu! 😊';
     const exact=(phrases)=>phrases.includes(q);
-    if(exact(['kamu siapa','siapa kamu','siapa namamu','namamu siapa','ini siapa'])){lastTopic='sapaan';return 'Aku Robot Asisten FLS3N Wonotirto! 🤖 Aku siap membantu mencari info jadwal, cabang lomba, Juknis, pendaftaran, lokasi, dan pengumuman. Aku juga bisa ngobrol ringan. Kamu mau memberiku nama?';}
-    if(has(q,['apa kabar','gimana kabar','bagaimana kabarmu','kabarmu'])){lastTopic='sapaan';return 'Aku baik dan siap bertugas! 🤖✨ Semoga kamu juga sehat dan semangat. Mau ngobrol santai atau cari info FLS3N?';}
-    if(exact(['halo','hai','hi','hello','hei','heyy','selamat pagi','selamat siang','selamat sore','selamat malam'])||has(q,['assalamualaikum'])){lastTopic='sapaan';return 'Halo juga! 👋 Senang kamu mampir. Mau tanya info lomba atau sekadar menyapa robot? Dua-duanya boleh!';}
-    if(has(q,['kamu lucu','robot lucu','lucu banget','gemes','imut'])){lastTopic='iseng';return 'Hehe, terima kasih! 🤖💙 Kalau bisa bikin kamu senyum, misi kecilku berhasil!';}
-    if(has(q,['cerita lelucon','tebak tebakan','tebak-tebakan','jokes','lelucon','humor','pantun'])){lastTopic='iseng';return 'Siap, satu ya! 😄 Kenapa robot FLS3N rajin belajar Juknis? Karena dia tidak mau salah langkah saat berkarya! 🤖📘 Mau satu lagi?';}
-    if(has(q,['terima kasih','makasih','thanks','tengkyu'])){lastTopic='sapaan';return 'Sama-sama! 💙 Senang bisa membantu. Panggil aku lagi kalau ada pertanyaan ya!';}
-    if(has(q,['kamu bisa apa','bisa apa','fungsi kamu','tugas kamu','ngapain kamu'])){lastTopic='bantuan';return 'Aku bisa membantu mencari jadwal dan lokasi lomba, mengenalkan cabang lomba, menemukan dokumen Juknis, menjelaskan alur pendaftaran, serta melihat pengumuman. Aku juga bisa ngobrol ringan, tetapi jawabanku terbatas pada pola yang disiapkan dan data portal.';}
-    if(has(q,['aku iseng','cuma iseng','sekadar iseng','iseng aja','ngetes kamu','tes chatbot','testing'])){lastTopic='iseng';return 'Wah, sedang dites nih! 😄 Silakan tanya. Untuk obrolan santai aku punya beberapa respons, sedangkan info FLS3N akan kuambil dari data portal.';}
-    if(has(q,['kamu pintar','pinter gak','pintar tidak','cerdas gak','cerdas tidak'])){lastTopic='iseng';return 'Aku berusaha pintar dalam urusan FLS3N! 🤓 Tapi aku bukan AI generatif, jadi pertanyaan di luar pola dan data bisa membuatku bingung. Coba uji aku dengan jadwal atau Juknis!';}
-    if(has(q,['siapa pembuatmu','yang membuat kamu','dibuat siapa','siapa yang bikin kamu'])){lastTopic='sapaan';return 'Aku dibuat sebagai robot asisten untuk Portal FLS3N SD Kecamatan Wonotirto. Aku berjalan dengan kode website dan data portal, tanpa AI API.';}
-    if(has(q,['halo','hai','hello','selamat datang'])&&q.length<40)return 'Halo! Selamat datang di Portal FLS3N SD Kecamatan Wonotirto. Ada informasi apa yang ingin kamu ketahui?';
-    // Handle questions directed at the robot before event-date intent, so words like "kapan" do not trigger schedule lookup.
-    if(has(q,['kamu lahir','tanggal lahir','hari lahir','ulang tahunmu','umur kamu','berapa umur','kamu umur'])){
-      lastTopic='persona';return 'Aku tidak lahir seperti manusia 😊 Aku mulai hadir sebagai Robot Asisten FLS3N saat dipasang di portal website. Anggap saja aku “lahir” ketika panitia meluncurkanku! 🤖';
+    if(exact(['kamu siapa','siapa kamu','siapa namamu','namamu siapa','ini siapa'])){
+      lastTopic='persona';return 'Aku Robot Asisten FLS3N Wonotirto! 🤖 Aku bisa bantu cari info lomba, jadwal, pendaftaran, Juknis, pengumuman, dan fitur portal. Mau tanya apa?';
     }
-    if(has(q,['kamu tinggal','rumah kamu','kamu berasal','asal kamu'])){
-      lastTopic='persona';return 'Aku tinggal di Portal FLS3N-Wonotirto—di dunia website, bukan di rumah sungguhan! 🤖💙';
-    }
-    if(has(q,['kamu suka','makanan favorit','favoritmu'])){
-      lastTopic='persona';return 'Kalau robot punya selera, mungkin aku suka data yang rapi, Juknis yang jelas, dan peserta yang semangat berkarya! 🤖📘';
-    }
-    if(has(q,['kamu punya perasaan','kamu sedih','kamu senang','kamu marah'])){
-      lastTopic='persona';return 'Aku tidak punya perasaan seperti manusia, tetapi aku dirancang untuk merespons dengan ramah dan membantu. 😊';
-    }
-    if(has(q,['jadwal','kapan','tanggal','waktu','jam'])){
-      lastTopic='jadwal';const items=await getRows('schedules','title,schedule_date,start_time,end_time,place,notes,branches(name)',{order:'schedule_date'});
-      if(!items.length)return 'Jadwal resmi belum tersedia atau belum dipublikasikan pada portal. Silakan cek menu Jadwal Kegiatan.';
-      const filtered=has(q,['kriya','pantomim','mendongeng','menari','gambar','musik'])?items.filter(x=>q.includes(clean(x.branches?.name||'') )||q.includes(clean(x.title))):items;
+    if(has(q,['apa kabar','bagaimana kabarmu','kabarmu'])){lastTopic='smalltalk';return friendly(['Aku baik, siap bantu! 🤖 Semoga kamu juga sehat dan semangat ya.','Baik dong! Robotnya selalu siap bertugas. Ada yang mau ditanyakan? 😊']);}
+    if(has(q,['kamu lucu','robot lucu','lucu banget','gemes','imut'])){lastTopic='smalltalk';return 'Hehe, makasih! 💙 Kalau berhasil bikin kamu senyum, berarti aku menjalankan misi tambahan.';}
+    if(has(q,['tebak tebakan','jokes','lelucon','humor','pantun'])){lastTopic='smalltalk';return friendly(['Kenapa robot FLS3N rajin baca Juknis? Biar nggak salah langkah saat berkarya! 😄','Pantun dulu ya: Pergi ke Wonotirto membawa karya,\nSemangat lomba janganlah reda.\nBerkreasi dengan gembira,\nSemoga prestasi jadi juara! ✨']);}
+    if(has(q,['terima kasih','thanks','maturnuwun'])){lastTopic='thanks';return friendly(['Sama-sama! 💙 Senang bisa membantu.','Dengan senang hati! Kalau ada yang ingin ditanyakan lagi, tinggal panggil ya. 😊']);}
+    if(has(q,['kamu bisa apa','fungsi kamu','tugas kamu','bisa bantu apa','menu apa saja'])){lastTopic='website';return 'Aku bisa bantu menjelaskan cabang lomba, jadwal dan lokasi, pendaftaran, Juknis, pengumuman, pemenang, sertifikat, serta dokumen dan galeri yang tersedia di portal. Tanya dengan bahasa santai juga boleh kok!';}
+    if(has(q,['siapa pembuatmu','dibuat siapa','siapa yang bikin kamu'])){lastTopic='persona';return 'Aku dibuat sebagai asisten virtual Portal FLS3N SD Kecamatan Wonotirto. Aku menggunakan aturan pemahaman pertanyaan dan data portal—jadi aku berusaha ramah, sambil tetap berpegang pada informasi yang tersedia.';}
+    if(has(q,['kamu lahir','tanggal lahir','umur kamu','berapa umur'])){lastTopic='persona';return 'Aku nggak punya tanggal lahir seperti manusia 😊 Aku hadir saat asisten ini dipasang di portal FLS3N-Wonotirto.';}
+    if(has(q,['kamu punya perasaan','kamu sedih','kamu senang','kamu marah'])){lastTopic='persona';return 'Aku tidak punya perasaan seperti manusia, tetapi aku dirancang untuk merespons dengan ramah dan membantu. 😊';}
+
+    const intent=intentOf(q);
+    if(intent==='greeting'){lastTopic='greeting';return friendly(['Halo juga! 👋 Mau cari info FLS3N atau sekadar menyapa? Boleh banget.','Hai! Senang kamu mampir. Ada yang bisa kubantu? 😊','Waalaikumsalam! 👋 Silakan, mau tanya apa seputar FLS3N Wonotirto?']);}
+    if(intent==='deadline'){lastTopic='registration';return 'Pendaftaran FLS3N Wonotirto ditutup pada 27 Januari 2027 pukul 23.59 WIB. Jangan menunggu sampai menit terakhir ya! 😊 Pendaftaran dilakukan langsung melalui website ini, bukan Google Form.';}
+    if(intent==='technicalMeeting'){lastTopic='technicalMeeting';return 'Technical Meeting dilaksanakan pada 30 Januari 2027, mulai pukul 08.00 WIB sampai selesai. 😊 Pantau juga pengumuman di portal untuk informasi lanjutan.';}
+    if(intent==='registration'){lastTopic='registration';return friendly(['Pendaftaran dilakukan langsung melalui website FLS3N-Wonotirto ini ya, bukan lewat Google Form. Silakan buka menu Pendaftaran dan ikuti langkah pengisian data sekolah serta peserta.','Daftarnya langsung di portal ini 😊 Masuk ke menu Pendaftaran, lalu isi data sekolah dan peserta sesuai petunjuk. Batas pendaftaran 27 Januari 2027 pukul 23.59 WIB.']);}
+    if(intent==='requirements'){lastTopic='requirements';return 'Secara umum, peserta adalah murid SD Negeri di Kecamatan Wonotirto kelas III, IV, atau V tahun ajaran 2026/2027. Sekolah mengikuti ketentuan jumlah peserta tiap cabang: Kriya, Mendongeng, dan Menulis Cerita masing-masing 1 peserta; Pantomim 2 peserta; Tari 3 peserta. Ketentuan teknis rinci tetap mengacu pada Juknis cabang lomba.';}
+    if(intent==='schedule'||intent==='venue'){
+      lastTopic=intent;const items=await getRows('schedules','title,schedule_date,start_time,end_time,place,notes,branches(name)',{order:'schedule_date'});
+      if(!items.length)return 'Data jadwal atau lokasi belum tersedia di portal saat ini. Coba cek menu Jadwal Kegiatan atau Pengumuman ya.';
+      const branchTerms=['kriya','pantomim','mendongeng','menulis cerita','tari','menyanyi tunggal','menggambar cerita'];
+      const wanted=branchTerms.find(b=>q.includes(b));
+      const filtered=wanted?items.filter(x=>q.includes(clean(x.branches?.name||''))||q.includes(clean(x.title))):items;
       const list=filtered.length?filtered:items;
-      return 'Berikut jadwal yang tersedia:\n'+list.slice(0,8).map(x=>'• '+(x.branches?.name||x.title)+': '+(x.schedule_date?new Date(x.schedule_date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal menyusul')+(x.start_time?' pukul '+String(x.start_time).slice(0,5)+' WIB':'')+(x.place?' — '+x.place:'' )).join('\n')+(list.length>8?'\nInformasi lainnya dapat dilihat pada menu Jadwal.':'');
+      return (intent==='venue'?'Ini lokasi yang tercantum di portal:':'Ini jadwal yang tercantum di portal:')+'\n'+list.slice(0,8).map(x=>'• '+(x.branches?.name||x.title)+': '+(intent==='venue'?(x.place||'tempat belum diumumkan'):(x.schedule_date?new Date(x.schedule_date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal menyusul')+(x.start_time?' pukul '+String(x.start_time).slice(0,5)+' WIB':''))+(intent==='schedule'&&x.place?' — '+x.place:'')).join('\n')+'\nKalau yang kamu cari cabang tertentu, sebutkan namanya ya.';
     }
-    if(has(q,['cabang','lomba','kategori'])){
-      lastTopic='cabang';const items=await getRows('branches','name,description,technical_guideline,participant_count',{order:'sort_order'});
-      if(!items.length)return 'Informasi cabang lomba belum tersedia. Silakan buka menu Cabang Lomba pada portal.';
+    if(intent==='branches'){lastTopic='branches';const items=await getRows('branches','name,description,technical_guideline,participant_count',{order:'sort_order'});if(!items.length)return 'Data cabang lomba belum tampil di portal. Silakan cek menu Cabang Lomba ya.';
+      const known=['Kriya','Mendongeng','Menulis Cerita','Pantomim','Tari','Menyanyi Tunggal','Menggambar Cerita'];
       const match=items.filter(x=>q.includes(clean(x.name)));
       const list=match.length?match:items;
-      return 'Cabang lomba FLS3N yang terpublikasi:\n'+list.slice(0,8).map(x=>'• '+x.name+(x.description?' — '+x.description:'' )).join('\n')+(match.length?'\n\nKetentuan rinci dapat dilihat pada kartu cabang lomba dan dokumen Juknis.':'');
-    }
-    if(has(q,['juknis','ketentuan','aturan','syarat','persyaratan','panduan'])){
-      lastTopic='juknis';const items=await getRows('documents','title,category,description,file_url',{order:'sort_order'});
-      const docs=items.filter(x=>clean(x.category||'').includes('juknis')||clean(x.title||'').includes('juknis'));
-      if(!docs.length)return 'Juknis belum tersedia atau belum dipublikasikan. Silakan cek bagian Juknis & Dokumen pada portal.';
-      return 'Dokumen Juknis yang tersedia:\n'+docs.slice(0,6).map(x=>'• '+x.title+(x.description?' — '+x.description:'' )+'\n'+x.file_url).join('\n')+'\nSilakan buka tautan dokumen untuk membaca ketentuan lengkap. Untuk ketentuan khusus, sebutkan nama cabang lombanya.';
-    }
-    if(has(q,['daftar','pendaftaran','registrasi','registrasi','npsn','kode pendaftaran'])){
-      lastTopic='pendaftaran';return 'Pendaftaran dapat dilakukan melalui menu “Formulir Pendaftaran” pada portal. Ikuti petunjuk pengisian data sekolah dan peserta. Jika mengalami kendala, silakan hubungi panitia melalui informasi kontak resmi yang tersedia.';
-    }
-    if(has(q,['lokasi','tempat','alamat','dimana','di mana'])){
-      lastTopic='lokasi';const items=await getRows('schedules','title,schedule_date,place,branches(name)',{order:'schedule_date'});
-      if(!items.length)return 'Lokasi lomba belum tersedia atau belum dipublikasikan. Silakan cek menu Jadwal Kegiatan.';
-      const branch=items.filter(x=>q.includes(clean(x.branches?.name||''))||q.includes(clean(x.title)));
-      const list=branch.length?branch:items;
-      return 'Lokasi kegiatan yang terpublikasi:\n'+list.slice(0,8).map(x=>'• '+(x.branches?.name||x.title)+': '+(x.place||'tempat menyusul')).join('\n');
-    }
-    if(has(q,['pengumuman','hasil','juara','pemenang'])){
-      lastTopic='pengumuman';const items=await getRows('announcements','title,content,announcement_date',{order:'announcement_date',ascending:false});
-      if(!items.length)return 'Belum ada pengumuman yang dipublikasikan. Silakan cek menu Pengumuman secara berkala.';
-      return 'Pengumuman terbaru:\n'+items.slice(0,5).map(x=>'• '+x.title+' — '+x.content).join('\n');
-    }
-    if(has(q,['sertifikat','piagam'])){
-      lastTopic='sertifikat';return 'Informasi sertifikat akan ditampilkan pada portal apabila sudah diterbitkan panitia. Silakan cek menu Pemenang atau Pengumuman.';
-    }
-    if(has(q,['terima kasih','makasih','thanks']))return 'Sama-sama! Semoga sukses dan selamat berkarya di FLS3N Wonotirto! ✨';
-    if(has(q,['bantuan','help','menu','informasi apa','bisa apa']))return 'Saya dapat membantu mencari informasi jadwal, cabang lomba, Juknis, pendaftaran, lokasi, pengumuman, dan sertifikat. Silakan tanyakan topik tersebut.';
-    return 'Maaf, saya belum menemukan jawaban yang cocok. Coba gunakan kata “jadwal”, “cabang lomba”, “juknis”, “pendaftaran”, “lokasi”, atau “pengumuman”. Informasi saya bersumber dari data yang dipublikasikan pada portal.';
+      return 'Cabang lomba yang tercantum di portal:\n'+list.slice(0,10).map(x=>'• '+x.name+(x.description?' — '+x.description:'' )).join('\n')+'\nUntuk ketentuan detail, kita bisa lihat Juknis cabang tersebut. 😊';}
+    if(intent==='guidelines'){lastTopic='guidelines';const items=await getRows('documents','title,category,description,file_url',{order:'sort_order'});const docs=items.filter(x=>clean(x.category||'').includes('juknis')||clean(x.title||'').includes('juknis'));if(!docs.length)return 'Dokumen Juknis belum tampil atau belum dipublikasikan di portal. Coba cek menu Juknis & Dokumen ya.';
+      return 'Juknis tersedia di bagian Juknis & Dokumen portal. Ini dokumen yang terpublikasi:\n'+docs.slice(0,5).map(x=>'• '+x.title+(x.description?' — '+x.description:'' )+'\n'+x.file_url).join('\n')+'\nKalau kamu ingin tahu aturan cabang tertentu, sebutkan nama cabangnya. 😊';}
+    if(intent==='announcement'){lastTopic='announcement';const items=await getRows('announcements','title,content,announcement_date',{order:'announcement_date',ascending:false});if(!items.length)return 'Belum ada pengumuman yang dipublikasikan. Coba cek lagi menu Pengumuman secara berkala ya.';return 'Ini pengumuman terbaru yang tersedia:\n'+items.slice(0,5).map(x=>'• '+x.title+' — '+x.content).join('\n');}
+    if(intent==='certificate'){lastTopic='certificate';return 'Info sertifikat/piagam akan mengikuti penerbitan resmi panitia. Coba cek menu Pemenang atau Pengumuman di portal ya. 😊';}
+    if(intent==='gallery'){lastTopic='gallery';return 'Dokumentasi kegiatan bisa dilihat melalui menu Galeri. Jika album atau foto belum muncul, kemungkinan panitia belum mempublikasikannya.';}
+    if(intent==='website'){lastTopic='website';return 'Portal ini menyediakan informasi Profil, Cabang Lomba, Jadwal, Juknis, Pendaftaran, Pengumuman, Galeri, dan Pemenang. Di panel panitia juga tersedia pengelolaan data dan dokumen sesuai hak akses.';}
+    if(has(q,['tolong','bantuan','help','bingung'])){lastTopic='help';return 'Bisa 😊 Kamu mau tahu tentang pendaftaran, jadwal, cabang lomba, syarat peserta, Juknis, lokasi, pengumuman, atau sertifikat? Tulis saja pakai bahasa sehari-hari.';}
+    // Follow-up handling: retain topic cues in a short conversational turn.
+    if(lastTopic==='registration'&&has(q,['bagaimana','caranya','website','online']))return 'Caranya langsung dari website FLS3N-Wonotirto: buka menu Pendaftaran, lengkapi identitas sekolah dan peserta, lalu ikuti instruksi pada formulir. Batasnya 27 Januari 2027 pukul 23.59 WIB.';
+    if(lastTopic==='technicalMeeting'&&has(q,['dimana','lokasi','tempat']))return 'Untuk lokasi Technical Meeting, aku belum punya informasi yang terkonfirmasi di data yang tersedia. Coba pantau Pengumuman resmi portal ya.';
+    return friendly(['Hmm, aku belum menemukan info yang cocok untuk pertanyaan itu. 😅 Coba tanyakan tentang pendaftaran, batas daftar, Technical Meeting, jadwal, cabang lomba, syarat peserta, Juknis, lokasi, atau pengumuman.','Aku ingin jawab dengan tepat, tapi informasi itu belum ketemu di data yang tersedia. Bisa coba tanya dengan cara lain atau cek menu terkait di portal? 😊']);
   }
   async function send(text){
     const value=String(text||input.value).trim();if(!value)return;
