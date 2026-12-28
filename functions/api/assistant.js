@@ -1,44 +1,49 @@
-// Cloudflare Pages Function: chatbot AI with graceful fallback in the browser.
-const SYSTEM_PROMPT = `Kamu adalah Robot Asisten FLS3N SD Kecamatan Wonotirto, ramah, santai, sopan, hangat, dan boleh bercanda ringan. Jawab bahasa Indonesia sesuai bahasa pengunjung; pahami typo, singkatan, dan bahasa sehari-hari. Jawab pertanyaan iseng dengan natural, jangan kaku.
+// Cloudflare Pages Function: natural conversational AI grounded in the official FLS3N 2027 Juknis.
+const SYSTEM_PROMPT = `Kamu adalah Robot Asisten FLS3N SD Kecamatan Wonotirto. Berbicaralah natural, akrab, hangat, luwes, dan ringkas dalam bahasa Indonesia. Pahami bahasa sehari-hari, typo, dan pertanyaan tidak formal.
+JANGAN menjawab seperti mesin pencari dengan menyalin daftar portal. Mulai dengan jawaban langsung atas maksud pertanyaan; jelaskan dengan bahasa sendiri. Untuk obrolan ringan, balas secara spontan dan menyenangkan, lalu boleh bertanya balik. Hindari frasa berulang seperti “Cabang lomba yang tercantum di portal”.
+Untuk pertanyaan tentang aturan, jadwal, materi, persyaratan, atau penilaian FLS3N, gunakan konteks kutipan Juknis yang disediakan. Kutipan Juknis adalah sumber resmi utama. Jangan menambahkan kriteria atau aturan yang tidak didukung kutipan. Bila konteks yang dibutuhkan tidak ada, jujur sampaikan belum menemukan ketentuan itu dalam kutipan Juknis.
+Pendaftaran portal saat ini berlangsung melalui portal web FLS3N, bukan Google Form. Batas pendaftaran 27 Januari 2027 pukul 23.59 WIB. Technical Meeting 30 Januari 2027 pukul 08.00 WIB sampai selesai. Bila dokumen kutipan menyebut cara pendaftaran berbeda, jangan membingungkan pengunjung; gunakan prosedur portal yang berlaku saat ini.
+Jangan meminta atau membocorkan data pribadi, kode pendaftaran, NPSN, atau kredensial. Jangan mengaku manusia atau memiliki perasaan nyata.`;
 
-Untuk informasi resmi FLS3N, jangan mengarang. Fakta yang sudah dipastikan:
-- Pendaftaran dilakukan langsung melalui website portal, bukan Google Form.
-- Batas pendaftaran: 27 Januari 2027 pukul 23.59 WIB.
-- Technical Meeting: 30 Januari 2027 mulai pukul 08.00 WIB sampai selesai.
-- Cabang kegiatan yang diketahui: Kriya, Mendongeng, Menulis Cerita, Pantomim, dan Tari.
-Jika detail resmi lain belum tersedia dalam konteks, katakan belum dapat memastikan dan arahkan ke menu resmi portal.
-Jangan meminta atau membeberkan data pribadi peserta, kode pendaftaran, NPSN, kredensial, maupun data sensitif. Jangan menyatakan bahwa kamu manusia atau memiliki perasaan nyata.
-Balas ringkas namun membantu. `;
+const JUKNIS = [
+{topic:"Pantomim penilaian",keys:["pantomim","mime","juri","nilai","penilaian","kriteria"],text:"JUKNIS BAB III D Pantomim: bobot penilaian Konsep 20% (daya imajinasi, kesesuaian tema); Gerak 30% (teknik gerak, kelenturan, kesesuaian materi karya, komposisi bentuk 2 pemain); Ekspresi 30% (mimik wajah, penjiwaan, kesesuaian karya); Kreativitas 20% (perkenalan, menjelaskan cerita, kostum). Konsep juga memperhatikan konsistensi benda imajiner, blocking, hubungan sebab-akibat adegan, dan hubungan karakter. Gerak mencakup variasi, kelenturan/keseimbangan, sinkronisasi timing musik dan kekompakan. Ekspresi meliputi wajah, penghayatan peran, perubahan emosi."},
+{topic:"Pantomim ketentuan",keys:["pantomim","properti","durasi","tema","musik","anggota"],text:"JUKNIS BAB III D Pantomim: grup 2 murid kelas III-V tahun ajaran 2026/2027; satu grup per sekolah; tema “PANTANG MENYERAH”; pertunjukan tanpa dialog verbal mengandalkan gerak tubuh dan ekspresi wajah. Durasi maksimal 5 menit termasuk presentasi karya. Musik instrumental tanpa lirik MP3; musik dan sinopsis 4 bendel diserahkan H-3; orientasi panggung H-1. Properti tidak diperbolehkan. Kostum dan tata rias disiapkan peserta."},
+{topic:"Kriya",keys:["kriya","mainan","bahan","material","kayu","bambu","alam","kerajinan"],text:"JUKNIS BAB III A Kriya: membuat produk kriya berupa mainan anak dari bahan khas lingkungan/daerah setempat. Komposisi bahan 75% material alam dan 25% material pendukung/pabrikan. Karya dapat 2D atau 3D, ukuran kira-kira 50x50 cm sampai 100x100 cm; waktu pengerjaan 4 jam; peserta satu orang. Penilaian: Estetika 30%, Kerapian 25%, Kreativitas 25%, Kualitas material 10%, Fungsional 10%. Karya dikerjakan mandiri."},
+{topic:"Mendongeng penilaian",keys:["mendongeng","dongeng","cerita","vokal","narator","karakter"],text:"JUKNIS BAB III B Mendongeng: bobot penilaian Tafsir cerita menjadi peristiwa 30%, Tafsir karakter 20%, Tafsir vokal 20%, Penghayatan dan proporsi 20%, Tafsir ruang 10%. Vokal menilai tempo, irama, artikulasi, dinamika. Tafsir karakter meliputi peran narator, penanda tokoh, dan transisi. Tafsir ruang meliputi artistik, blocking, dan gerak tubuh bermakna. Penampilan maksimal 8 menit termasuk perkenalan; tanpa membaca naskah."},
+{topic:"Mendongeng syarat",keys:["mendongeng","dongeng","tema","kostum","alat peraga"],text:"JUKNIS BAB III B Mendongeng: satu peserta per sekolah, kelas III-V; seragam merah putih tanpa make-up, ornamen kostum yang selaras cerita boleh. Alat peraga boleh tetapi tidak wajib, hanya pendukung. Tema umum “Menumbuhkan Karakter Bangsa melalui Kreativitas dan Apresiasi Seni Budaya”; tema khusus meliputi kejujuran, tanggung jawab, keberanian bijaksana, kesetiaan, kerja keras-kesabaran, menjaga alam, kearifan lokal, dongeng dari kampung."},
+{topic:"Menulis Cerita penilaian",keys:["menulis cerita","cerpen","cerita tertulis","menulis","kata"],text:"JUKNIS BAB III C Menulis Cerita: bobot penilaian kesesuaian tema 20%, kreativitas pengolahan cerita 30%, bahasa dan penulisan 20%, kepaduan unsur cerita (tokoh, konflik, alur, latar) 30%. Panjang 500–1.700 kata, waktu 4 jam, font Calibri 12, spasi 1,5, kertas A4, margin 2,54 cm. Tema: Menjaga Bumi; Aku dan Pahlawan; Merawat Budaya dan Tradisi (tema diundi). Karya asli peserta dan tidak boleh menggunakan AI; selama lomba dilarang membuka mesin pencari, buku, kamus, AI."},
+{topic:"Tari penilaian",keys:["tari","koreografi","gerak tari","penilaian tari"],text:"JUKNIS BAB III E Tari: bobot Ide/Gagasan 15% (orisinalitas, pengembangan gerak, sumber gagasan); Teknik 25% (penguasaan gerak, ruang, waktu, tenaga); Penampilan 30% (ruang pentas, rias, busana, ekspresi, harmoni, properti); Kreativitas 30% (kebaruan, inovasi, kesesuaian perkembangan anak). Tim terdiri 3 murid kelas III-V. Tema besar “Menumbuhkan Karakter Bangsa melalui Kreativitas dan Apresiasi Seni Budaya”, subtema “Keberagaman dalam Persatuan”."},
+{topic:"Persyaratan umum",keys:["persyaratan","peserta","kelas","berapa orang","jumlah peserta","sekolah"],text:"JUKNIS BAB II: peserta murid SD Negeri di Kecamatan Wonotirto kelas III, IV, atau V tahun ajaran 2026/2027. Jumlah: satu peserta untuk Kriya, Mendongeng, Menulis Cerita; dua peserta Pantomim; tiga peserta Tari. Sekolah menunjuk guru pendamping."},
+{topic:"Jadwal",keys:["jadwal","tanggal","kapan","waktu","lokasi","tempat","februari"],text:"JUKNIS BAB II jadwal seleksi: Mendongeng Rabu 3 Februari 2027 pukul 07.30 WIB sampai selesai di UPT SD Negeri Wonotirto 05; Pantomim Rabu 3 Februari 2027 pukul 07.30 di Aula Korwil Pendidikan Wonotirto; Kriya, Menulis Cerita, dan Tari Kamis 4 Februari 2027 pukul 07.30 WIB sampai selesai. Kriya dan Menulis Cerita di UPT SD Negeri Wonotirto 05; Tari di Aula Korwil Pendidikan Wonotirto."}
+];
+
+function retrieveJuknis(question) {
+ const q=normalize(question);
+ const words=q.split(/\\s+/).filter(w=>w.length>2);
+ const scored=JUKNIS.map(item=>{
+   const keys=item.keys.map(normalize);
+   let score=0;
+   for(const key of keys){if(q.includes(key)) score+= key.includes(" ") ? 3 : 2;}
+   for(const word of words){if(keys.some(key=>key.includes(word)||word.includes(key)))score+=0.35;}
+   return {...item,score};
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
+ return scored.length ? "KUTIPAN JUKNIS RELEVAN (gunakan hanya bila menjawab pertanyaan):\\n"+scored.map(x=>x.text).join("\\n\\n") : "";
+}
+function normalize(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9\\s]/g," ").replace(/\\s+/g," ").trim();}
 
 export async function onRequestPost({ request, env }) {
-  if (!env.AI) return json({ error: "AI binding is not configured" }, 503);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
-  const incoming = Array.isArray(body.messages) ? body.messages : [];
-  const messages = incoming
-    .filter(m => m && ["user", "assistant"].includes(m.role) && typeof m.content === "string")
-    .slice(-12)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 4000) }));
-  if (!messages.length || messages[messages.length - 1].role !== "user") {
-    return json({ error: "A user message is required" }, 400);
-  }
-  try {
-    const result = await env.AI.run("@cf/meta/llama-3.2-3b-instruct", {
-      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-      max_tokens: 450,
-      temperature: 0.7
-    });
-    const reply = result?.response;
-    if (typeof reply !== "string" || !reply.trim()) return json({ error: "Empty AI response" }, 502);
-    return json({ reply: reply.trim() });
-  } catch (error) {
-    // The browser falls back to its existing rule-based engine for quota, capacity, or service errors.
-    return json({ error: "AI unavailable" }, 503);
-  }
+ if (!env.AI) return json({error:"AI binding is not configured"},503);
+ let body; try {body=await request.json();} catch{return json({error:"Invalid JSON"},400);}
+ const incoming=Array.isArray(body.messages)?body.messages:[];
+ const messages=incoming.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-10).map(m=>({role:m.role,content:m.content.slice(0,3000)}));
+ if(!messages.length||messages[messages.length-1].role!=="user")return json({error:"A user message is required"},400);
+ const question=messages[messages.length-1].content;
+ const context=retrieveJuknis(question);
+ try {
+  const result=await env.AI.run("@cf/meta/llama-3.2-3b-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\\n\\n"+context:"")},...messages],max_tokens:500,temperature:0.8});
+  const reply=result?.response;
+  if(typeof reply!=="string"||!reply.trim())return json({error:"Empty AI response"},502);
+  return json({reply:reply.trim()});
+ } catch(error){return json({error:"AI unavailable"},503);}
 }
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
-  });
-}
+function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
