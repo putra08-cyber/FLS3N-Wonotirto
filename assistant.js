@@ -161,6 +161,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   async function answer(raw){
     const q=normalizeQuestion(raw);if(!q)return 'Tulis saja pertanyaanmu, ya. Aku siap bantu! 😊';
     const exact=(phrases)=>phrases.includes(q);
+    // Specific rule-based answer for Kriya, grounded in the official 2027 technical guideline.
+    if(has(q,['kriya'])&&has(q,['ketentuan','syarat','aturan','juknis','bahan','materi','ukuran','waktu','penilaian','lomba'])){
+      lastTopic='kriya';
+      return '**Ketentuan Lomba Kriya FLS3N SD Kecamatan Wonotirto 2027:**\\n\\n'+
+        '• **Karya:** membuat produk kriya berupa mainan anak, memanfaatkan bahan khas lingkungan sekitar/daerah setempat.\\n'+
+        '• **Bahan:** komposisi 75% material alam (misalnya kayu, rotan, bambu, daun, akar, kulit, dan sejenisnya) serta 25% material pendukung/pabrikan.\\n'+
+        '• **Bentuk dan ukuran:** karya 2D atau 3D, ukuran kurang lebih 50 × 50 cm sampai 100 × 100 cm. Produk yang berkaitan dengan fungsi pada tubuh disesuaikan dengan tubuh anak.\\n'+
+        '• **Peserta:** 1 orang putra atau putri, kelas III–V tahun ajaran 2026/2027; mengenakan seragam olahraga sekolah.\\n'+
+        '• **Pelaksanaan:** luring, peserta membawa alas kerja dan kabel rol/ekstensi jika diperlukan. Peralatan/material berbahaya harus disertai perlengkapan keselamatan yang sesuai.\\n'+
+        '• **Waktu pengerjaan:** 4 jam. Tidak ada tambahan waktu bagi peserta yang terlambat.\\n'+
+        '• **Kemandirian:** karya wajib dikerjakan sendiri tanpa bantuan. Karya tidak boleh mengandung unsur SARA atau pornografi; pelanggaran dapat mengurangi nilai hingga diskualifikasi.\\n'+
+        '• **Jadwal:** Kamis, 4 Februari 2027, pukul 07.30 WIB–selesai, di UPT SD Negeri Wonotirto 05.\\n\\n'+
+        '**Aspek penilaian:** Estetika 30%, Kerapian 25%, Kreativitas 25%, Kualitas material 10%, dan Fungsional 10%. 😊';
+    }
     // Casual conversation: welcome playful, everyday questions beyond official event FAQs.
     if(has(q,['sudah makan','udah makan','kamu makan','makan belum','lagi makan','makan apa'])){
       lastTopic='smalltalk';return friendly(['Aku kan robot, jadi nggak makan 😄 Tapi kalau kamu sudah makan, semoga kenyang dan makin semangat!','Belum, nih—robot nggak punya perut. 🤖 Kamu sendiri sudah makan?','Aku cukup “mengisi daya” saja. Hehe. Kamu jangan sampai lupa makan, ya! 💙']);
