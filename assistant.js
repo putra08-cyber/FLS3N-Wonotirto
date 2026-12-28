@@ -172,7 +172,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   // Procedural 3D mascot: modeled from Three.js primitives, animated locally.
   function createRobot(container,small=false){
     const scene=new THREE.Scene();scene.background=null;
-    const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.45,5.9);
+    // Aim camera at the mascot's center; without lookAt, Three.js keeps its default target and the model can sit outside the visible canvas.
+    const camera=new THREE.PerspectiveCamera(small?38:36,1,.1,100);
+    camera.position.set(0,small?.72:.25,small?5.2:7.0);camera.lookAt(0,small?.72:0,0);
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(container.clientWidth||100,container.clientHeight||100,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
     container.appendChild(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0xeaf6ff,0x43516b,2.2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,5);scene.add(key);const rim=new THREE.PointLight(0x36b8ff,1.6);rim.position.set(-3,1,3);scene.add(rim);
