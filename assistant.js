@@ -267,14 +267,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);
       const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);
       if(side===-1){
-        // Natural greeting pose: shoulder remains anchored; elbow is visibly LOWER than the raised wrist.
-        // Upper arm angles outward/down, forearm rises toward the head, palm faces the visitor (+Z).
-        ball(pivot,blue,[-.13,-.14,.02],[.17,.19,.18]);
-        ball(pivot,white,[-.23,-.22,.03],[.15,.19,.15]); // elbow joint below the hand
-        ball(pivot,white,[-.27,.04,.04],[.14,.25,.14]); // forearm lifted upward
-        ball(pivot,white,[-.28,.25,.19],[.19,.17,.065]); // forward-facing palm
-        for(let k=0;k<4;k++)ball(pivot,white,[-.28+(k-1.5)*.085,.36,.205],[.045,.105,.055]); // fingers point upward
-        ball(pivot,white,[-.14,.22,.21],[.055,.095,.055]); // thumb
+        // Forward greeting/reaching pose: the hand projects toward the visitor (camera, +Z).
+        // Keep the elbow below the palm; the open palm and fingers remain clearly visible.
+        ball(pivot,blue,[-.13,-.14,.20],[.17,.19,.22]); // upper arm from shoulder
+        ball(pivot,white,[-.23,-.24,.38],[.15,.16,.16]); // elbow lower than the hand
+        ball(pivot,white,[-.27,-.08,.53],[.14,.22,.22]); // forearm reaches forward
+        ball(pivot,white,[-.28,.10,.72],[.20,.18,.09]); // palm pushed toward viewer
+        for(let k=0;k<4;k++)ball(pivot,white,[-.28+(k-1.5)*.085,.22,.76],[.045,.105,.065]); // fingers visible, upright
+        ball(pivot,white,[-.14,.12,.74],[.06,.095,.065]); // thumb opened outward
       }else{
         // Opposite arm stays relaxed naturally at the side.
         ball(pivot,blue,[.14,-.05,.02],[.17,.19,.18]);
