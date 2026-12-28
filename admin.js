@@ -706,7 +706,7 @@ const paperSizeSelect=form.elements['paper_size'];
    '<div style="'+styleFor('school_name_text',16)+';margin:2px 0 8px">'+esc(resolveCertificateInline(form.elements.school_name_text.value||'{{nama_sekolah}}'))+'</div>'+
    '<p style="'+styleFor('status_intro_text',13)+';margin:4px 0">'+esc(resolveCertificateInline(form.elements.status_intro_text.value||'Sebagai'))+'</p>'+
    '<div style="'+styleFor('status',22)+';margin-bottom:'+(Number(readValue('status_after_spacing'))||8)+'pt">'+esc(resolveCertificateInline(form.elements.status_text.value||'{{peringkat}}'))+'</div>'+
-   '<h2 style="'+styleFor('branch_intro',22)+';margin:8px 0;margin-bottom:'+(Number(readValue('branch_intro_after_spacing'))||8)+'pt">'+esc(resolveCertificateInline(form.elements.branch_intro.value||'CABANG LOMBA'))+' '+esc(values.cabang_lomba)+'</h2>'+
+   '<h2 style="'+styleFor('branch_intro',22)+';margin:8px 0;margin-bottom:'+(Number(readValue('branch_intro_after_spacing'))||8)+'pt">'+esc(resolveCertificateInline(form.elements.branch_intro.value||'CABANG LOMBA'))+'</h2>'+
    // Legacy redaction preview removed; row 10 is the single source for explanatory copy.
    '<div style="'+styleFor('row8_intro',Number(form.elements.row8_intro_size.value)||14)+';white-space:pre-wrap;line-height:1.35;margin:2px 0">'+esc(resolveCertificateInline(form.elements.row8_intro.value||''))+'</div>'+
    '<div style="display:flex;justify-content:space-between;align-items:end;margin-top:45px;gap:12px">'+signatures+'</div></div>';
