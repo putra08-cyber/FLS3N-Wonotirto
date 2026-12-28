@@ -6,35 +6,35 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const style = document.createElement('style');
   style.textContent = `
   #fls3n-assistant{position:fixed;right:22px;bottom:22px;z-index:9998;font-family:'DM Sans',Arial,sans-serif;color:#14283f}
-  #fls3n-assistant .bot-launch{width:184px;height:220px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
+  #fls3n-assistant .bot-launch{width:210px;height:252px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;filter:drop-shadow(0 9px 15px #14283f30);animation:flsBotFloat 3.6s ease-in-out infinite}
   #fls3n-assistant .bot-launch canvas{width:100%!important;height:100%!important;display:block}
   #fls3n-assistant .bot-hint{position:absolute;right:128px;bottom:68px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 13px;white-space:nowrap;font-size:12px;font-weight:700;box-shadow:0 8px 26px #14283f18}
   #fls3n-assistant .bot-hint:after{content:'';position:absolute;right:-6px;top:50%;width:10px;height:10px;background:white;border-right:1px solid #e5e7eb;border-top:1px solid #e5e7eb;transform:translateY(-50%) rotate(45deg)}
-  #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:178px;width:min(370px,calc(100vw - 28px));height:min(560px,calc(100vh - 170px));min-height:390px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e3e7ed;border-radius:22px;box-shadow:0 20px 65px #14283f2b}
+  #fls3n-assistant .assistant-panel{position:absolute;right:0;bottom:210px;width:min(410px,calc(100vw - 24px));height:min(610px,calc(100vh - 125px));min-height:410px;display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #b9d2f5;border-radius:25px;box-shadow:0 24px 72px #0b2c6a35}
   #fls3n-assistant.open .assistant-panel{display:flex}
   #fls3n-assistant.open .bot-hint{display:none}
-  #fls3n-assistant .assistant-head{display:flex;align-items:center;gap:11px;padding:14px 16px;background:linear-gradient(120deg,#14283f,#203e60);color:white}
-  #fls3n-assistant .assistant-avatar{width:48px;height:48px;flex:none;border-radius:14px;background:#eaf5ff;overflow:hidden}
+  #fls3n-assistant .assistant-head{position:relative;display:flex;align-items:center;gap:11px;padding:15px 16px 17px;background:linear-gradient(120deg,#0649b7,#082b78 72%,#061e59);color:white;border-bottom:3px solid #d7a43b}
+  #fls3n-assistant .assistant-avatar{width:54px;height:54px;flex:none;border-radius:50%;background:linear-gradient(145deg,#eff7ff,#d7e8ff);border:2px solid #d8e7ff;overflow:hidden;box-shadow:0 3px 12px #001b4d35}
   #fls3n-assistant .assistant-avatar canvas{width:100%!important;height:100%!important}
-  #fls3n-assistant .assistant-head strong{display:block;font-size:13px}
-  #fls3n-assistant .assistant-head small{display:block;color:#b9d8ed;font-size:10px;margin-top:2px}
+  #fls3n-assistant .assistant-head strong{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px}
+  #fls3n-assistant .assistant-head small{display:block;color:#d5e7ff;font-size:10px;margin-top:3px}\n  #fls3n-assistant .assistant-head small:after{content:'  ● Online';color:#8ff4b3;font-weight:700;margin-left:5px}\n  #fls3n-assistant .assistant-head:after{content:'';position:absolute;right:0;bottom:-3px;width:42%;height:3px;background:linear-gradient(90deg,#f4d27a,#d7a43b);border-radius:3px}
   #fls3n-assistant .assistant-close{margin-left:auto;border:0;background:#ffffff18;color:#fff;width:30px;height:30px;border-radius:9px;font-size:22px;cursor:pointer}
-  #fls3n-assistant .assistant-greeting{padding:12px 14px 5px;font-size:12px;color:#667085;line-height:1.5}
-  #fls3n-assistant .assistant-chips{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px 10px}
-  #fls3n-assistant .assistant-chip{border:1px solid #d8e2ec;background:#f6f9fc;color:#173451;border-radius:99px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}
-  #fls3n-assistant .assistant-messages{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:9px;background:#f8fafc}
-  #fls3n-assistant .assistant-msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-  #fls3n-assistant .assistant-msg.bot{align-self:flex-start;background:white;border:1px solid #e8edf2;border-bottom-left-radius:4px}
-  #fls3n-assistant .assistant-msg.user{align-self:flex-end;background:#173451;color:white;border-bottom-right-radius:4px}
+  #fls3n-assistant .assistant-greeting{margin:12px 13px 4px;padding:13px 14px;font-size:12px;color:#18305d;line-height:1.55;background:linear-gradient(135deg,#f0f6ff,#e5efff);border:1px solid #d5e4ff;border-radius:17px 17px 17px 5px}
+  #fls3n-assistant .assistant-chips{display:flex;flex-wrap:wrap;gap:7px;padding:9px 13px 11px}
+  #fls3n-assistant .assistant-chip{border:1px solid #d5e2f4;background:linear-gradient(180deg,#fff,#f1f6ff);color:#123b87;border-radius:99px;padding:8px 11px;font-size:10px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px #143e7c0b;transition:transform .18s,border-color .18s,background .18s}\n  #fls3n-assistant .assistant-chip:hover{transform:translateY(-1px);border-color:#91b8f5;background:#eaf2ff}
+  #fls3n-assistant .assistant-messages{flex:1;overflow:auto;padding:12px 13px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#f8fbff,#f3f7fc)}
+  #fls3n-assistant .assistant-msg{max-width:90%;padding:11px 13px;border-radius:16px;font-size:12px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px #17345108}
+  #fls3n-assistant .assistant-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e1eaf6;border-bottom-left-radius:5px;color:#24334d}
+  #fls3n-assistant .assistant-msg.user{align-self:flex-end;background:linear-gradient(135deg,#0b4bb5,#173b87);color:white;border-bottom-right-radius:5px}
   #fls3n-assistant .assistant-msg .speak{display:inline-block;margin:5px 0 0;border:0;background:#edf5fc;border-radius:7px;color:#173451;padding:4px 7px;font-size:10px;cursor:pointer}
-  #fls3n-assistant .assistant-compose{display:flex;gap:7px;padding:11px;border-top:1px solid #e8edf2;background:white}
-  #fls3n-assistant .assistant-input{min-width:0;flex:1;border:1px solid #dbe2ea;border-radius:12px;padding:10px 11px;font:12px inherit;outline:none}
-  #fls3n-assistant .assistant-input:focus{border-color:#36b8a4}
-  #fls3n-assistant .assistant-send,#fls3n-assistant .assistant-mic{border:0;border-radius:11px;width:39px;flex:none;background:#c7a15b;color:#14283f;font-weight:800;cursor:pointer}
-  #fls3n-assistant .assistant-mic{background:#eaf3fb}
-  #fls3n-assistant .assistant-note{text-align:center;color:#98a2b3;font-size:9px;padding:0 8px 7px;background:white}
+  #fls3n-assistant .assistant-compose{display:flex;gap:7px;padding:12px;border-top:1px solid #dce7f6;background:#fff}
+  #fls3n-assistant .assistant-input{min-width:0;flex:1;border:1.5px solid #c9d9f2;border-radius:15px;padding:11px 12px;font:12px inherit;outline:none;background:#fbfdff;color:#19345c}
+  #fls3n-assistant .assistant-input:focus{border-color:#1b65d8;box-shadow:0 0 0 3px #1b65d815}
+  #fls3n-assistant .assistant-send,#fls3n-assistant .assistant-mic{border:0;border-radius:13px;width:42px;flex:none;background:linear-gradient(145deg,#f0cb72,#c99735);color:#09275f;font-weight:900;cursor:pointer;box-shadow:0 3px 8px #b58b3525}
+  #fls3n-assistant .assistant-mic{background:linear-gradient(145deg,#edf5ff,#dceaff);color:#174b9b}
+  #fls3n-assistant .assistant-note{text-align:center;color:#7e8ca4;font-size:9px;padding:0 8px 8px;background:white}
   @keyframes flsBotFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  #fls3n-assistant .bot-launch{transform-origin:bottom center}\n  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:145px;height:174px}#fls3n-assistant .bot-hint{right:96px;bottom:54px}#fls3n-assistant .assistant-panel{bottom:184px;right:-2px;height:min(570px,calc(100vh - 130px))}}
+  #fls3n-assistant .bot-launch{transform-origin:bottom center}\n  @media(max-width:560px){#fls3n-assistant{right:8px;bottom:8px}#fls3n-assistant .bot-launch{width:160px;height:190px}#fls3n-assistant .bot-hint{right:108px;bottom:58px}#fls3n-assistant .assistant-panel{bottom:194px;right:-2px;height:min(590px,calc(100vh - 120px));width:min(410px,calc(100vw - 16px))}}
   `;
   document.head.appendChild(style);
 
@@ -43,8 +43,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   root.innerHTML = `
     <button class="bot-launch" type="button" aria-label="Buka Asisten Robot FLS3N"><span class="bot-hint">Tanya Robot FLS3N ✨</span></button>
     <section class="assistant-panel" role="dialog" aria-label="Asisten Virtual FLS3N">
-      <header class="assistant-head"><div class="assistant-avatar"></div><div><strong>Robot Asisten FLS3N</strong><small>Asisten informasi Wonotirto</small></div><button class="assistant-close" aria-label="Tutup">×</button></header>
-      <div class="assistant-greeting">Halo! 👋 Saya robot asisten FLS3N Wonotirto. Silakan pilih topik atau tulis pertanyaanmu.</div>
+      <header class="assistant-head"><div class="assistant-avatar"></div><div><strong>Asisten FLS3N Wonotirto</strong><small>Siap membantu informasi kegiatan FLS3N</small></div><button class="assistant-close" aria-label="Tutup">×</button></header>
+      <div class="assistant-greeting"><strong>Halo! 👋</strong><br>Saya Asisten FLS3N Wonotirto. Ada yang bisa saya bantu?</div>
       <div class="assistant-chips">
         <button class="assistant-chip" data-question="jadwal lomba">📅 Jadwal lomba</button>
         <button class="assistant-chip" data-question="cabang lomba">🎨 Cabang lomba</button>
