@@ -63,14 +63,42 @@ export async function onRequestPost({ request, env }) {
  const portalContext=typeof body.portalContext==="string"?body.portalContext.slice(0,18000):"";
  const liveContext=portalContext?"\n\nDATA PORTAL TERPUBLIKASI (snapshot langsung dari Supabase; gunakan untuk pertanyaan jadwal, cabang, pengumuman, dokumen, profil, dan pemenang. Hanya data yang tercantum yang boleh dinyatakan sebagai fakta. Jika daftar pemenang kosong, katakan hasil belum dipublikasikan/tersedia; jangan menebak):\n"+portalContext:"";
  try {
-  const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")+liveContext},...messages],max_tokens:500,temperature:0.8,chat_template_kwargs:{enable_thinking:false}});
-  // Workers AI chat models may return either a response string or chat-completion choices.
-  const reply=typeof result?.response==="string" ? result.response :
-    (typeof result?.choices?.[0]?.message?.content==="string" ? result.choices[0].message.content :
-    (typeof result?.result?.response==="string" ? result.result.response :
-    (typeof result?.result?.choices?.[0]?.message?.content==="string" ? result.result.choices[0].message.content : "")));
-  if(!reply.trim())return json({error:"Empty AI response (shape: "+Object.keys(result||{}).join(",")+")"},502);
-  return json({reply:reply.trim()});
- } catch(error){const detail=String(error?.message||error||"unknown error").slice(0,240);return json({error:"Workers AI error: "+detail},503);}
+  const systemContent=SYSTEM_PROMPT+(context?"\\n\\n"+context:"")+liveContext;
+  const providerErrors=[];
+  if(env.AI){
+   try{
+    const result=await env.AI.run(env.CF_AI_MODEL||"@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:systemContent},...messages],max_tokens:500,temperature:0.8,chat_template_kwargs:{enable_thinking:false}});
+    const reply=extractReply(result);
+    if(reply)return json({reply,provider:"cloudflare"});
+    providerErrors.push("Cloudflare: respons kosong");
+   }catch(error){providerErrors.push("Cloudflare: "+shortError(error));}
+  }else providerErrors.push("Cloudflare: binding AI tidak tersedia");
+  const providers=[
+   {name:"Gemini",key:env.GEMINI_API_KEY,url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:env.GEMINI_MODEL||"gemini-3.5-flash"},
+   {name:"Groq",key:env.GROQ_API_KEY,url:"https://api.groq.com/openai/v1/chat/completions",model:env.GROQ_MODEL||"openai/gpt-oss-120b"},
+   {name:"OpenRouter",key:env.OPENROUTER_API_KEY,url:"https://openrouter.ai/api/v1/chat/completions",model:env.OPENROUTER_MODEL||"openrouter/free"},
+   {name:"SambaNova",key:env.SAMBANOVA_API_KEY,url:"https://api.sambanova.ai/v1/chat/completions",model:env.SAMBANOVA_MODEL||"Meta-Llama-3.3-70B-Instruct"}
+  ];
+  for(const provider of providers){
+   if(!provider.key){providerErrors.push(provider.name+": API key belum dikonfigurasi");continue;}
+   try{
+    const response=await fetch(provider.url,{method:"POST",headers:{"Authorization":"Bearer "+provider.key,"Content-Type":"application/json","HTTP-Referer":"https://fls3n-wonotirto.pages.dev/","X-Title":"Asisten FLS3N Wonotirto"},body:JSON.stringify({model:provider.model,messages:[{role:"system",content:systemContent},...messages],max_tokens:500,temperature:0.7}),signal:AbortSignal.timeout(15000)});
+    if(!response.ok){providerErrors.push(provider.name+" HTTP "+response.status+": "+(await response.text()).slice(0,180));continue;}
+    const data=await response.json();const reply=extractReply(data);
+    if(reply)return json({reply,provider:provider.name.toLowerCase()});
+    providerErrors.push(provider.name+": respons kosong");
+   }catch(error){providerErrors.push(provider.name+": "+shortError(error));}
+  }
+  return json({error:"Semua provider AI gagal atau belum dikonfigurasi. "+providerErrors.join(" | ").slice(0,900)},503);
 }
+}
+
+function extractReply(result){
+ const value=typeof result?.response==="string"?result.response:
+  (typeof result?.choices?.[0]?.message?.content==="string"?result.choices[0].message.content:
+  (typeof result?.result?.response==="string"?result.result.response:
+  (typeof result?.result?.choices?.[0]?.message?.content==="string"?result.result.choices[0].message.content:"")));
+ return String(value||"").trim();
+}
+function shortError(error){return String(error?.message||error||"unknown error").slice(0,180);}
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
