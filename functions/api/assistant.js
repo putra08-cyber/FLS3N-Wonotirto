@@ -44,6 +44,6 @@ export async function onRequestPost({ request, env }) {
   const reply=result?.response;
   if(typeof reply!=="string"||!reply.trim())return json({error:"Empty AI response"},502);
   return json({reply:reply.trim()});
- } catch(error){return json({error:"AI unavailable"},503);}
+ } catch(error){const detail=String(error?.message||error||"unknown error").slice(0,240);return json({error:"Workers AI error: "+detail},503);}
 }
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
