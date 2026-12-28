@@ -324,10 +324,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }catch(error){return '';}
   }
   async function askAI(value){
-    // Admin-local fallback simulation: query parameter affects only this browser tab/session.
-    if(new URLSearchParams(window.location.search).get('fallbackTest')==='1'){
-      throw new Error('HTTP 503 (simulasi admin: semua provider AI dilewati)');
-    }
     // Read recent conversational turns, omitting UI-only speech controls.
     const history=[...messages.querySelectorAll('.assistant-msg')].slice(-10).map(item=>{
       const role=item.classList.contains('user')?'user':'assistant';
