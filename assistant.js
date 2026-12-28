@@ -227,7 +227,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const clock=new THREE.Clock();
     function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12;arms[0].rotation.z=.18+Math.sin(t*1.8)*.12;arms[1].rotation.z=-.22+(root.classList.contains('open')?Math.sin(t*2)*.08:0);
       const blink=(Math.sin(t*2.3)>0.985)?0.025:1;eyes.forEach(e=>e.scale.y=.16*blink);
-      const talking=speaking;mouth.scale.y=talking?(0.7+Math.abs(Math.sin(t*13))*7):1;mouth.material=talking?pink:cyan;
+      const talking=speaking;mouth.scale.y=talking?(0.055+Math.abs(Math.sin(t*13))*0.055):0.025;mouth.material=talking?pink:cyan;
       renderer.render(scene,camera);}
     animate();
     const resize=()=>{const w=container.clientWidth||100,h=container.clientHeight||100;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};new ResizeObserver(resize).observe(container);
