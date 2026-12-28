@@ -40,9 +40,13 @@ export async function onRequestPost({ request, env }) {
  const question=messages[messages.length-1].content;
  const context=retrieveJuknis(question);
  try {
-  const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")},...messages],max_tokens:500,temperature:0.8});
-  const reply=result?.response;
-  if(typeof reply!=="string"||!reply.trim())return json({error:"Empty AI response"},502);
+  const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")},...messages],max_tokens:500,temperature:0.8,chat_template_kwargs:{enable_thinking:false}});
+  // Workers AI chat models may return either a response string or chat-completion choices.
+  const reply=typeof result?.response==="string" ? result.response :
+    (typeof result?.choices?.[0]?.message?.content==="string" ? result.choices[0].message.content :
+    (typeof result?.result?.response==="string" ? result.result.response :
+    (typeof result?.result?.choices?.[0]?.message?.content==="string" ? result.result.choices[0].message.content : "")));
+  if(!reply.trim())return json({error:"Empty AI response (shape: "+Object.keys(result||{}).join(",")+")"},502);
   return json({reply:reply.trim()});
  } catch(error){const detail=String(error?.message||error||"unknown error").slice(0,240);return json({error:"Workers AI error: "+detail},503);}
 }
