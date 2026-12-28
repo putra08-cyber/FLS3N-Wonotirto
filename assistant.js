@@ -173,6 +173,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(has(q,['kamu capek','lagi capek','lelah','bosan'])){
       lastTopic='smalltalk';return friendly(['Aku nggak bisa capek, tapi manusia tentu perlu jeda. Semoga kamu bisa istirahat sebentar ya. 💙','Robot tetap siaga! Kalau kamu lagi lelah, tarik napas dulu—pelan-pelan saja. 😊']);
     }
+    if(has(q,['siapa saja yang juara','siapa juara','daftar juara','daftar pemenang','para pemenang','siapa pemenangnya','hasil lomba','hasil seleksi','juara pantomim','juara kriya','juara mendongeng','juara tari','juara menulis'])){
+      lastTopic='winners';
+      const winners=await getRows('winners','rank,rank_label,student_name,school_name,notes,branches(name)',{order:'rank',ascending:true});
+      if(!winners.length)return 'Hasil pemenang belum tersedia atau belum dipublikasikan di portal. 😊 Silakan cek kembali menu Pemenang setelah panitia mengumumkan hasil resmi.';
+      const branchNames=[...new Set(winners.map(x=>x.branches?.name).filter(Boolean))];
+      const selected=branchNames.find(name=>q.includes(clean(name)));
+      const list=selected?winners.filter(x=>x.branches?.name===selected):winners;
+      return '**Daftar pemenang resmi yang sudah dipublikasikan:**\\n\\n'+list.map(x=>'• **'+(x.branches?.name||'Cabang lomba')+'** — '+(x.rank_label||('Juara '+x.rank))+': '+(x.student_name||'Nama peserta tidak tercantum')+' ('+(x.school_name||'Nama sekolah tidak tercantum')+')'+(x.notes?' — '+x.notes:'')).join('\\n')+'\\n\\nData ini diambil dari menu Pemenang portal.';
+    }
     if(has(q,['wonotirto','kabupaten blitar','blitar dimana','wonotirto trenggalek','wonotirto blitar'])){
       lastTopic='location';return 'Wonotirto yang dimaksud di portal ini adalah **Kecamatan Wonotirto, Kabupaten Blitar, Jawa Timur** ya—bukan Kabupaten Trenggalek. 😊 Aku adalah asisten virtual untuk kegiatan FLS3N SD Kecamatan Wonotirto, Kabupaten Blitar.';
     }
