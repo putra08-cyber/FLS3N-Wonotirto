@@ -267,14 +267,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);
       const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);
       if(side===-1){
-        // Forward greeting/reaching pose: the hand projects toward the visitor (camera, +Z).
-        // Keep the elbow below the palm; the open palm and fingers remain clearly visible.
-        ball(pivot,blue,[-.13,-.14,.20],[.17,.19,.22]); // upper arm from shoulder
-        ball(pivot,white,[-.23,-.24,.38],[.15,.16,.16]); // elbow lower than the hand
-        ball(pivot,white,[-.27,-.08,.53],[.14,.22,.22]); // forearm reaches forward
-        ball(pivot,white,[-.28,.10,.72],[.20,.18,.09]); // palm pushed toward viewer
-        for(let k=0;k<4;k++)ball(pivot,white,[-.28+(k-1.5)*.085,.22,.76],[.045,.105,.065]); // fingers visible, upright
-        ball(pivot,white,[-.14,.12,.74],[.06,.095,.065]); // thumb opened outward
+        // CLEAR forward-reaching greeting: arm extends from shoulder straight toward camera (+Z).
+        // Elbow stays low; palm is broad and front-facing with upright separated fingers.
+        ball(pivot,blue,[0,-.08,.22],[.17,.18,.28]); // upper arm directed forward
+        ball(pivot,white,[0,-.27,.48],[.15,.15,.16]); // elbow, visibly below palm
+        ball(pivot,white,[0,-.17,.70],[.14,.18,.27]); // forearm along depth axis toward visitor
+        ball(pivot,white,[-.02,-.04,.98],[.22,.19,.085]); // open palm face toward camera
+        for(let k=0;k<4;k++)ball(pivot,white,[-.14+k*.08,.105,1.015],[.045,.105,.055]); // four upright fingers
+        ball(pivot,white,[.19,-.015,.99],[.065,.10,.06]); // thumb opened outward
       }else{
         // Opposite arm stays relaxed naturally at the side.
         ball(pivot,blue,[.14,-.05,.02],[.17,.19,.18]);
@@ -295,7 +295,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.22,-1.77,.18],[.26,.025,.31]);
     }
     const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);/* Switch the greeting to the opposite arm (index 0 / side -1): angle lifts it vertically beside the head, with a gentle waving sway. Keep the other arm relaxed at the side. *//* Natural greeting: lift the robot's left-side arm diagonally upward, without twisting it across the shoulder. Keep the other arm relaxed. *//* Natural wave: arm raised diagonally outward (not folded behind the shoulder); keep the elbow/hand orientation gentler and wave with a small motion. *//* Raise the greeting arm high diagonally so the palm faces forward and is visibly readable; other arm rests naturally. */arms[0].rotation.z=(root.classList.contains('open')?Math.sin(t*3.0)*.09:Math.sin(t*1.8)*.035);arms[1].rotation.z=.02+Math.sin(t*1.5)*.025;
+    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);/* Switch the greeting to the opposite arm (index 0 / side -1): angle lifts it vertically beside the head, with a gentle waving sway. Keep the other arm relaxed at the side. *//* Natural greeting: lift the robot's left-side arm diagonally upward, without twisting it across the shoulder. Keep the other arm relaxed. *//* Natural wave: arm raised diagonally outward (not folded behind the shoulder); keep the elbow/hand orientation gentler and wave with a small motion. *//* Raise the greeting arm high diagonally so the palm faces forward and is visibly readable; other arm rests naturally. */arms[0].rotation.z=(root.classList.contains('open')?Math.sin(t*2.0)*.025:0);arms[1].rotation.z=.02+Math.sin(t*1.5)*.025;
       const blink=(Math.sin(t*2.3)>0.985)?0.025:1;eyes.forEach(e=>e.scale.y=.16*blink);
       const talking=speaking;mouth.scale.y=talking?(0.055+Math.abs(Math.sin(t*13))*0.055):0.025;mouth.material=talking?pink:cyan;
       renderer.render(scene,camera);}
