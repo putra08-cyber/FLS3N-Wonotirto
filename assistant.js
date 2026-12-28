@@ -263,7 +263,28 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.88,.55),labelMat);labelMesh.position.set(0,-.48,.72);labelMesh.renderOrder=20;robot.add(labelMesh);
     // Gold shoulder trims and robotic arms with waving pose
     const arms=[];
-    for(const side of [-1,1]){ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);ball(pivot,blue,[side*.14,-.05,.02],[.17,.19,.18]);ball(pivot,white,[side*.28,-.25,.03],[.15,.3,.15]);/* Clearly modeled palm facing the visitor (camera-facing +Z), with fingers fanned at the hand tip. */ball(pivot,white,[side*.3,-.49,.19],[.19,.17,.065]);for(let k=0;k<4;k++)ball(pivot,white,[side*.3+(k-1.5)*.085,-.61,.205],[.045,.105,.055]);ball(pivot,white,[side*.3+side*.14,-.52,.21],[.055,.095,.055]);arms.push(pivot);}
+    for(const side of [-1,1]){
+      ball(robot,gold,[side*.52,-.12,.04],[.19,.2,.19]);
+      const pivot=new THREE.Group();pivot.position.set(side*.55,-.16,0);robot.add(pivot);
+      if(side===-1){
+        // Natural greeting pose: shoulder remains anchored; elbow is visibly LOWER than the raised wrist.
+        // Upper arm angles outward/down, forearm rises toward the head, palm faces the visitor (+Z).
+        ball(pivot,blue,[-.13,-.14,.02],[.17,.19,.18]);
+        ball(pivot,white,[-.23,-.22,.03],[.15,.19,.15]); // elbow joint below the hand
+        ball(pivot,white,[-.27,.04,.04],[.14,.25,.14]); // forearm lifted upward
+        ball(pivot,white,[-.28,.25,.19],[.19,.17,.065]); // forward-facing palm
+        for(let k=0;k<4;k++)ball(pivot,white,[-.28+(k-1.5)*.085,.36,.205],[.045,.105,.055]); // fingers point upward
+        ball(pivot,white,[-.14,.22,.21],[.055,.095,.055]); // thumb
+      }else{
+        // Opposite arm stays relaxed naturally at the side.
+        ball(pivot,blue,[.14,-.05,.02],[.17,.19,.18]);
+        ball(pivot,white,[.28,-.25,.03],[.15,.3,.15]);
+        ball(pivot,white,[.3,-.49,.19],[.19,.17,.065]);
+        for(let k=0;k<4;k++)ball(pivot,white,[.3+(k-1.5)*.085,-.61,.205],[.045,.105,.055]);
+        ball(pivot,white,[.44,-.52,.21],[.055,.095,.055]);
+      }
+      arms.push(pivot);
+    }
     // Full articulated white legs and navy boots with gold accents; no floating pods.
     for(const side of [-1,1]){
       ball(robot,white,[side*.22,-1.18,.02],[.22,.34,.23]);
@@ -274,7 +295,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ball(robot,gold,[side*.22,-1.77,.18],[.26,.025,.31]);
     }
     const clock=new THREE.Clock();
-    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);/* Switch the greeting to the opposite arm (index 0 / side -1): angle lifts it vertically beside the head, with a gentle waving sway. Keep the other arm relaxed at the side. *//* Natural greeting: lift the robot's left-side arm diagonally upward, without twisting it across the shoulder. Keep the other arm relaxed. *//* Natural wave: arm raised diagonally outward (not folded behind the shoulder); keep the elbow/hand orientation gentler and wave with a small motion. *//* Raise the greeting arm high diagonally so the palm faces forward and is visibly readable; other arm rests naturally. */arms[0].rotation.z=-2.08+(root.classList.contains('open')?Math.sin(t*3.0)*.07:Math.sin(t*1.8)*.035);arms[1].rotation.z=.02+Math.sin(t*1.5)*.025;
+    function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();robot.position.y=Math.sin(t*1.5)*.055;robot.rotation.y=Math.sin(t*.7)*.12+(root.classList.contains('open')?Math.sin(t*1.1)*.04:0);/* Switch the greeting to the opposite arm (index 0 / side -1): angle lifts it vertically beside the head, with a gentle waving sway. Keep the other arm relaxed at the side. *//* Natural greeting: lift the robot's left-side arm diagonally upward, without twisting it across the shoulder. Keep the other arm relaxed. *//* Natural wave: arm raised diagonally outward (not folded behind the shoulder); keep the elbow/hand orientation gentler and wave with a small motion. *//* Raise the greeting arm high diagonally so the palm faces forward and is visibly readable; other arm rests naturally. */arms[0].rotation.z=(root.classList.contains('open')?Math.sin(t*3.0)*.09:Math.sin(t*1.8)*.035);arms[1].rotation.z=.02+Math.sin(t*1.5)*.025;
       const blink=(Math.sin(t*2.3)>0.985)?0.025:1;eyes.forEach(e=>e.scale.y=.16*blink);
       const talking=speaking;mouth.scale.y=talking?(0.055+Math.abs(Math.sin(t*13))*0.055):0.025;mouth.material=talking?pink:cyan;
       renderer.render(scene,camera);}
