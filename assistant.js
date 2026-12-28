@@ -181,6 +181,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       if(has(q,['batas pendaftaran','deadline pendaftaran','akhir pendaftaran','kapan ditutup']))return registration+' 😊';
       return registration+'\\n\\n'+tm+'\\n\\nUntuk status pendaftaran sekolah tertentu, silakan gunakan menu pendaftaran resmi agar data tetap terlindungi.';
     }
+    if(has(q,['siapa saja panitia','daftar panitia','nama panitia','siapa panitia','ketua panitia','sekretaris panitia','susunan panitia','panitia fls3n','pengurus panitia'])){
+      lastTopic='committees';
+      const committees=await getRows('committees','full_name,position,section',{});
+      if(!committees.length)return 'Data susunan panitia belum tersedia atau belum dipublikasikan pada portal. 😊';
+      const role=committees.find(x=>q.includes(clean(x.position||''))&&clean(x.position||'').length>2);
+      const list=role?[role]:committees;
+      return '**Susunan panitia FLS3N yang tercantum di portal:**\\n\\n'+list.map(x=>'• **'+(x.position||'Panitia')+'** — '+(x.full_name||'Nama belum tercantum')+(x.section?' ('+x.section+')':'')).join('\\n')+'\\n\\nData ini diambil dari susunan panitia portal yang dipublikasikan.';
+    }
     if(has(q,['siapa saja yang juara','siapa juara','daftar juara','daftar pemenang','para pemenang','siapa pemenangnya','hasil lomba','hasil seleksi','juara pantomim','juara kriya','juara mendongeng','juara tari','juara menulis'])){
       lastTopic='winners';
       const winners=await getRows('winners','rank,rank_label,student_name,school_name,notes,branches(name)',{order:'rank',ascending:true});
