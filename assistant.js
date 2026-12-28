@@ -25,6 +25,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   #fls3n-assistant .assistant-messages{flex:1;overflow:auto;padding:12px 13px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#f8fbff,#f3f7fc)}
   #fls3n-assistant .assistant-msg{max-width:90%;padding:11px 13px;border-radius:16px;font-size:12px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px #17345108}
   #fls3n-assistant .assistant-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e1eaf6;border-bottom-left-radius:5px;color:#24334d}
+  #fls3n-assistant .assistant-loading{display:flex;align-items:center;gap:3px;color:#2563eb;font-weight:600;white-space:normal}
+  #fls3n-assistant .assistant-loading-dots{display:inline-flex;gap:3px;margin-left:2px}
+  #fls3n-assistant .assistant-loading-dots span{width:4px;height:4px;border-radius:50%;background:#2563eb;animation:flsLoadingDot 1.2s ease-in-out infinite;opacity:.35}
+  #fls3n-assistant .assistant-loading-dots span:nth-child(2){animation-delay:.2s}
+  #fls3n-assistant .assistant-loading-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes flsLoadingDot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
   #fls3n-assistant .assistant-msg.user{align-self:flex-end;background:linear-gradient(135deg,#0b4bb5,#173b87);color:white;border-bottom-right-radius:5px}
   #fls3n-assistant .assistant-msg .speak{display:inline-block;margin:5px 0 0;border:0;background:#edf5fc;border-radius:7px;color:#173451;padding:4px 7px;font-size:10px;cursor:pointer}
   #fls3n-assistant .assistant-compose{display:flex;gap:7px;padding:12px;border-top:1px solid #dce7f6;background:#fff}
@@ -343,7 +349,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
   async function send(text){
     const value=String(text||input.value).trim();if(!value)return;
-    addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot';loading.textContent='Sedang menyiapkan jawaban…';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
+    addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot assistant-loading';loading.setAttribute('role','status');loading.setAttribute('aria-label','Sedang menyiapkan jawaban');loading.innerHTML='Sedang menyiapkan jawaban<span class="assistant-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
     let result;let aiMode=true;let aiFailure='';
     try{const aiResult=await askAI(value);result=aiResult.reply;}
     catch(error){aiMode=false;aiFailure=String(error&&error.message||'AI tidak tersedia');result=await answer(value);}
