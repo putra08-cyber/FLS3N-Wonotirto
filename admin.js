@@ -595,13 +595,12 @@ const paperSizeSelect=form.elements['paper_size'];
   signatures:[certPanelIndex('PENANDATANGAN'),certPanelIndex('PENANDATANGAN MULTI-POSISI')].filter(i=>i>=0)
  };
  const certTabButtons=[...$('certificate-designer-tabs').querySelectorAll('[data-cert-tab]')];
- // Place rows 8–10 in the exact same inner grid as row 7, avoiding
- // accidental placement outside the left REDAKSI column.
+ // Normalize order and parent for rows 7–10 in the redaction settings grid.
  const redactionRowsContainer=form.querySelector('[data-certificate-row="7"]')?.parentElement;
  if(redactionRowsContainer){
-  [8,9,10].forEach(rowNumber=>{
+  [7,8,9,10].forEach(rowNumber=>{
    const rowFrame=form.querySelector('[data-certificate-row="'+rowNumber+'"]');
-   if(rowFrame&&rowFrame.parentElement!==redactionRowsContainer)redactionRowsContainer.appendChild(rowFrame);
+   if(rowFrame)redactionRowsContainer.appendChild(rowFrame);
   });
  }
  const certPreview=$('certificate-preview');
