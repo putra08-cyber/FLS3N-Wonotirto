@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
     if(reply)return json({reply,provider:"cloudflare"});
     providerErrors.push("Cloudflare: respons kosong");
    }catch(error){providerErrors.push("Cloudflare: "+shortError(error));}
-  }else providerErrors.push("Cloudflare: binding AI tidak tersedia");
+  }else if(!env.AI)providerErrors.push("Cloudflare: binding AI tidak tersedia");
   // Paid-credit providers are intentionally excluded; use free-tier keys only.
   const providers=[
    {name:"Gemini",key:env.GEMINI_API_KEY,url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",model:env.GEMINI_MODEL||"gemini-3.5-flash-lite"},
