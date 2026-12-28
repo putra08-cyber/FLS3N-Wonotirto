@@ -325,12 +325,25 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     }
     const data=await response.json();
     if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Respons AI kosong');
-    return data.reply.trim();
+    const provider=String(data.provider||'unknown').toLowerCase();
+    const providerLabels={cloudflare:'AI 1 · Cloudflare Workers AI',gemini:'AI 2 · Google Gemini',groq:'AI 3 · Groq'};
+    return {reply:data.reply.trim(),providerLabel:providerLabels[provider]||('AI · '+provider)};
+  }
+  function addProviderLabel(label){
+    const tag=document.createElement('div');
+    tag.className='assistant-provider-label';
+    tag.textContent='● Dijawab oleh '+label;
+    tag.style.cssText='align-self:flex-start;margin:-5px 0 0 8px;padding:4px 8px;border-radius:8px;background:#eaf1fb;color:#526783;font-size:9px;font-weight:700;letter-spacing:.1px;';
+    messages.appendChild(tag);messages.scrollTop=messages.scrollHeight;
   }
   async function send(text){
     const value=String(text||input.value).trim();if(!value)return;
     addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot';loading.textContent='Robot sedang mencari informasi…';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
-    let result;let aiMode=true;let aiFailure='';try{result=await askAI(value);}catch(error){aiMode=false;aiFailure=String(error&&error.message||'AI tidak tersedia');result=await answer(value);}loading.remove();addMessage(result,'bot',true);if(!aiMode)addMessage('ℹ️ Mode cadangan (rule-based) aktif. Diagnostik: '+aiFailure,'bot',false);
+    let result;let providerLabel='Sistem fallback · Rule-based';let aiMode=true;let aiFailure='';
+    try{const aiResult=await askAI(value);result=aiResult.reply;providerLabel=aiResult.providerLabel;}
+    catch(error){aiMode=false;aiFailure=String(error&&error.message||'AI tidak tersedia');result=await answer(value);}
+    loading.remove();addMessage(result,'bot',true);addProviderLabel(providerLabel);
+    if(!aiMode)addMessage('ℹ️ Mode cadangan (rule-based) aktif. Diagnostik: '+aiFailure,'bot',false);
   }
   launch.addEventListener('click',()=>{root.classList.toggle('open');if(root.classList.contains('open')&&!messages.children.length)addMessage('Saya siap membantu mencari informasi resmi FLS3N. 🤖','bot',true);});
   root.querySelector('.assistant-close').onclick=()=>root.classList.remove('open');
