@@ -645,9 +645,10 @@ const paperSizeSelect=form.elements['paper_size'];
   const published=(rows||[]).filter(w=>w.status==='published');
   const source=published.length?published:(rows||[]);
   const branchIds=[...new Set(source.map(w=>w.branch_id).filter(Boolean))],schoolIds=[...new Set(source.map(w=>w.school_id).filter(Boolean))];
-  const [{data:branches},{data:schools}]=await Promise.all([branchIds.length?sb.from('branches').select('id,name').in('id',branchIds):Promise.resolve({data:[]}),schoolIds.length?sb.from('schools').select('id,school_name').in('id',schoolIds):Promise.resolve({data:[]})]);
+  const [{data:branches},{data:schools},{data:scheduleRows}]=await Promise.all([branchIds.length?sb.from('branches').select('id,name').in('id',branchIds):Promise.resolve({data:[]}),schoolIds.length?sb.from('schools').select('id,school_name').in('id',schoolIds):Promise.resolve({data:[]}),sb.from('schedules').select('branch_id,schedule_date,status').eq('event_year_id',yearRec.id).eq('status','published').order('schedule_date',{ascending:true})]);
   const bm=Object.fromEntries((branches||[]).map(x=>[x.id,x.name])),sm=Object.fromEntries((schools||[]).map(x=>[x.id,x.school_name]));
-  certificatePreviewWinners=source.map(w=>({...w,branch_display:bm[w.branch_id]||'Cabang Lomba',school_display:w.school_name||sm[w.school_id]||'Nama Sekolah'}));
+  const scheduleDateByBranch={};(scheduleRows||[]).forEach(item=>{if(item.branch_id&&item.schedule_date&&!scheduleDateByBranch[item.branch_id])scheduleDateByBranch[item.branch_id]=item.schedule_date});
+  certificatePreviewWinners=source.map(w=>({...w,branch_display:bm[w.branch_id]||'Cabang Lomba',school_display:w.school_name||sm[w.school_id]||'Nama Sekolah',event_date:scheduleDateByBranch[w.branch_id]||''}));
   previewWinnerSelect.innerHTML='<option value="">Contoh data</option>'+certificatePreviewWinners.map(w=>'<option value="'+esc(w.id)+'">'+esc(w.student_name+' • '+w.branch_display+' • '+(w.rank_label||('Juara '+w.rank)))+'</option>').join('');
   if(certificatePreviewWinners.length){previewWinnerSelect.value=certificatePreviewWinners[0].id;certificatePreviewWinnerId=certificatePreviewWinners[0].id}
  }
@@ -660,12 +661,13 @@ const paperSizeSelect=form.elements['paper_size'];
    nama_peserta:String(chosen?.student_name||'Nama Peserta Contoh').replace(/\s*\(Kelas\s+[^)]+\)/gi,'').trim(),
    nama_sekolah:chosen?.school_display||'UPT SD Negeri Wonotirto 01',
    cabang_lomba:chosen?.branch_display||'Mendongeng',
+   tanggal_kegiatan:chosen?.event_date?new Date(String(chosen.event_date).slice(0,10)+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'Tanggal menyusul',
    peringkat:chosen?.rank_label||(chosen?('Juara '+chosen.rank):'Juara I'),
    nama_kegiatan:yearRec.event_name||'FLS3N SD Kecamatan Wonotirto',
    tahun:String(yearRec.year),tema:yearRec.theme||'Kreasi Seni, Inspirasi Negeri',
    nomor_sertifikat:form.elements.number_format.value.replace('{urut}','001').replace('{tahun}',String(yearRec.year)).replace('{bulan}','I')
   };
-  const resolveCertificateInline=value=>String(value||'').replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
+  const resolveCertificateInline=value=>String(value||'').replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|tanggal_kegiatan|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
   const sample=form.elements.redaction.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
   const titleText=form.elements.certificate_title.value.replace(/\{\{(nama_peserta|nama_sekolah|cabang_lomba|peringkat|nama_kegiatan|tahun|tema|nomor_sertifikat)\}\}/g,(_,key)=>values[key]??'');
   const redactionEditor=document.getElementById('certificate-redaction-editor');
@@ -782,7 +784,7 @@ const paperSizeSelect=form.elements['paper_size'];
  // Add the same insert-data affordance to editable preset text fields, keeping their row-specific token sets.
  const certificateInsertFields=[
   // Universal certificate data choices are shared across all editable text rows.
-  {name:'number_format',tokens:[['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tema','Tema Kegiatan','{{tema}}'],['tahun','Tahun Kegiatan','{{tahun}}'],['nomor_sertifikat','Nomor Sertifikat','{{nomor_sertifikat}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['peringkat','Peringkat','{{peringkat}}']]},
+  {name:'number_format',tokens:[['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tema','Tema Kegiatan','{{tema}}'],['tahun','Tahun Kegiatan','{{tahun}}'],['nomor_sertifikat','Nomor Sertifikat','{{nomor_sertifikat}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['tanggal_kegiatan','Tanggal Kegiatan','{{tanggal_kegiatan}}'],['peringkat','Peringkat','{{peringkat}}']]},
   {name:'recipient_intro',tokens:[['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tema','Tema Kegiatan','{{tema}}'],['tahun','Tahun Kegiatan','{{tahun}}'],['nomor_sertifikat','Nomor Sertifikat','{{nomor_sertifikat}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['peringkat','Peringkat','{{peringkat}}']]},
   {name:'recipient_text',tokens:[['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tema','Tema Kegiatan','{{tema}}'],['tahun','Tahun Kegiatan','{{tahun}}'],['nomor_sertifikat','Nomor Sertifikat','{{nomor_sertifikat}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['peringkat','Peringkat','{{peringkat}}']]},
   {name:'status_text',tokens:[['nama_kegiatan','Nama Kegiatan','{{nama_kegiatan}}'],['tema','Tema Kegiatan','{{tema}}'],['tahun','Tahun Kegiatan','{{tahun}}'],['nomor_sertifikat','Nomor Sertifikat','{{nomor_sertifikat}}'],['nama_peserta','Nama Peserta','{{nama_peserta}}'],['nama_sekolah','Nama Sekolah','{{nama_sekolah}}'],['cabang_lomba','Cabang Lomba','{{cabang_lomba}}'],['peringkat','Peringkat','{{peringkat}}']]},
@@ -944,13 +946,14 @@ async function certificateFrameDataUri(frameUrl,colors={}){
 /* Generate a print-ready individual winner certificate; browser print dialog lets admin save PDF. */
 async function downloadWinnerCertificate(winner){
  const yearId=winner.event_year_id||currentYear;
- const [{data:yearRec},{data:settings},{data:branch},{data:school},{data:participant},{data:committeeRows}]=await Promise.all([
+ const [{data:yearRec},{data:settings},{data:branch},{data:school},{data:participant},{data:committeeRows},{data:scheduleRow}]=await Promise.all([
   sb.from('event_years').select('year,event_name,theme').eq('id',yearId).maybeSingle(),
   sb.from('site_settings').select('setting_value').eq('event_year_id',yearId).eq('setting_key','certificate_settings').limit(1),
   sb.from('branches').select('name').eq('id',winner.branch_id).maybeSingle(),
   sb.from('schools').select('school_name').eq('id',winner.school_id).maybeSingle(),
   winner.participant_id?sb.from('participants').select('full_name').eq('id',winner.participant_id).maybeSingle():Promise.resolve({data:null}),
-  sb.from('committees').select('id,full_name,position,section').eq('event_year_id',yearId)
+  sb.from('committees').select('id,full_name,position,section').eq('event_year_id',yearId),
+  sb.from('schedules').select('schedule_date').eq('event_year_id',yearId).eq('branch_id',winner.branch_id).eq('status','published').order('schedule_date',{ascending:true}).limit(1).maybeSingle()
  ]);
  const cfg=settings?.[0]?.setting_value||{};
  const person=cfg.signatory_name?{full_name:cfg.signatory_name,position:cfg.signatory_position,section:cfg.signatory_section}:null;
