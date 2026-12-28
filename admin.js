@@ -694,7 +694,7 @@ const paperSizeSelect=form.elements['paper_size'];
    const size=Math.max(1,Math.min(prefix==='title'?100:72,Number(readValue(prefix+'_size'))||defaultSize));
    const color=readValue(prefix+'_color')||'#14283f';
    const position=readValue(prefix+'_position')||'center';
-   return 'font-family:'+font+',serif;font-size:'+size+'pt;font-weight:'+(readChecked(prefix+'_bold')?'700':'400')+';font-style:'+(readChecked(prefix+'_italic')?'italic':'normal')+';text-decoration:'+(readChecked(prefix+'_underline')?'underline':'none')+';text-align:'+position+';color:'+color+';margin:10px 0;line-height:'+(Number(readValue(prefix+'_line_height'))||1.25)+';overflow-wrap:anywhere';
+   return 'font-family:'+font+',serif;font-size:'+size+'pt;font-weight:'+(readChecked(prefix+'_bold')?'700':'400')+';font-style:'+(readChecked(prefix+'_italic')?'italic':'normal')+';text-decoration:'+(readChecked(prefix+'_underline')?'underline':'none')+';text-align:'+position+';color:'+color+';margin:0;line-height:'+(Number(readValue(prefix+'_line_height'))||1.25)+';overflow-wrap:anywhere';
   };
   const kopHtml=Array.from({length:5},(_,i)=>{
    const txt=form.elements['kop_text_'+i].value.trim();if(!txt)return '';
