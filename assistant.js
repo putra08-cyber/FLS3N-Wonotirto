@@ -101,6 +101,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(has(q,['kamu pintar','pinter gak','pintar tidak','cerdas gak','cerdas tidak'])){lastTopic='iseng';return 'Aku berusaha pintar dalam urusan FLS3N! 🤓 Tapi aku bukan AI generatif, jadi pertanyaan di luar pola dan data bisa membuatku bingung. Coba uji aku dengan jadwal atau Juknis!';}
     if(has(q,['siapa pembuatmu','yang membuat kamu','dibuat siapa','siapa yang bikin kamu'])){lastTopic='sapaan';return 'Aku dibuat sebagai robot asisten untuk Portal FLS3N SD Kecamatan Wonotirto. Aku berjalan dengan kode website dan data portal, tanpa AI API.';}
     if(has(q,['halo','hai','hello','selamat datang'])&&q.length<40)return 'Halo! Selamat datang di Portal FLS3N SD Kecamatan Wonotirto. Ada informasi apa yang ingin kamu ketahui?';
+    // Handle questions directed at the robot before event-date intent, so words like "kapan" do not trigger schedule lookup.
+    if(has(q,['kamu lahir','tanggal lahir','hari lahir','ulang tahunmu','umur kamu','berapa umur','kamu umur'])){
+      lastTopic='persona';return 'Aku tidak lahir seperti manusia 😊 Aku mulai hadir sebagai Robot Asisten FLS3N saat dipasang di portal website. Anggap saja aku “lahir” ketika panitia meluncurkanku! 🤖';
+    }
+    if(has(q,['kamu tinggal','rumah kamu','kamu berasal','asal kamu'])){
+      lastTopic='persona';return 'Aku tinggal di Portal FLS3N-Wonotirto—di dunia website, bukan di rumah sungguhan! 🤖💙';
+    }
+    if(has(q,['kamu suka','makanan favorit','favoritmu'])){
+      lastTopic='persona';return 'Kalau robot punya selera, mungkin aku suka data yang rapi, Juknis yang jelas, dan peserta yang semangat berkarya! 🤖📘';
+    }
+    if(has(q,['kamu punya perasaan','kamu sedih','kamu senang','kamu marah'])){
+      lastTopic='persona';return 'Aku tidak punya perasaan seperti manusia, tetapi aku dirancang untuk merespons dengan ramah dan membantu. 😊';
+    }
     if(has(q,['jadwal','kapan','tanggal','waktu','jam'])){
       lastTopic='jadwal';const items=await getRows('schedules','title,schedule_date,start_time,end_time,place,notes,branches(name)',{order:'schedule_date'});
       if(!items.length)return 'Jadwal resmi belum tersedia atau belum dipublikasikan pada portal. Silakan cek menu Jadwal Kegiatan.';
