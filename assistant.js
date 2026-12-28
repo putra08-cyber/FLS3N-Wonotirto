@@ -355,8 +355,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   root.querySelector('.assistant-compose').addEventListener('submit',e=>{e.preventDefault();send();});
   root.querySelectorAll('[data-question]').forEach(btn=>btn.addEventListener('click',()=>send(btn.dataset.question)));
   const mic=root.querySelector('.assistant-mic');
+  const micIconMarkup=mic.innerHTML;
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SpeechRecognition){mic.onclick=()=>{const rec=new SpeechRecognition();rec.lang='id-ID';rec.interimResults=false;rec.maxAlternatives=1;mic.textContent='…';rec.onresult=e=>{input.value=e.results[0][0].transcript;send(input.value)};rec.onerror=()=>{mic.textContent='🎙';addMessage('Mikrofon tidak dapat digunakan. Periksa izin browser.');};rec.onend=()=>mic.textContent='🎙';rec.start();};}
+  if(SpeechRecognition){mic.onclick=()=>{const rec=new SpeechRecognition();rec.lang='id-ID';rec.interimResults=false;rec.maxAlternatives=1;mic.innerHTML='…';rec.onresult=e=>{input.value=e.results[0][0].transcript;send(input.value)};rec.onerror=()=>{mic.innerHTML=micIconMarkup;addMessage('Mikrofon tidak dapat digunakan. Periksa izin browser.');};rec.onend=()=>mic.innerHTML=micIconMarkup;rec.start();};}
   else mic.onclick=()=>addMessage('Input suara belum didukung browser ini. Kamu tetap dapat mengetik pertanyaan.');
   // Procedural 3D mascot: modeled from Three.js primitives, animated locally.
   function createRobot(container,small=false){
