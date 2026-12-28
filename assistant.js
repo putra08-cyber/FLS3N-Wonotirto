@@ -54,7 +54,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       </div>
       <div class="assistant-messages" aria-live="polite"></div>
       <form class="assistant-compose"><input class="assistant-input" aria-label="Tulis pertanyaan" placeholder="Tulis pertanyaan tentang FLS3N…" autocomplete="off"><button class="assistant-mic" type="button" aria-label="Gunakan mikrofon">🎙</button><button class="assistant-send" aria-label="Kirim">➤</button></form>
-      <div class="assistant-note">Jawaban otomatis berbasis informasi portal · Tanpa AI API</div>
+
     </section>`;
   document.body.appendChild(root);
 
