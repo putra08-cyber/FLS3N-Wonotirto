@@ -221,10 +221,24 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     if(lastTopic==='technicalMeeting'&&has(q,['dimana','lokasi','tempat']))return 'Untuk lokasi Technical Meeting, aku belum punya informasi yang terkonfirmasi di data yang tersedia. Coba pantau Pengumuman resmi portal ya.';
     return friendly(['Hmm, aku belum menemukan info yang cocok untuk pertanyaan itu. 😅 Coba tanyakan tentang pendaftaran, batas daftar, Technical Meeting, jadwal, cabang lomba, syarat peserta, Juknis, lokasi, atau pengumuman.','Aku ingin jawab dengan tepat, tapi informasi itu belum ketemu di data yang tersedia. Bisa coba tanya dengan cara lain atau cek menu terkait di portal? 😊']);
   }
+  async function askAI(value){
+    // Read recent conversational turns, omitting UI-only speech controls.
+    const history=[...messages.querySelectorAll('.assistant-msg')].slice(-10).map(item=>{
+      const role=item.classList.contains('user')?'user':'assistant';
+      const clone=item.cloneNode(true);clone.querySelectorAll('button').forEach(b=>b.remove());
+      return {role,content:(clone.textContent||'').trim()};
+    }).filter(m=>m.content);
+    history.push({role:'user',content:value});
+    const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});
+    if(!response.ok)throw new Error('AI fallback');
+    const data=await response.json();
+    if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('AI empty reply');
+    return data.reply.trim();
+  }
   async function send(text){
     const value=String(text||input.value).trim();if(!value)return;
     addMessage(value,'user');input.value='';const loading=document.createElement('div');loading.className='assistant-msg bot';loading.textContent='Robot sedang mencari informasi…';messages.appendChild(loading);messages.scrollTop=messages.scrollHeight;
-    const result=await answer(value);loading.remove();addMessage(result,'bot',true);
+    let result;try{result=await askAI(value);}catch(error){result=await answer(value);}loading.remove();addMessage(result,'bot',true);
   }
   launch.addEventListener('click',()=>{root.classList.toggle('open');if(root.classList.contains('open')&&!messages.children.length)addMessage('Saya siap membantu mencari informasi resmi FLS3N. 🤖','bot',true);});
   root.querySelector('.assistant-close').onclick=()=>root.classList.remove('open');
