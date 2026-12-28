@@ -274,9 +274,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
         ball(pivot,white,[-.48,.23,.52],[.14,.23,.16]); // forearm rises diagonally
         ball(pivot,white,[-.50,.46,.62],[.19,.20,.075]); // palm broad and facing camera
         // Four distinct upright fingers, clearly visible above the palm.
-        for(let k=0;k<4;k++)ball(pivot,white,[-.63+k*.085,.62,.635],[.043,.105,.065]);
-        // Thumb opens sideways from the palm, not folded behind.
-        ball(pivot,white,[-.72,.48,.63],[.065,.105,.065]);
+        for(let k=0;k<4;k++)ball(pivot,white,[-.58+k*.085,.62,.635],[.043,.105,.065]);
+        // Flip the thumb to the opposite edge so the palm orientation reads toward the visitor.
+        ball(pivot,white,[-.29,.48,.63],[.065,.105,.065]);
       }else{
         // Opposite arm stays relaxed naturally at the side.
         ball(pivot,blue,[.14,-.05,.02],[.17,.19,.18]);
