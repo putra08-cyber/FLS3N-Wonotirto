@@ -143,6 +143,40 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   async function answer(raw){
     const q=normalizeQuestion(raw);if(!q)return 'Tulis saja pertanyaanmu, ya. Aku siap bantu! 😊';
     const exact=(phrases)=>phrases.includes(q);
+    // Casual conversation: welcome playful, everyday questions beyond official event FAQs.
+    if(has(q,['sudah makan','udah makan','kamu makan','makan belum','lagi makan','makan apa'])){
+      lastTopic='smalltalk';return friendly(['Aku kan robot, jadi nggak makan 😄 Tapi kalau kamu sudah makan, semoga kenyang dan makin semangat!','Belum, nih—robot nggak punya perut. 🤖 Kamu sendiri sudah makan?','Aku cukup “mengisi daya” saja. Hehe. Kamu jangan sampai lupa makan, ya! 💙']);
+    }
+    if(has(q,['sudah tidur','udah tidur','tidur belum','kamu tidur','ngantuk'])){
+      lastTopic='smalltalk';return friendly(['Robot nggak tidur, selalu siaga di portal. 😄 Kalau kamu ngantuk, jangan lupa istirahat ya.','Aku tidak perlu tidur seperti manusia. Kamu sendiri sudah cukup istirahat? 🌙']);
+    }
+    if(has(q,['lagi apa','sedang apa','ngapain','kamu ngapain'])){
+      lastTopic='smalltalk';return friendly(['Lagi menemani pengunjung portal dan siap menjawab pertanyaanmu. 🤖','Aku lagi standby di sini. Mau ngobrol santai atau cari info FLS3N? 😊']);
+    }
+    if(has(q,['kamu capek','lagi capek','lelah','bosan'])){
+      lastTopic='smalltalk';return friendly(['Aku nggak bisa capek, tapi manusia tentu perlu jeda. Semoga kamu bisa istirahat sebentar ya. 💙','Robot tetap siaga! Kalau kamu lagi lelah, tarik napas dulu—pelan-pelan saja. 😊']);
+    }
+    if(has(q,['kamu tinggal dimana','rumah kamu','alamat kamu','kamu dari mana'])){
+      lastTopic='smalltalk';return 'Aku tinggal secara virtual di portal FLS3N Wonotirto. Jadi, selama portal bisa diakses, kita bisa ngobrol di sini. 🤖';
+    }
+    if(has(q,['kamu manusia','kamu robot','kamu ai','kamu nyata'])){
+      lastTopic='persona';return 'Aku robot asisten virtual, bukan manusia. 🤖 Aku dibuat untuk membantu pengunjung portal FLS3N Wonotirto dengan informasi dan obrolan ringan.';
+    }
+    if(has(q,['aku sayang kamu','aku cinta kamu','love you','kamu sayang aku'])){
+      lastTopic='smalltalk';return friendly(['Awww, makasih! 💙 Aku membalasnya dengan bantuan dan jawaban ramah, ya.','Kamu baik banget! Aku siap jadi teman ngobrol virtualmu. 😊']);
+    }
+    if(has(q,['selamat tinggal','dadah','sampai jumpa','bye','pamit'])){
+      lastTopic='goodbye';return friendly(['Dadah! 👋 Terima kasih sudah mampir. Semoga harimu menyenangkan!','Sampai jumpa lagi di portal FLS3N Wonotirto. Tetap semangat! 💙']);
+    }
+    if(has(q,['maaf','sorry','minta maaf'])){
+      lastTopic='smalltalk';return friendly(['Nggak apa-apa kok. 😊 Ada yang bisa kubantu?','Santai saja, tidak masalah! 💙']);
+    }
+    if(has(q,['semangat','doakan','wish me luck','aku takut','aku gugup'])){
+      lastTopic='smalltalk';return friendly(['Semangat! 💪 Persiapan yang baik dan percaya diri, ya. Semoga lancar!','Kamu pasti bisa berusaha sebaik mungkin. Aku dukung dari sini! ✨']);
+    }
+    if(has(q,['hari ini hari apa','sekarang hari apa','tanggal berapa'])){
+      lastTopic='smalltalk';return 'Aku belum membaca jam atau kalender langsung dari perangkatmu. Kamu bisa melihat tanggal di perangkat, ya. 😊';
+    }
     if(exact(['kamu siapa','siapa kamu','siapa namamu','namamu siapa','ini siapa'])){
       lastTopic='persona';return 'Aku Robot Asisten FLS3N Wonotirto! 🤖 Aku bisa bantu cari info lomba, jadwal, pendaftaran, Juknis, pengumuman, dan fitur portal. Mau tanya apa?';
     }
