@@ -707,9 +707,11 @@ const paperSizeSelect=form.elements['paper_size'];
   const logosHtml=[0,1,2,3].map(i=>form.elements['logo_'+i].value.trim()).filter(Boolean).map(url=>'<img src="'+esc(url)+'" style="max-width:70px;max-height:60px;object-fit:contain;margin:0 5px">').join('');
   const lineStyle=form.elements.kop_line_style.value;
   const kopLine=form.elements.kop_line_enabled.checked?'<div style="width:100%;border-top:'+Math.max(.5,Math.min(12,Number(form.elements.kop_line_width.value)||1))+'px '+lineStyle+' #14283f;margin:5px 0 10px"></div>':'';
+  const readSignatoryControl=name=>form.querySelector('[name="'+name+'"]')||document.querySelector('[name="'+name+'"]');
   const signatures=['left','center','right'].map((slot,i)=>{
-   const person=committees.find(x=>String(x.id)===String(form.elements['signatory_'+slot].value));
-   const label=form.elements['signatory_label_'+slot].value.trim()||['Ketua KKKS','Mengetahui','Ketua Panitia'][i];
+   const nameControl=readSignatoryControl('signatory_'+slot),labelControl=readSignatoryControl('signatory_label_'+slot);
+   const person=committees.find(x=>String(x.id)===String(nameControl?.value||''));
+   const label=String(labelControl?.value||'').trim()||['Ketua KKKS','Mengetahui','Ketua Panitia'][i];
    return '<div style="flex:1;min-width:0;font:12px Arial,sans-serif;text-align:center">'+esc(label)+'<br><br><br><strong>'+esc(person?.full_name||'________________')+'</strong></div>';
   }).join('');
   certPreview.innerHTML='<div class="certificate-preview-content" style="position:relative;z-index:1;width:100%;height:100%;">' + '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px">'+logosHtml+'</div>'+kopHtml+kopLine+(form.elements.kop_line_enabled.checked?'<div style="height:'+Math.max(0,Number(form.elements.kop_title_spacing.value)||0)+'pt;margin-bottom:'+Math.min(0,Number(form.elements.kop_title_spacing.value)||0)+'pt"></div>':'<div style="height:18pt"></div>')+
@@ -738,6 +740,10 @@ const paperSizeSelect=form.elements['paper_size'];
  document.addEventListener('click',event=>{if(titleDataMenu&&!titleDataMenu.contains(event.target)&&event.target!==titleInsertBtn)titleDataMenu.style.display='none'});
  form.addEventListener('input',renderCertificateDesignerPreview);
  form.addEventListener('change',renderCertificateDesignerPreview);
+ // Keep the certificate canvas live even if signatory controls are rendered outside the form subtree.
+ const refreshSignatoryPreview=event=>{const field=event.target;if(field&&/^signatory_(label_)?(left|center|right)$/.test(field.name||''))renderCertificateDesignerPreview()};
+ document.addEventListener('input',refreshSignatoryPreview,true);
+ document.addEventListener('change',refreshSignatoryPreview,true);
  const titleAlignGroup=document.getElementById('certificate-title-align-group');titleAlignGroup?.addEventListener('click',event=>{const btn=event.target.closest('[data-cert-align]');if(!btn)return;const value=btn.dataset.certAlign;form.elements.title_position.value=value;titleAlignGroup.querySelectorAll('[data-cert-align]').forEach(item=>{const active=item.dataset.certAlign===value;item.setAttribute('aria-pressed',String(active));item.style.background=active?'#c7a15b':'transparent';item.style.color=active?'#14283f':'#64748b'});renderCertificateDesignerPreview();});
  const titleLineSpacingWrap=document.getElementById('certificate-title-line-spacing');const titleLineSpacingBtn=document.getElementById('certificate-title-line-spacing-btn');const titleLineSpacingMenu=document.getElementById('certificate-title-line-spacing-menu');const titleLineSpacingSelect=form.elements.title_line_height;const titleLineSpacingPlaceholder=document.createComment('certificate-line-spacing-menu-home');let titleLineSpacingHome=titleLineSpacingMenu?.parentNode;
  const restoreTitleLineSpacingMenu=()=>{if(titleLineSpacingPlaceholder.parentNode){titleLineSpacingPlaceholder.parentNode.insertBefore(titleLineSpacingMenu,titleLineSpacingPlaceholder);titleLineSpacingPlaceholder.remove();}titleLineSpacingMenu.style.position='absolute';titleLineSpacingMenu.style.top='calc(100% + 5px)';titleLineSpacingMenu.style.left='0';titleLineSpacingMenu.style.right='auto';titleLineSpacingMenu.style.bottom='auto';titleLineSpacingMenu.style.zIndex='9999';titleLineSpacingMenu.style.visibility='visible';};
