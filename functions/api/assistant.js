@@ -20,7 +20,7 @@ const JUKNIS = [
 
 function retrieveJuknis(question) {
  const q=normalize(question);
- const words=q.split(/\\s+/).filter(w=>w.length>2&&!["yang","dan","atau","apa","bagaimana","dengan","untuk","dari","pada","saja","tolong","jelaskan","sebutkan","berapa","apakah"].includes(w));
+ const words=q.split(/\s+/).filter(w=>w.length>2&&!["yang","dan","atau","apa","bagaimana","dengan","untuk","dari","pada","saja","tolong","jelaskan","sebutkan","berapa","apakah"].includes(w));
  const ranked=FULL_JUKNIS.map(item=>{
    const textNorm=normalize(item.text);
    let score=0;
@@ -34,13 +34,13 @@ function retrieveJuknis(question) {
    if(/jadwal|tanggal|tempat|lokasi/.test(q)&&/jadwal|tanggal|tempat|lokasi/.test(textNorm))score+=4;
    return {...item,score};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
- const fullContext=ranked.length?"KUTIPAN DARI JUKNIS LENGKAP (PDF resmi 25 halaman; halaman sumber ditandai). Utamakan teks ini, jangan menambah ketentuan di luar sumber:\\n"+ranked.map(x=>"Halaman PDF "+x.page+":\\n"+x.text).join("\\n\\n"):"";
+ const fullContext=ranked.length?"KUTIPAN DARI JUKNIS LENGKAP (PDF resmi 25 halaman; halaman sumber ditandai). Utamakan teks ini, jangan menambah ketentuan di luar sumber:\n"+ranked.map(x=>"Halaman PDF "+x.page+":\n"+x.text).join("\n\n"):"";
  const curated=retrieveCuratedJuknis(question);
- return [curated,fullContext].filter(Boolean).join("\\n\\n");
+ return [curated,fullContext].filter(Boolean).join("\n\n");
 }
 function retrieveCuratedJuknis(question){
  const q=normalize(question);
- const words=q.split(/\\s+/).filter(w=>w.length>2);
+ const words=q.split(/\s+/).filter(w=>w.length>2);
  const scored=JUKNIS.map(item=>{
    const keys=item.keys.map(normalize);
    let score=0;
@@ -48,7 +48,7 @@ function retrieveCuratedJuknis(question){
    for(const word of words){if(keys.some(key=>key.includes(word)||word.includes(key)))score+=0.35;}
    return {...item,score};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
- return scored.length ? "KUTIPAN MATERI JUKNIS TERPILIH:\\n"+scored.map(x=>x.text).join("\\n\\n") : "";
+ return scored.length ? "KUTIPAN MATERI JUKNIS TERPILIH:\n"+scored.map(x=>x.text).join("\n\n") : "";
 }
 function normalize(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
 
