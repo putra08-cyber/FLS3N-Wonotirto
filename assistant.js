@@ -207,7 +207,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const udengFold=box(head,dark,[-.22,1.34,.02],[.48,.22,.15]);udengFold.rotation.z=.38;
     const udengFoldGold=box(head,gold,[-.22,1.35,.11],[.38,.035,.055]);udengFoldGold.rotation.z=.38;
     // upright folded batik-inspired crest
-    const crestShape=new THREE.Shape();crestShape.moveTo(-.12,0);crestShape.quadraticCurveTo(-.38,.32,-.08,.62);crestShape.quadraticCurveTo(.12,.36,.12,.06);crestShape.close();
+    const crestShape=new THREE.Shape();crestShape.moveTo(-.12,0);crestShape.quadraticCurveTo(-.38,.32,-.08,.62);crestShape.quadraticCurveTo(.12,.36,.12,.06);crestShape.closePath();
     const crest=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),gold);crest.position.set(-.02,1.27,.19);crest.rotation.z=-.2;head.add(crest);
     const crestBlue=new THREE.Mesh(new THREE.ShapeGeometry(crestShape),blue);crestBlue.scale.set(.58,.72,1);crestBlue.position.set(.02,1.3,.205);crestBlue.rotation.z=-.2;head.add(crestBlue);
     // Chest label texture: visible FLS3N Wonotirto lettering on front of vest
