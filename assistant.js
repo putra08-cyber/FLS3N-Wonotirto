@@ -88,6 +88,18 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
   async function answer(raw){
     const q=clean(raw);if(!q)return 'Silakan tulis pertanyaanmu tentang FLS3N.';
+    // Smart small-talk responses without AI/API.
+    const exact=(phrases)=>phrases.includes(q);
+    if(exact(['kamu siapa','siapa kamu','siapa namamu','namamu siapa','ini siapa'])){lastTopic='sapaan';return 'Aku Robot Asisten FLS3N Wonotirto! 🤖 Aku siap membantu mencari info jadwal, cabang lomba, Juknis, pendaftaran, lokasi, dan pengumuman. Aku juga bisa ngobrol ringan. Kamu mau memberiku nama?';}
+    if(has(q,['apa kabar','gimana kabar','bagaimana kabarmu','kabarmu'])){lastTopic='sapaan';return 'Aku baik dan siap bertugas! 🤖✨ Semoga kamu juga sehat dan semangat. Mau ngobrol santai atau cari info FLS3N?';}
+    if(exact(['halo','hai','hi','hello','hei','heyy','selamat pagi','selamat siang','selamat sore','selamat malam'])||has(q,['assalamualaikum'])){lastTopic='sapaan';return 'Halo juga! 👋 Senang kamu mampir. Mau tanya info lomba atau sekadar menyapa robot? Dua-duanya boleh!';}
+    if(has(q,['kamu lucu','robot lucu','lucu banget','gemes','imut'])){lastTopic='iseng';return 'Hehe, terima kasih! 🤖💙 Kalau bisa bikin kamu senyum, misi kecilku berhasil!';}
+    if(has(q,['cerita lelucon','tebak tebakan','tebak-tebakan','jokes','lelucon','humor','pantun'])){lastTopic='iseng';return 'Siap, satu ya! 😄 Kenapa robot FLS3N rajin belajar Juknis? Karena dia tidak mau salah langkah saat berkarya! 🤖📘 Mau satu lagi?';}
+    if(has(q,['terima kasih','makasih','thanks','tengkyu'])){lastTopic='sapaan';return 'Sama-sama! 💙 Senang bisa membantu. Panggil aku lagi kalau ada pertanyaan ya!';}
+    if(has(q,['kamu bisa apa','bisa apa','fungsi kamu','tugas kamu','ngapain kamu'])){lastTopic='bantuan';return 'Aku bisa membantu mencari jadwal dan lokasi lomba, mengenalkan cabang lomba, menemukan dokumen Juknis, menjelaskan alur pendaftaran, serta melihat pengumuman. Aku juga bisa ngobrol ringan, tetapi jawabanku terbatas pada pola yang disiapkan dan data portal.';}
+    if(has(q,['aku iseng','cuma iseng','sekadar iseng','iseng aja','ngetes kamu','tes chatbot','testing'])){lastTopic='iseng';return 'Wah, sedang dites nih! 😄 Silakan tanya. Untuk obrolan santai aku punya beberapa respons, sedangkan info FLS3N akan kuambil dari data portal.';}
+    if(has(q,['kamu pintar','pinter gak','pintar tidak','cerdas gak','cerdas tidak'])){lastTopic='iseng';return 'Aku berusaha pintar dalam urusan FLS3N! 🤓 Tapi aku bukan AI generatif, jadi pertanyaan di luar pola dan data bisa membuatku bingung. Coba uji aku dengan jadwal atau Juknis!';}
+    if(has(q,['siapa pembuatmu','yang membuat kamu','dibuat siapa','siapa yang bikin kamu'])){lastTopic='sapaan';return 'Aku dibuat sebagai robot asisten untuk Portal FLS3N SD Kecamatan Wonotirto. Aku berjalan dengan kode website dan data portal, tanpa AI API.';}
     if(has(q,['halo','hai','hello','selamat datang'])&&q.length<40)return 'Halo! Selamat datang di Portal FLS3N SD Kecamatan Wonotirto. Ada informasi apa yang ingin kamu ketahui?';
     if(has(q,['jadwal','kapan','tanggal','waktu','jam'])){
       lastTopic='jadwal';const items=await getRows('schedules','title,schedule_date,start_time,end_time,place,notes,branches(name)',{order:'schedule_date'});
