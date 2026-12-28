@@ -39,8 +39,10 @@ export async function onRequestPost({ request, env }) {
  if(!messages.length||messages[messages.length-1].role!=="user")return json({error:"A user message is required"},400);
  const question=messages[messages.length-1].content;
  const context=retrieveJuknis(question);
+ const portalContext=typeof body.portalContext==="string"?body.portalContext.slice(0,18000):"";
+ const liveContext=portalContext?"\n\nDATA PORTAL TERPUBLIKASI (snapshot langsung dari Supabase; gunakan untuk pertanyaan jadwal, cabang, pengumuman, dokumen, profil, dan pemenang. Hanya data yang tercantum yang boleh dinyatakan sebagai fakta. Jika daftar pemenang kosong, katakan hasil belum dipublikasikan/tersedia; jangan menebak):\n"+portalContext:"";
  try {
-  const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")},...messages],max_tokens:500,temperature:0.8,chat_template_kwargs:{enable_thinking:false}});
+  const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")+liveContext},...messages],max_tokens:500,temperature:0.8,chat_template_kwargs:{enable_thinking:false}});
   // Workers AI chat models may return either a response string or chat-completion choices.
   const reply=typeof result?.response==="string" ? result.response :
     (typeof result?.choices?.[0]?.message?.content==="string" ? result.choices[0].message.content :
