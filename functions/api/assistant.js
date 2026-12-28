@@ -19,7 +19,7 @@ const JUKNIS = [
 
 function retrieveJuknis(question) {
  const q=normalize(question);
- const words=q.split(/\\s+/).filter(w=>w.length>2);
+ const words=q.split(/\s+/).filter(w=>w.length>2);
  const scored=JUKNIS.map(item=>{
    const keys=item.keys.map(normalize);
    let score=0;
@@ -27,9 +27,9 @@ function retrieveJuknis(question) {
    for(const word of words){if(keys.some(key=>key.includes(word)||word.includes(key)))score+=0.35;}
    return {...item,score};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
- return scored.length ? "KUTIPAN JUKNIS RELEVAN (gunakan hanya bila menjawab pertanyaan):\\n"+scored.map(x=>x.text).join("\\n\\n") : "";
+ return scored.length ? "KUTIPAN JUKNIS RELEVAN (gunakan hanya bila menjawab pertanyaan):\n"+scored.map(x=>x.text).join("\n\n") : "";
 }
-function normalize(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9\\s]/g," ").replace(/\\s+/g," ").trim();}
+function normalize(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
 
 export async function onRequestPost({ request, env }) {
  if (!env.AI) return json({error:"AI binding is not configured"},503);
@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
  const question=messages[messages.length-1].content;
  const context=retrieveJuknis(question);
  try {
-  const result=await env.AI.run("@cf/meta/llama-3.2-3b-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\\n\\n"+context:"")},...messages],max_tokens:500,temperature:0.8});
+  const result=await env.AI.run("@cf/meta/llama-3.2-3b-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT+(context?"\n\n"+context:"")},...messages],max_tokens:500,temperature:0.8});
   const reply=result?.response;
   if(typeof reply!=="string"||!reply.trim())return json({error:"Empty AI response"},502);
   return json({reply:reply.trim()});
